@@ -1,0 +1,384 @@
+import { useEffect, useState } from "react";
+
+import {
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  IconButton,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material";
+
+import { Add, Delete, Edit } from "@mui/icons-material";
+
+import type { Client, ClientInput } from "./client.types";
+import type { Vehicle, VehicleInput } from "../vehicles/vehicle.types";
+
+import { getVehiclesByClient } from "../vehicles/vehicle.storage";
+
+import VehicleFields, {
+  emptyVehicle,
+  isVehicleValid,
+} from "../vehicles/VehicleFields";
+
+export type VehicleDraft = VehicleInput & {
+  id: string;
+  isNew: boolean;
+};
+
+interface ClientFormProps {
+  open: boolean;
+  client: Client | null;
+  onClose: () => void;
+  onSave: (
+    client: ClientInput,
+    vehicles: VehicleDraft[]
+  ) => void;
+}
+
+const emptyClient: ClientInput = {
+  firstName: "",
+  lastName: "",
+  phone: "",
+  email: "",
+};
+
+export default function ClientForm({
+  open,
+  client,
+  onClose,
+  onSave,
+}: ClientFormProps) {
+  const [form, setForm] = useState<ClientInput>(emptyClient);
+  const [vehicles, setVehicles] = useState<VehicleDraft[]>([]);
+  const [vehicleDialogOpen, setVehicleDialogOpen] = useState(false);
+  const [editingVehicleId, setEditingVehicleId] = useState<string | null>(null);
+  const [vehicleForm, setVehicleForm] =
+    useState<VehicleInput>({ ...emptyVehicle });
+  const [showErrors, setShowErrors] = useState(false);
+  const [vehicleErrors, setVehicleErrors] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    // Reset the form when the dialog opens or switches clients.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForm(
+      client
+        ? {
+            firstName: client.firstName,
+            lastName: client.lastName,
+            phone: client.phone,
+            email: client.email,
+          }
+        : { ...emptyClient }
+    );
+
+    const existingVehicles: Vehicle[] = client
+      ? getVehiclesByClient(client.id)
+      : [];
+
+    setVehicles(
+      existingVehicles.map((vehicle) => ({
+        id: vehicle.id,
+        isNew: false,
+        make: vehicle.make,
+        model: vehicle.model,
+        year: vehicle.year,
+        vin: vehicle.vin,
+        licensePlate: vehicle.licensePlate,
+      }))
+    );
+
+    setShowErrors(false);
+    setVehicleErrors(false);
+    setVehicleDialogOpen(false);
+    setEditingVehicleId(null);
+  }, [client, open]);
+
+  function handleAddVehicle() {
+    setEditingVehicleId(null);
+    setVehicleForm({ ...emptyVehicle });
+    setVehicleErrors(false);
+    setVehicleDialogOpen(true);
+  }
+
+  function handleEditVehicle(vehicle: VehicleDraft) {
+    setEditingVehicleId(vehicle.id);
+    setVehicleForm({
+      make: vehicle.make,
+      model: vehicle.model,
+      year: vehicle.year,
+      vin: vehicle.vin,
+      licensePlate: vehicle.licensePlate,
+    });
+    setVehicleErrors(false);
+    setVehicleDialogOpen(true);
+  }
+
+  function handleSaveVehicle() {
+    setVehicleErrors(true);
+
+    if (!isVehicleValid(vehicleForm)) return;
+
+    const cleanVehicle: VehicleInput = {
+      ...vehicleForm,
+      make: vehicleForm.make.trim(),
+      model: vehicleForm.model.trim(),
+      vin: vehicleForm.vin.trim(),
+      licensePlate: vehicleForm.licensePlate.trim(),
+    };
+
+    if (editingVehicleId !== null) {
+      setVehicles((previous) =>
+        previous.map((vehicle) =>
+          vehicle.id === editingVehicleId
+            ? { ...vehicle, ...cleanVehicle }
+            : vehicle
+        )
+      );
+    } else {
+      setVehicles((previous) => [
+        ...previous,
+        {
+          ...cleanVehicle,
+          id: crypto.randomUUID(),
+          isNew: true,
+        },
+      ]);
+    }
+
+    setVehicleDialogOpen(false);
+  }
+
+  function handleDeleteVehicle(id: string) {
+    setVehicles((previous) =>
+      previous.filter((vehicle) => vehicle.id !== id)
+    );
+  }
+
+  function handleSaveClient() {
+    setShowErrors(true);
+
+    if (
+      !form.firstName.trim() ||
+      !form.lastName.trim() ||
+      vehicles.length === 0
+    ) {
+      return;
+    }
+
+    onSave(
+      {
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+      },
+      vehicles
+    );
+  }
+
+  return (
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        fullWidth
+        maxWidth="md"
+        scroll="paper"
+      >
+        <DialogTitle>
+          {client ? "Modifier le client" : "Ajouter un client"}
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <Stack spacing={3}>
+            <Typography variant="h6">
+              Informations du client
+            </Typography>
+
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+                gap: 2,
+              }}
+            >
+              <TextField
+                label="Prénom"
+                required
+                fullWidth
+                value={form.firstName}
+                error={showErrors && !form.firstName.trim()}
+                onChange={(e) =>
+                  setForm({ ...form, firstName: e.target.value })
+                }
+              />
+
+              <TextField
+                label="Nom"
+                required
+                fullWidth
+                value={form.lastName}
+                error={showErrors && !form.lastName.trim()}
+                onChange={(e) =>
+                  setForm({ ...form, lastName: e.target.value })
+                }
+              />
+
+              <TextField
+                label="Téléphone"
+                fullWidth
+                value={form.phone}
+                onChange={(e) =>
+                  setForm({ ...form, phone: e.target.value })
+                }
+              />
+
+              <TextField
+                label="Courriel"
+                type="email"
+                fullWidth
+                value={form.email}
+                onChange={(e) =>
+                  setForm({ ...form, email: e.target.value })
+                }
+              />
+            </Box>
+
+            <Divider />
+
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={2}
+              sx={{
+                justifyContent: "space-between",
+                alignItems: { xs: "stretch", sm: "center" },
+              }}
+            >
+              <Typography variant="h6">
+                Véhicules ({vehicles.length})
+              </Typography>
+
+              <Button
+                variant="contained"
+                startIcon={<Add />}
+                onClick={handleAddVehicle}
+              >
+                Ajouter un véhicule
+              </Button>
+            </Stack>
+
+            {vehicles.length === 0 ? (
+              <Alert severity="info">
+                Aucun véhicule ajouté. Au moins un véhicule est obligatoire
+                pour enregistrer le client.
+              </Alert>
+            ) : (
+              <TableContainer component={Paper} variant="outlined">
+                <Table size="small" sx={{ minWidth: 580 }}>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Marque</TableCell>
+                      <TableCell>Modèle</TableCell>
+                      <TableCell>Année</TableCell>
+                      <TableCell>Plaque</TableCell>
+                      <TableCell align="right">Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+
+                  <TableBody>
+                    {vehicles.map((vehicle) => (
+                      <TableRow key={vehicle.id}>
+                        <TableCell>{vehicle.make}</TableCell>
+                        <TableCell>{vehicle.model}</TableCell>
+                        <TableCell>{vehicle.year}</TableCell>
+                        <TableCell>{vehicle.licensePlate || "—"}</TableCell>
+                        <TableCell align="right">
+                          <IconButton
+                            aria-label="Modifier le véhicule"
+                            onClick={() => handleEditVehicle(vehicle)}
+                          >
+                            <Edit fontSize="small" />
+                          </IconButton>
+
+                          <IconButton
+                            color="error"
+                            aria-label="Supprimer le véhicule"
+                            onClick={() => handleDeleteVehicle(vehicle.id)}
+                          >
+                            <Delete fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+
+            {showErrors && vehicles.length === 0 && (
+              <Alert severity="error">
+                Ajoute au moins un véhicule avant d'enregistrer le client.
+              </Alert>
+            )}
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={onClose}>Annuler</Button>
+          <Button variant="contained" onClick={handleSaveClient}>
+            Enregistrer le client
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={vehicleDialogOpen}
+        onClose={() => setVehicleDialogOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>
+          {editingVehicleId
+            ? "Modifier le véhicule"
+            : "Ajouter un véhicule"}
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <VehicleFields
+            value={vehicleForm}
+            onChange={setVehicleForm}
+            showErrors={vehicleErrors}
+          />
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={() => setVehicleDialogOpen(false)}>
+            Annuler
+          </Button>
+          <Button variant="contained" onClick={handleSaveVehicle}>
+            Enregistrer le véhicule
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}

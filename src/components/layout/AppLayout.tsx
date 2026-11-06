@@ -1,0 +1,136 @@
+import { useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  AppBar,
+  Box,
+  Drawer,
+  IconButton,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Toolbar,
+  Typography,
+} from "@mui/material";
+import {
+  Dashboard,
+  DirectionsCar,
+  Engineering,
+  Menu as MenuIcon,
+  People,
+} from "@mui/icons-material";
+
+const drawerWidth = 240;
+
+const navigation = [
+  { label: "Tableau de bord", path: "/", icon: <Dashboard /> },
+  { label: "Clients", path: "/clients", icon: <People /> },
+  { label: "Véhicules", path: "/vehicles", icon: <DirectionsCar /> },
+  {
+    label: "Interventions",
+    path: "/interventions",
+    icon: <Engineering />,
+  },
+];
+
+export default function AppLayout() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+
+  const currentPage =
+    navigation.find((item) => item.path === location.pathname)?.label ??
+    "GarageTech Lab";
+
+  const drawerContent = (
+    <Box sx={{ pt: 2 }}>
+      <Typography variant="h6" sx={{ px: 2, mb: 2 }}>
+        GarageTech Lab
+      </Typography>
+
+      <List>
+        {navigation.map((item) => (
+          <ListItemButton
+            key={item.path}
+            component={NavLink}
+            to={item.path}
+            onClick={() => setMobileOpen(false)}
+            sx={{
+              "&.active": {
+                bgcolor: "action.selected",
+                color: "primary.main",
+              },
+            }}
+          >
+            <ListItemIcon>{item.icon}</ListItemIcon>
+            <ListItemText primary={item.label} />
+          </ListItemButton>
+        ))}
+      </List>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: "flex", minWidth: 0, minHeight: "100vh" }}>
+      <AppBar
+        position="fixed"
+        sx={{
+          width: { md: `calc(100% - ${drawerWidth}px)` },
+          ml: { md: `${drawerWidth}px` },
+        }}
+      >
+        <Toolbar>
+          <IconButton
+            color="inherit"
+            edge="start"
+            onClick={() => setMobileOpen(true)}
+            sx={{ mr: 2, display: { sm: "none" } }}
+            aria-label="Ouvrir le menu"
+          >
+            <MenuIcon />
+          </IconButton>
+          <Typography variant="h6">{currentPage}</Typography>
+        </Toolbar>
+      </AppBar>
+
+      <Box
+        component="nav"
+        sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}
+      >
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          sx={{
+            display: { xs: "block", md: "none" },
+            "& .MuiDrawer-paper": { width: drawerWidth },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+
+        <Drawer
+          variant="permanent"
+          open
+          sx={{
+            display: { xs: "none", md: "block" },
+            "& .MuiDrawer-paper": { width: drawerWidth },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+      </Box>
+
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          minWidth: 0,
+          p: { xs: 2, sm: 3 },
+          pt: { xs: 10, sm: 11 },
+        }}
+      >
+        <Outlet />
+      </Box>
+    </Box>
+  );
+}
