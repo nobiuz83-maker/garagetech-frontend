@@ -1,17 +1,20 @@
+import { formatNumber } from "../../app/i18n/formatters";
+import { useTranslation } from "react-i18next";
 import { Box, Card, CardContent, Typography } from "@mui/material";
 
 const statistics = [
-  { label: "Clients", value: 120 },
-  { label: "Véhicules", value: 185 },
-  { label: "Interventions", value: 24 },
-  { label: "En attente", value: 8 },
+  { label: "navigation:clients", value: 120 },
+  { label: "navigation:vehicles", value: 185 },
+  { label: "navigation:interventions", value: 24 },
+  { label: "dashboard:pending", value: 8 },
 ];
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
   return (
     <>
       <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-        Vue d'ensemble
+        {t("dashboard:title")}
       </Typography>
 
       <Box
@@ -28,9 +31,9 @@ export default function DashboardPage() {
         {statistics.map((stat) => (
           <Card key={stat.label}>
             <CardContent>
-              <Typography color="text.secondary">{stat.label}</Typography>
+              <Typography color="text.secondary">{t(stat.label)}</Typography>
               <Typography variant="h4" sx={{ mt: 1, fontWeight: 700 }}>
-                {stat.value}
+                {formatNumber(stat.value)}
               </Typography>
             </CardContent>
           </Card>

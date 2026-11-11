@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   Box,
   Card,
@@ -21,10 +22,11 @@ export default function ClientList({
   onEdit,
   onDelete,
 }: ClientListProps) {
+  const { t } = useTranslation();
   if (clients.length === 0) {
     return (
       <Typography color="text.secondary">
-        Aucun client trouvé.
+        {t("clients:empty")}
       </Typography>
     );
   }
@@ -58,7 +60,7 @@ export default function ClientList({
                 </Typography>
 
                 <Typography variant="body2">
-                  {client.phone || "Aucun téléphone"}
+                  {client.phone || t("clients:noPhone")}
                 </Typography>
 
                 <Typography
@@ -66,13 +68,13 @@ export default function ClientList({
                   color="text.secondary"
                   sx={{ overflowWrap: "anywhere" }}
                 >
-                  {client.email || "Aucun courriel"}
+                  {client.email || t("clients:noEmail")}
                 </Typography>
               </Box>
 
               <Stack direction="row">
                 <IconButton
-                  aria-label="Modifier le client"
+                  aria-label={t("clients:edit")}
                   onClick={() => onEdit(client)}
                 >
                   <Edit />
@@ -80,7 +82,7 @@ export default function ClientList({
 
                 <IconButton
                   color="error"
-                  aria-label="Supprimer le client"
+                  aria-label={t("clients:delete")}
                   onClick={() => onDelete(client)}
                 >
                   <Delete />

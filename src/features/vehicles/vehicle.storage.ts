@@ -58,7 +58,7 @@ export function deleteVehicle(id: string): void {
 
   if (count <= 1) {
     throw new Error(
-      "Impossible de supprimer le dernier véhicule du client."
+      "LAST_VEHICLE_REQUIRED"
     );
   }
 

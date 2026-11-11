@@ -1,0 +1,22 @@
+{
+  "title": "Client management",
+  "add": "Add client",
+  "edit": "Edit client",
+  "delete": "Delete client",
+  "deleteTitle": "Delete client?",
+  "search": "Search clients",
+  "searchPlaceholder": "Name, phone or email",
+  "empty": "No clients found.",
+  "noPhone": "No phone number",
+  "noEmail": "No email",
+  "details": "Client information",
+  "firstName": "First name",
+  "lastName": "Last name",
+  "phone": "Phone",
+  "email": "Email",
+  "save": "Save client",
+  "vehicleRequired": "Add at least one vehicle before saving the client.",
+  "noVehicles": "No vehicles added. At least one vehicle is required to save the client.",
+  "deleteConfirmation": "Are you sure you want to delete {{name}}?",
+  "withoutVehicles": "These clients have no vehicle yet: {{names}}. Add a vehicle on the Vehicles page."
+}

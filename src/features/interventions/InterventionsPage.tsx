@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Typography } from "@mui/material";
 
 export default function InterventionsPage() {
-  return <Typography variant="h5">Gestion des interventions</Typography>;
+  const { t } = useTranslation();
+  return <Typography variant="h5">{t("interventions:title")}</Typography>;
 }

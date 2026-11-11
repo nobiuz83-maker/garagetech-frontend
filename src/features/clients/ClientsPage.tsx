@@ -1,3 +1,5 @@
+import { getErrorKey } from "../../app/i18n/errors";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
   Alert,
@@ -36,6 +38,7 @@ import {
 } from "../vehicles/vehicle.storage";
 
 export default function ClientsPage() {
+  const { t } = useTranslation();
   const [clients, setClients] = useState<Client[]>(getClients);
   const [search, setSearch] = useState("");
 
@@ -82,7 +85,7 @@ export default function ClientsPage() {
     try {
       if (vehicles.length === 0) {
         throw new Error(
-          "Le client doit posséder au moins un véhicule."
+          "VEHICLE_REQUIRED"
         );
       }
 
@@ -130,9 +133,7 @@ export default function ClientsPage() {
       setSelectedClient(null);
     } catch (error) {
       alert(
-        error instanceof Error
-          ? error.message
-          : "Erreur lors de l'enregistrement."
+        t(getErrorKey(error, "errors:save"))
       );
     }
   }
@@ -157,7 +158,7 @@ export default function ClientsPage() {
         }}
       >
         <Typography variant="h5" sx={{ fontWeight: 600 }}>
-          Gestion des clients
+          {t("clients:title")}
         </Typography>
 
         <Button
@@ -165,23 +166,19 @@ export default function ClientsPage() {
           startIcon={<Add />}
           onClick={handleAdd}
         >
-          Ajouter un client
+          {t("clients:add")}
         </Button>
       </Stack>
 
       {clientsWithoutVehicles.length > 0 && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          Ces clients n'ont pas encore de véhicule :{" "}
-          {clientsWithoutVehicles
-            .map((client) => `${client.firstName} ${client.lastName}`)
-            .join(", ")}
-          . Ajoutez-leur un véhicule depuis la page Véhicules.
+          {t("clients:withoutVehicles", { names: clientsWithoutVehicles.map((client) => `${client.firstName} ${client.lastName}`).join(", ") })}
         </Alert>
       )}
 
       <TextField
-        label="Rechercher un client"
-        placeholder="Nom, téléphone ou courriel"
+        label={t("clients:search")}
+        placeholder={t("clients:searchPlaceholder")}
         fullWidth
         value={search}
         onChange={(e) => setSearch(e.target.value)}
@@ -208,23 +205,21 @@ export default function ClientsPage() {
         open={clientToDelete !== null}
         onClose={() => setClientToDelete(null)}
       >
-        <DialogTitle>Supprimer le client ?</DialogTitle>
+        <DialogTitle>{t("clients:deleteTitle")}</DialogTitle>
 
         <DialogContent>
           <DialogContentText>
-            Voulez-vous vraiment supprimer{" "}
-            {clientToDelete?.firstName}{" "}
-            {clientToDelete?.lastName} ?
+            {t("clients:deleteConfirmation", { name: `${clientToDelete?.firstName ?? ""} ${clientToDelete?.lastName ?? ""}` })}
           </DialogContentText>
         </DialogContent>
 
         <DialogActions>
           <Button onClick={() => setClientToDelete(null)}>
-            Annuler
+            {t("common:cancel")}
           </Button>
 
           <Button color="error" onClick={handleDelete}>
-            Supprimer
+            {t("common:delete")}
           </Button>
         </DialogActions>
       </Dialog>

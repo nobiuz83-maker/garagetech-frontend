@@ -1,0 +1,8 @@
+{
+  "save": "Erreur lors de l'enregistrement.",
+  "delete": "Erreur de suppression.",
+  "lastVehicle": "Impossible de supprimer le dernier véhicule du client.",
+  "vehicleRequired": "Le client doit posséder au moins un véhicule.",
+  "selectClient": "Sélectionne un client.",
+  "clientMissing": "Le client sélectionné n'existe plus."
+}

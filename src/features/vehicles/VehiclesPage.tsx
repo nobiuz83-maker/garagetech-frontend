@@ -1,3 +1,5 @@
+import { getErrorKey } from "../../app/i18n/errors";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 import {
@@ -33,6 +35,7 @@ import {
 } from "./vehicle.storage";
 
 export default function VehiclesPage() {
+  const { t } = useTranslation();
   const [clients] = useState<Client[]>(getClients);
   const [vehicles, setVehicles] = useState<Vehicle[]>(getVehicles);
 
@@ -91,12 +94,12 @@ export default function VehiclesPage() {
         updateVehicle(selectedVehicle.id, input);
       } else {
         if (!selectedClientId) {
-          setError("Sélectionne un client.");
+          setError("errors:selectClient");
           return;
         }
 
         if (!clients.some((client) => client.id === selectedClientId)) {
-          setError("Le client sélectionné n'existe plus.");
+          setError("errors:clientMissing");
           return;
         }
 
@@ -109,9 +112,7 @@ export default function VehiclesPage() {
       setError("");
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Erreur d'enregistrement."
+        getErrorKey(err, "errors:save")
       );
     }
   }
@@ -127,9 +128,7 @@ export default function VehiclesPage() {
     } catch (err) {
       setVehicleToDelete(null);
       setError(
-        err instanceof Error
-          ? err.message
-          : "Erreur de suppression."
+        getErrorKey(err, "errors:delete")
       );
     }
   }
@@ -146,7 +145,7 @@ export default function VehiclesPage() {
         }}
       >
         <Typography variant="h5" sx={{ fontWeight: 600 }}>
-          Gestion des véhicules
+          {t("vehicles:title")}
         </Typography>
 
         <Button
@@ -155,7 +154,7 @@ export default function VehiclesPage() {
           onClick={handleAdd}
           disabled={clients.length === 0}
         >
-          Ajouter un véhicule
+          {t("vehicles:add")}
         </Button>
       </Stack>
 
@@ -165,13 +164,13 @@ export default function VehiclesPage() {
           onClose={() => setError("")}
           sx={{ mb: 2 }}
         >
-          {error}
+          {t(error)}
         </Alert>
       )}
 
       <TextField
-        label="Rechercher un véhicule"
-        placeholder="Marque, modèle, plaque, VIN, propriétaire"
+        label={t("vehicles:search")}
+        placeholder={t("vehicles:searchPlaceholder")}
         fullWidth
         value={search}
         onChange={(e) => setSearch(e.target.value)}
@@ -191,12 +190,12 @@ export default function VehiclesPage() {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>Choisir le propriétaire</DialogTitle>
+        <DialogTitle>{t("vehicles:chooseOwner")}</DialogTitle>
 
         <DialogContent>
           <TextField
             select
-            label="Client"
+            label={t("vehicles:client")}
             fullWidth
             required
             value={selectedClientId}
@@ -213,7 +212,7 @@ export default function VehiclesPage() {
 
         <DialogActions>
           <Button onClick={() => setOwnerDialogOpen(false)}>
-            Annuler
+            {t("common:cancel")}
           </Button>
 
           <Button
@@ -224,7 +223,7 @@ export default function VehiclesPage() {
             }}
             disabled={!selectedClientId}
           >
-            Continuer
+            {t("common:continue")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -245,23 +244,21 @@ export default function VehiclesPage() {
         open={vehicleToDelete !== null}
         onClose={() => setVehicleToDelete(null)}
       >
-        <DialogTitle>Supprimer le véhicule ?</DialogTitle>
+        <DialogTitle>{t("vehicles:deleteTitle")}</DialogTitle>
 
         <DialogContent>
           <DialogContentText>
-            Voulez-vous supprimer{" "}
-            {vehicleToDelete?.make}{" "}
-            {vehicleToDelete?.model} ?
+            {t("vehicles:deleteConfirmation", { vehicle: `${vehicleToDelete?.make ?? ""} ${vehicleToDelete?.model ?? ""}` })}
           </DialogContentText>
         </DialogContent>
 
         <DialogActions>
           <Button onClick={() => setVehicleToDelete(null)}>
-            Annuler
+            {t("common:cancel")}
           </Button>
 
           <Button color="error" onClick={handleDelete}>
-            Supprimer
+            {t("common:delete")}
           </Button>
         </DialogActions>
       </Dialog>

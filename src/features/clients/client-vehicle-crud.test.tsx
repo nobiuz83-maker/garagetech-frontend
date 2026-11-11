@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { createTestStorage } from "../../test/storage";
+import "../../app/i18n";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,6 +30,7 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  vi.stubGlobal("localStorage", createTestStorage());
   localStorage.clear();
 
   let id = 0;

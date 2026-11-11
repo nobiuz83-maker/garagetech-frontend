@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "../LanguageSwitcher";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
@@ -23,17 +25,18 @@ import {
 const drawerWidth = 240;
 
 const navigation = [
-  { label: "Tableau de bord", path: "/", icon: <Dashboard /> },
-  { label: "Clients", path: "/clients", icon: <People /> },
-  { label: "Véhicules", path: "/vehicles", icon: <DirectionsCar /> },
+  { label: "navigation:dashboard", path: "/", icon: <Dashboard /> },
+  { label: "navigation:clients", path: "/clients", icon: <People /> },
+  { label: "navigation:vehicles", path: "/vehicles", icon: <DirectionsCar /> },
   {
-    label: "Interventions",
+    label: "navigation:interventions",
     path: "/interventions",
     icon: <Engineering />,
   },
 ];
 
 export default function AppLayout() {
+  const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
@@ -62,7 +65,7 @@ export default function AppLayout() {
             }}
           >
             <ListItemIcon>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} />
+            <ListItemText primary={t(item.label)} />
           </ListItemButton>
         ))}
       </List>
@@ -78,17 +81,18 @@ export default function AppLayout() {
           ml: { md: `${drawerWidth}px` },
         }}
       >
-        <Toolbar>
+        <Toolbar sx={{ gap: 1 }}>
           <IconButton
             color="inherit"
             edge="start"
             onClick={() => setMobileOpen(true)}
-            sx={{ mr: 2, display: { sm: "none" } }}
-            aria-label="Ouvrir le menu"
+            sx={{ mr: 2, display: { md: "none" } }}
+            aria-label={t("common:openMenu")}
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6">{currentPage}</Typography>
+          <Typography variant="h6" sx={{ flexGrow: 1, minWidth: 0, fontSize: { xs: "1rem", sm: "1.25rem" } }}>{t(currentPage)}</Typography>
+          <LanguageSwitcher />
         </Toolbar>
       </AppBar>
 

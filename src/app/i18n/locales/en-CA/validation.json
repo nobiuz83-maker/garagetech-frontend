@@ -1,0 +1,4 @@
+{
+  "required": "This field is required.",
+  "year": "Enter a year between {{min}} and {{max}}."
+}

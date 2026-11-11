@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
 import {
@@ -62,6 +63,7 @@ export default function ClientForm({
   onClose,
   onSave,
 }: ClientFormProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<ClientInput>(emptyClient);
   const [vehicles, setVehicles] = useState<VehicleDraft[]>([]);
   const [vehicleDialogOpen, setVehicleDialogOpen] = useState(false);
@@ -202,13 +204,13 @@ export default function ClientForm({
         scroll="paper"
       >
         <DialogTitle>
-          {client ? "Modifier le client" : "Ajouter un client"}
+          {client ? t("clients:edit") : t("clients:add")}
         </DialogTitle>
 
         <DialogContent dividers>
           <Stack spacing={3}>
             <Typography variant="h6">
-              Informations du client
+              {t("clients:details")}
             </Typography>
 
             <Box
@@ -222,29 +224,31 @@ export default function ClientForm({
               }}
             >
               <TextField
-                label="Prénom"
+                label={t("clients:firstName")}
                 required
                 fullWidth
                 value={form.firstName}
                 error={showErrors && !form.firstName.trim()}
+                helperText={showErrors && !form.firstName.trim() ? t("validation:required") : undefined}
                 onChange={(e) =>
                   setForm({ ...form, firstName: e.target.value })
                 }
               />
 
               <TextField
-                label="Nom"
+                label={t("clients:lastName")}
                 required
                 fullWidth
                 value={form.lastName}
                 error={showErrors && !form.lastName.trim()}
+                helperText={showErrors && !form.lastName.trim() ? t("validation:required") : undefined}
                 onChange={(e) =>
                   setForm({ ...form, lastName: e.target.value })
                 }
               />
 
               <TextField
-                label="Téléphone"
+                label={t("clients:phone")}
                 fullWidth
                 value={form.phone}
                 onChange={(e) =>
@@ -253,7 +257,7 @@ export default function ClientForm({
               />
 
               <TextField
-                label="Courriel"
+                label={t("clients:email")}
                 type="email"
                 fullWidth
                 value={form.email}
@@ -274,7 +278,7 @@ export default function ClientForm({
               }}
             >
               <Typography variant="h6">
-                Véhicules ({vehicles.length})
+                {t("vehicles:count", { count: vehicles.length })}
               </Typography>
 
               <Button
@@ -282,25 +286,24 @@ export default function ClientForm({
                 startIcon={<Add />}
                 onClick={handleAddVehicle}
               >
-                Ajouter un véhicule
+                {t("vehicles:add")}
               </Button>
             </Stack>
 
             {vehicles.length === 0 ? (
               <Alert severity="info">
-                Aucun véhicule ajouté. Au moins un véhicule est obligatoire
-                pour enregistrer le client.
+                {t("clients:noVehicles")}
               </Alert>
             ) : (
               <TableContainer component={Paper} variant="outlined">
                 <Table size="small" sx={{ minWidth: 580 }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell>Marque</TableCell>
-                      <TableCell>Modèle</TableCell>
-                      <TableCell>Année</TableCell>
-                      <TableCell>Plaque</TableCell>
-                      <TableCell align="right">Actions</TableCell>
+                      <TableCell>{t("vehicles:make")}</TableCell>
+                      <TableCell>{t("vehicles:model")}</TableCell>
+                      <TableCell>{t("vehicles:year")}</TableCell>
+                      <TableCell>{t("vehicles:plate")}</TableCell>
+                      <TableCell align="right">{t("common:actions")}</TableCell>
                     </TableRow>
                   </TableHead>
 
@@ -313,7 +316,7 @@ export default function ClientForm({
                         <TableCell>{vehicle.licensePlate || "—"}</TableCell>
                         <TableCell align="right">
                           <IconButton
-                            aria-label="Modifier le véhicule"
+                            aria-label={t("vehicles:edit")}
                             onClick={() => handleEditVehicle(vehicle)}
                           >
                             <Edit fontSize="small" />
@@ -321,7 +324,7 @@ export default function ClientForm({
 
                           <IconButton
                             color="error"
-                            aria-label="Supprimer le véhicule"
+                            aria-label={t("vehicles:delete")}
                             onClick={() => handleDeleteVehicle(vehicle.id)}
                           >
                             <Delete fontSize="small" />
@@ -336,16 +339,16 @@ export default function ClientForm({
 
             {showErrors && vehicles.length === 0 && (
               <Alert severity="error">
-                Ajoute au moins un véhicule avant d'enregistrer le client.
+                {t("clients:vehicleRequired")}
               </Alert>
             )}
           </Stack>
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={onClose}>Annuler</Button>
+          <Button onClick={onClose}>{t("common:cancel")}</Button>
           <Button variant="contained" onClick={handleSaveClient}>
-            Enregistrer le client
+            {t("clients:save")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -358,8 +361,8 @@ export default function ClientForm({
       >
         <DialogTitle>
           {editingVehicleId
-            ? "Modifier le véhicule"
-            : "Ajouter un véhicule"}
+            ? t("vehicles:edit")
+            : t("vehicles:add")}
         </DialogTitle>
 
         <DialogContent dividers>
@@ -372,10 +375,10 @@ export default function ClientForm({
 
         <DialogActions>
           <Button onClick={() => setVehicleDialogOpen(false)}>
-            Annuler
+            {t("common:cancel")}
           </Button>
           <Button variant="contained" onClick={handleSaveVehicle}>
-            Enregistrer le véhicule
+            {t("vehicles:save")}
           </Button>
         </DialogActions>
       </Dialog>

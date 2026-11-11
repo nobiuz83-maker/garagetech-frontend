@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   Box,
   Card,
@@ -25,10 +26,11 @@ export default function VehicleList({
   onEdit,
   onDelete,
 }: VehicleListProps) {
+  const { t } = useTranslation();
   if (vehicles.length === 0) {
     return (
       <Typography color="text.secondary">
-        Aucun véhicule trouvé.
+        {t("vehicles:empty")}
       </Typography>
     );
   }
@@ -62,18 +64,18 @@ export default function VehicleList({
                   </Typography>
 
                   <Typography variant="body2">
-                    Année : {vehicle.year}
+                    {t("vehicles:yearValue", { year: vehicle.year })}
                   </Typography>
 
                   <Typography variant="body2">
-                    Plaque : {vehicle.licensePlate || "—"}
+                    {t("vehicles:plateValue", { plate: vehicle.licensePlate || "—" })}
                   </Typography>
 
                   <Typography
                     variant="body2"
                     sx={{ overflowWrap: "anywhere" }}
                   >
-                    VIN : {vehicle.vin || "—"}
+                    {t("vehicles:vinValue", { vin: vehicle.vin || "—" })}
                   </Typography>
 
                   <Typography
@@ -81,16 +83,13 @@ export default function VehicleList({
                     color="text.secondary"
                     sx={{ mt: 1 }}
                   >
-                    Propriétaire :{" "}
-                    {owner
-                      ? `${owner.firstName} ${owner.lastName}`
-                      : "Inconnu"}
+                    {t("vehicles:ownerValue", { name: owner ? `${owner.firstName} ${owner.lastName}` : t("vehicles:unknownOwner") })}
                   </Typography>
                 </Box>
 
                 <Stack>
                   <IconButton
-                    aria-label="Modifier le véhicule"
+                    aria-label={t("vehicles:edit")}
                     onClick={() => onEdit(vehicle)}
                   >
                     <Edit />
@@ -98,7 +97,7 @@ export default function VehicleList({
 
                   <IconButton
                     color="error"
-                    aria-label="Supprimer le véhicule"
+                    aria-label={t("vehicles:delete")}
                     onClick={() => onDelete(vehicle)}
                   >
                     <Delete />

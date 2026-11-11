@@ -1,0 +1,22 @@
+{
+  "title": "Gestion des clients",
+  "add": "Ajouter un client",
+  "edit": "Modifier le client",
+  "delete": "Supprimer le client",
+  "deleteTitle": "Supprimer le client ?",
+  "search": "Rechercher un client",
+  "searchPlaceholder": "Nom, téléphone ou courriel",
+  "empty": "Aucun client trouvé.",
+  "noPhone": "Aucun téléphone",
+  "noEmail": "Aucun courriel",
+  "details": "Informations du client",
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "phone": "Téléphone",
+  "email": "Courriel",
+  "save": "Enregistrer le client",
+  "vehicleRequired": "Ajoute au moins un véhicule avant d'enregistrer le client.",
+  "noVehicles": "Aucun véhicule ajouté. Au moins un véhicule est obligatoire pour enregistrer le client.",
+  "deleteConfirmation": "Voulez-vous vraiment supprimer {{name}} ?",
+  "withoutVehicles": "Ces clients n'ont pas encore de véhicule : {{names}}. Ajoutez-leur un véhicule depuis la page Véhicules."
+}

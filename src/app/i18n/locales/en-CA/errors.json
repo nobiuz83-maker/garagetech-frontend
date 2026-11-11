@@ -1,0 +1,8 @@
+{
+  "save": "Unable to save.",
+  "delete": "Unable to delete.",
+  "lastVehicle": "The client's last vehicle cannot be deleted.",
+  "vehicleRequired": "The client must have at least one vehicle.",
+  "selectClient": "Select a client.",
+  "clientMissing": "The selected client no longer exists."
+}

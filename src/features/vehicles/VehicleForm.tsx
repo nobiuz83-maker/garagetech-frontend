@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
 import {
@@ -31,6 +32,7 @@ export default function VehicleForm({
   onClose,
   onSave,
 }: VehicleFormProps) {
+  const { t } = useTranslation();
   const [form, setForm] =
     useState<VehicleInput>(emptyVehicle);
 
@@ -78,13 +80,13 @@ export default function VehicleForm({
       maxWidth="sm"
     >
       <DialogTitle>
-        {vehicle ? "Modifier le véhicule" : "Ajouter un véhicule"}
+        {vehicle ? t("vehicles:edit") : t("vehicles:add")}
       </DialogTitle>
 
       <DialogContent sx={{ pt: 2 }}>
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
+            {t(error)}
           </Alert>
         )}
         <VehicleFields
@@ -95,9 +97,9 @@ export default function VehicleForm({
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose}>Annuler</Button>
+        <Button onClick={onClose}>{t("common:cancel")}</Button>
         <Button variant="contained" onClick={handleSave}>
-          Enregistrer
+          {t("common:save")}
         </Button>
       </DialogActions>
     </Dialog>
