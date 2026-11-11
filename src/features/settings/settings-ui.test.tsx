@@ -1,0 +1,108 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import i18n from '../../app/i18n';
+import { createTestStorage } from '../../test/storage';
+import SettingsPage from './SettingsPage';
+import { getSettings, getServicePricing, saveServicePricing, saveSettings } from './settings.storage';
+import AppointmentsPage from '../appointments/AppointmentsPage';
+import InterventionsPage from '../interventions/InterventionsPage';
+import { getInterventions, calculateCosts } from '../service/service.storage';
+import { addClient } from '../clients/client.storage';
+import { getServiceById } from '../catalog/catalog.storage';
+vi.mock('@mui/icons-material', () => ({ Add: () => null, Delete: () => null, Edit: () => null }));
+beforeEach(async () => { vi.stubGlobal('localStorage', createTestStorage()); await i18n.changeLanguage('fr-CA'); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+const serviceId = 'ENGINE_OIL_CHANGE';
+function owner() { addClient({ firstName: 'Ada', lastName: 'Test', phone: '', email: '' }, { make: 'Toyota', model: 'Yaris', year: 2020, vin: '', licensePlate: '' }); }
+async function selectOwner(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) {
+  await user.click(within(dialog).getByRole('combobox', { name: /Client/ })); await user.click(await screen.findByRole('option', { name: 'Ada Test' }));
+  await user.click(within(dialog).getByRole('combobox', { name: /Véhicule/ })); await user.click(await screen.findByRole('option', { name: /Toyota Yaris/ }));
+}
+it('renders all six tabs, saves garage and independent tax settings, and switches language immediately', async () => {
+  const user = userEvent.setup(); const view = render(<SettingsPage />);
+  expect(screen.getAllByRole('tab')).toHaveLength(6);
+  expect((screen.getByLabelText(/Nom commercial/) as HTMLInputElement).value).toBe('ViCarTech');
+  await user.type(screen.getByLabelText(/Nom légal/), 'ViCarTech Inc.');
+  await user.click(screen.getByRole('button', { name: 'Enregistrer les paramètres' }));
+  expect(getSettings().garage.legalName).toBe('ViCarTech Inc.');
+  await user.click(screen.getByRole('tab', { name: 'Taxes' }));
+  const gst = screen.getByRole('switch', { name: 'Entreprise inscrite à la TPS' });
+  expect((gst as HTMLInputElement).checked).toBe(false);
+  expect((screen.getByRole('switch', { name: 'Entreprise inscrite à la TVQ' }) as HTMLInputElement).checked).toBe(false);
+  await user.click(gst); fireEvent.change(screen.getByLabelText(/Numéro TPS/), {target:{value:'123456789RT0001'}}); fireEvent.change(screen.getByLabelText('Taux de TVQ (%)'), { target: { value: '8.125' } });
+  await user.click(screen.getByRole('button', { name: 'Enregistrer les paramètres' }));
+  expect(getSettings().taxes.gst.registered).toBe(true); expect(getSettings().taxes.qst).toEqual({ registered: false, ratePercent: 8.125 });
+  await act(async () => { await i18n.changeLanguage('en-CA'); });
+  expect(screen.getByRole('tab', { name: 'Garage information' })).toBeTruthy();
+  expect(screen.getByLabelText('QST rate (%)')).toBeTruthy();
+  view.unmount(); render(<SettingsPage />);
+  expect((screen.getByLabelText(/Legal name/) as HTMLInputElement).value).toBe('ViCarTech Inc.');
+});
+it('edits existing catalog services, configures prices and disables them without deletion', async () => {
+  const user = userEvent.setup(); render(<SettingsPage />);
+  await user.click(screen.getByRole('tab', { name: 'Catalogue des services' }));
+  fireEvent.change(screen.getByLabelText('Rechercher'), { target: { value: 'ENGINE_OIL_CHANGE' } });
+  await user.click(screen.getByRole('button', { name: 'Modifier' }));
+  let dialog = screen.getByRole('dialog');
+  fireEvent.change(within(dialog).getByLabelText('Nom français'), { target: { value: 'Vidange ViCarTech' } });
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+  expect(getServiceById(serviceId)?.nameFr).toBe('Vidange ViCarTech');
+  await user.click(await screen.findByRole('button', { name: 'Configurer le prix et la durée' }));
+  dialog = screen.getByRole('dialog');
+  await user.click(within(dialog).getByRole('combobox', { name: 'Méthode de tarification' }));
+  await user.click(screen.getByRole('option', { name: 'Prix fixe' }));
+  fireEvent.change(within(dialog).getByLabelText('Prix fixe (CAD)'), { target: { value: '129,99' } });
+  fireEvent.change(within(dialog).getByLabelText('Durée estimée (minutes)'), { target: { value: '45' } });
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+  expect(getServicePricing(serviceId).fixedPriceCents).toBe(12999); expect(getServicePricing(serviceId).estimatedMinutes).toBe(45);
+  await user.click(await screen.findByRole('switch', { name: 'Actif' }));
+  expect(getServiceById(serviceId)?.active).toBe(false); expect(getServiceById(serviceId)?.nameFr).toBe('Vidange ViCarTech');
+});
+it('suggests end times from service duration and requires confirmation before replacing a manually changed time', async () => {
+  const user = userEvent.setup(); saveServicePricing({ ...getServicePricing(serviceId), estimatedMinutes: 45 }); render(<AppointmentsPage />);
+  await user.click(screen.getByRole('button', { name: 'Ajouter un rendez-vous' }));
+  const dialog = screen.getByRole('dialog');
+  await user.type(within(dialog).getByRole('combobox', { name: /Type de service/ }), 'Engine oil change');
+  await user.click(await screen.findByRole('option', { name: "Changement d'huile moteur" }));
+  const end = within(dialog).getByLabelText(/Heure de fin prévue/) as HTMLInputElement;
+  expect(end.value).toBe('09:45');
+  fireEvent.change(end, { target: { value: '11:30' } });
+  fireEvent.change(within(dialog).getByLabelText(/Heure de début/), { target: { value: '10:00' } });
+  const confirm = screen.getByRole('dialog', { name: 'Remplacer l’heure de fin ?' });
+  expect(end.value).toBe('11:30');
+  await user.click(within(confirm).getByRole('button', { name: 'Conserver mon heure' }));
+  expect(end.value).toBe('11:30');
+  await screen.findByRole('dialog', { name: 'Ajouter un rendez-vous' });
+  fireEvent.change(within(dialog).getByLabelText(/Heure de début/), { target: { value: '10:15' } });
+  await user.click(within(screen.getByRole('dialog', { name: 'Remplacer l’heure de fin ?' })).getByRole('button', { name: 'Appliquer la proposition' }));
+  expect(end.value).toBe('11:00');
+});
+it('loads rates into an intervention, accepts actual minutes and preserves its charges after pricing changes', async () => {
+  owner(); const settings = getSettings(); settings.garage.legalName='Ada Test'; settings.generalHourlyRateCents = 12000; saveSettings(settings);
+  saveServicePricing({ ...getServicePricing(serviceId), estimatedMinutes: 45 });
+  const user = userEvent.setup(); const view = render(<InterventionsPage />);
+  await user.click(screen.getByRole('button', { name: 'Ajouter une intervention' })); const dialog = screen.getByRole('dialog'); await selectOwner(user, dialog);
+  await user.type(within(dialog).getByRole('combobox', { name: /Type de service/ }), 'Engine oil change');
+  await user.click(await screen.findByRole('option', { name: "Changement d'huile moteur" }));
+  expect((within(dialog).getByLabelText('Tarif horaire appliqué (CAD/h)') as HTMLInputElement).value).toBe('120.00');
+  fireEvent.change(within(dialog).getByLabelText('Durée réelle (minutes)'), { target: { value: '30' } });
+  fireEvent.change(within(dialog).getByLabelText('Tarif horaire appliqué (CAD/h)'), { target: { value: '100.00' } });
+  await user.type(within(dialog).getByLabelText(/Description des travaux/), 'Original repair');
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+  expect(calculateCosts(getInterventions()[0]).laborCost).toBe(50);
+  saveServicePricing({ ...getServicePricing(serviceId), hourlyRateCents: 30000 });
+  view.unmount(); render(<InterventionsPage />);
+  await user.click(screen.getByRole('button', { name: 'Modifier' }));
+  expect((within(screen.getByRole('dialog')).getByLabelText('Tarif horaire appliqué (CAD/h)') as HTMLInputElement).value).toBe('100.00');
+  expect(calculateCosts(getInterventions()[0]).laborCost).toBe(50);
+});
+it('shows validation errors and does not overwrite settings for invalid tax rates', async () => {
+  const user = userEvent.setup(); render(<SettingsPage />);
+  await user.click(screen.getByRole('tab', { name: 'Taxes' }));
+  fireEvent.change(screen.getByLabelText('Taux de TPS (%)'), { target: { value: '-1' } });
+  await user.click(screen.getByRole('button', { name: 'Enregistrer les paramètres' }));
+  expect(screen.getAllByText(/Saisissez un taux/).length).toBeGreaterThan(0);
+  expect(getSettings().taxes.gst.ratePercent).toBe(5);
+});

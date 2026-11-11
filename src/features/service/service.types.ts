@@ -1,14 +1,19 @@
+import type { Address } from '../addresses/address.types';
+import type { AppliedPricing } from '../settings/settings.types';
 export const appointmentStatuses = ['scheduled', 'confirmed', 'inProgress', 'completed', 'cancelled'] as const;
 export type AppointmentStatus = typeof appointmentStatuses[number];
 export interface AppointmentInput {
+  addressDetails?: Address;
   clientId: string; vehicleId: string; date: string; startTime: string; endTime: string;
   serviceId?: string;
   serviceType: string; description: string; address: string; notes: string; status: AppointmentStatus;
 }
 export interface Appointment extends AppointmentInput { id: string; createdAt: string; updatedAt: string }
-export interface InterventionPart { id: string; name: string; quantity: number; unitPrice: number }
+export interface InterventionPart { productId?: string; productSku?: string; appliedCostCents?: number; consumedCostCents?: number; priceReason?: string; discountCents?: number; id: string; name: string; quantity: number; unitPrice: number }
 export const interventionStatuses = ['planned', 'inProgress', 'completed', 'cancelled'] as const;
 export interface InterventionInput {
+  address?: string; addressDetails?: Address;
+  serviceId?: string; pricing?: AppliedPricing; actualMinutes?: number;
   clientId: string; vehicleId: string; appointmentId: string; startDate: string; endDate: string;
   description: string; diagnosis: string; parts: InterventionPart[]; laborHours: number; hourlyRate: number;
   status: typeof interventionStatuses[number]; notes: string;

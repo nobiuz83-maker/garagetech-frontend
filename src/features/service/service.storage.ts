@@ -1,3 +1,8 @@
+import { mergedInterventions } from '../inventory/inventory.storage';
+import { saveInventoryIntervention } from '../inventory/inventory.service';
+import { normalizeAddress, validateAddress } from '../addresses/address.utils';
+import { getSettings, SETTINGS_KEY, timeMinutes, validateAppointmentSchedule, appliedPricingSchema } from '../settings/settings.storage';
+import { dollarLineCents, hourlyCents, hoursCents, sumCents } from '../settings/money';
 import { getServiceById } from '../catalog/catalog.storage';
 import { getClients } from '../clients/client.storage';
 import { getVehicles } from '../vehicles/vehicle.storage';
@@ -12,7 +17,7 @@ function read<T>(key: string): T[] {
   return data as T[];
 }
 export const getAppointments = () => read<Appointment>(keys.appointments);
-export const getInterventions = () => read<Intervention>(keys.interventions);
+export const getInterventions = () => mergedInterventions();
 function association(clientId: string, vehicleId: string) {
   if (!getClients().some(c => c.id === clientId)) throw new Error('clientRequired');
   if (!getVehicles().some(v => v.id === vehicleId && v.clientId === clientId)) throw new Error('vehicleRequired');
@@ -22,6 +27,7 @@ function validDate(date: string) {
 }
 export const schedulingPolicy = { preventOverlaps: true };
 export function saveAppointment(input: AppointmentInput, id?: string): Appointment {
+  validateAddress(input.addressDetails);
   association(input.clientId, input.vehicleId);
   if (!validDate(input.date)) throw new Error('dateRequired');
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.endTime) || input.endTime <= input.startTime) throw new Error('timeInvalid');
@@ -37,9 +43,14 @@ export function saveAppointment(input: AppointmentInput, id?: string): Appointme
     throw new Error('serviceRequired');
   }
   const serviceType = service ? service.nameFr || service.nameEn : input.serviceType;
-  if (schedulingPolicy.preventOverlaps && input.status !== 'cancelled' && records.some(a => a.id !== id && a.status !== 'cancelled' && a.date === input.date && a.startTime < input.endTime && input.startTime < a.endTime)) throw new Error('conflict');
+  const settings = getSettings();
+  const timeChanged = !existing || existing.date !== input.date || existing.startTime !== input.startTime || existing.endTime !== input.endTime;
+  if (localStorage.getItem(SETTINGS_KEY) && timeChanged && input.status !== 'cancelled') validateAppointmentSchedule(input, settings);
+  const gap = settings.appointments.intervalMinutes;
+
+  if (schedulingPolicy.preventOverlaps && settings.appointments.preventOverlaps && input.status !== 'cancelled' && records.some(a => a.id !== id && a.status !== 'cancelled' && a.date === input.date && timeMinutes(a.startTime) < timeMinutes(input.endTime) + gap && timeMinutes(input.startTime) < timeMinutes(a.endTime) + gap)) throw new Error('conflict');
   const now = new Date().toISOString();
-  const record = { ...input, serviceType, id: id ?? crypto.randomUUID(), createdAt: records.find(a => a.id === id)?.createdAt ?? now, updatedAt: now };
+  const record = { ...input, ...(input.addressDetails ? { addressDetails: normalizeAddress(input.addressDetails) } : {}), serviceType, id: id ?? crypto.randomUUID(), createdAt: records.find(a => a.id === id)?.createdAt ?? now, updatedAt: now };
   localStorage.setItem(keys.appointments, JSON.stringify(id ? records.map(a => a.id === id ? record : a) : [...records, record]));
   return record;
 }
@@ -52,24 +63,36 @@ export function deleteAppointment(id: string) {
   if (getInterventions().some(i => i.appointmentId === id)) throw new Error('linked');
   localStorage.setItem(keys.appointments, JSON.stringify(getAppointments().filter(a => a.id !== id)));
 }
-const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
-export function calculateCosts(input: Pick<InterventionInput, 'parts' | 'laborHours' | 'hourlyRate'>) {
-  const partsCost = round(input.parts.reduce((sum, p) => sum + round(p.quantity * p.unitPrice), 0));
-  const laborCost = round(input.laborHours * input.hourlyRate);
-  return { partsCost, laborCost, subtotal: round(partsCost + laborCost) };
+export function calculateCosts(input: Pick<InterventionInput, 'parts' | 'laborHours' | 'hourlyRate' | 'pricing' | 'actualMinutes'>) {
+  try {
+    const parts = sumCents(input.parts.map(part => dollarLineCents(part.quantity, part.unitPrice) - (part.discountCents ?? 0)));
+    const pricing = input.pricing;
+    const labor = pricing?.method === 'fixed' ? pricing.fixedPriceCents
+      : pricing?.method === 'estimate' ? pricing.manualPriceCents ?? 0
+      : pricing ? input.actualMinutes !== undefined ? hourlyCents(pricing.appliedHourlyRateCents, input.actualMinutes)
+        : hoursCents(pricing.appliedHourlyRateCents, input.laborHours)
+      : dollarLineCents(input.laborHours, input.hourlyRate);
+    return { partsCost: parts / 100, laborCost: labor / 100, subtotal: sumCents([parts, labor]) / 100 };
+  } catch { return { partsCost: NaN, laborCost: NaN, subtotal: NaN }; }
 }
 export function saveIntervention(input: InterventionInput, id?: string): Intervention {
+  validateAddress(input.addressDetails);
   association(input.clientId, input.vehicleId);
   if (!validDate(input.startDate) || (input.endDate && (!validDate(input.endDate) || input.endDate < input.startDate))) throw new Error('dateRequired');
   if (!input.description.trim()) throw new Error('descriptionRequired');
   if (!interventionStatuses.includes(input.status)) throw new Error('statusInvalid');
   if (![input.laborHours, input.hourlyRate, ...input.parts.flatMap(p => [p.quantity, p.unitPrice])].every(n => Number.isFinite(n) && n >= 0) || input.parts.some(p => !p.name.trim()) || !Number.isFinite(calculateCosts(input).subtotal)) throw new Error('amountInvalid');
+  if (input.parts.some(p => [p.appliedCostCents, p.consumedCostCents, p.discountCents].some(v => v !== undefined && (!Number.isSafeInteger(v) || v < 0)))) throw new Error('amountInvalid');
+  if (input.serviceId && (!input.pricing || (!getServiceById(input.serviceId)?.active && getInterventions().find(i => i.id === id)?.serviceId !== input.serviceId))) throw new Error('serviceRequired');
+  if (input.pricing && (!appliedPricingSchema.safeParse(input.pricing).success || input.serviceId !== input.pricing.serviceId)) throw new Error('amountInvalid');
+  if (input.actualMinutes !== undefined && (!Number.isInteger(input.actualMinutes) || input.actualMinutes < 0 || input.actualMinutes > 525600)) throw new Error('amountInvalid');
+  if (input.pricing?.method === 'estimate' && input.pricing.manualPriceCents === null && input.status === 'completed') throw new Error('estimateRequired');
   if (input.appointmentId && !getAppointments().some(a => a.id === input.appointmentId && a.clientId === input.clientId && a.vehicleId === input.vehicleId)) throw new Error('associationInvalid');
   const records = getInterventions();
   if (id && !records.some(a => a.id === id)) throw new Error('missing');
   const now = new Date().toISOString();
-  const record = { ...input, id: id ?? crypto.randomUUID(), createdAt: records.find(a => a.id === id)?.createdAt ?? now, updatedAt: now };
-  localStorage.setItem(keys.interventions, JSON.stringify(id ? records.map(a => a.id === id ? record : a) : [...records, record]));
+  const record = { ...input, ...(input.addressDetails ? { addressDetails: normalizeAddress(input.addressDetails) } : {}), id: id ?? crypto.randomUUID(), createdAt: records.find(a => a.id === id)?.createdAt ?? now, updatedAt: now };
+  saveInventoryIntervention(record);
   return record;
 }
 export function getVehicleHistory(vehicleId: string, today = new Date().toLocaleDateString('en-CA')) {

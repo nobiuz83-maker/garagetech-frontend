@@ -9,10 +9,11 @@ interface Props {
   legacyName?: string;
   onChange: (service: GarageService | null) => void;
   error?: boolean;
+  required?: boolean;
 }
 type Option = { kind: 'service'; service: GarageService } | { kind: 'create'; name: string } | { kind: 'legacy'; name: string };
 
-export default function ServiceAutocomplete({ serviceId, legacyName = '', onChange, error = false }: Props) {
+export default function ServiceAutocomplete({ serviceId, legacyName = '', onChange, error = false, required = true }: Props) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'fr-CA';
   const [categoryId, setCategoryId] = useState('');
@@ -78,7 +79,7 @@ export default function ServiceAutocomplete({ serviceId, legacyName = '', onChan
         } else if (option?.kind === 'service') onChange(option.service);
         else if (!option) onChange(null);
       }}
-      renderInput={params => <TextField {...params} required label={t('service:serviceType')} placeholder={t('catalog:search')} error={error && !selected} helperText={error && !selected ? t('catalog:required') : selected?.kind === 'legacy' ? t('catalog:legacyHint') : undefined} />}
+      renderInput={params => <TextField {...params} required={required} label={t('service:serviceType')} placeholder={t('catalog:search')} error={error && !selected} helperText={error && !selected ? t('catalog:required') : selected?.kind === 'legacy' ? t('catalog:legacyHint') : undefined} />}
     />
     <Dialog open={!!custom} onClose={() => setCustom(null)} fullWidth maxWidth="sm">
       <DialogTitle>{t('catalog:add')}</DialogTitle>

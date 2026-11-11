@@ -1,0 +1,618 @@
+[
+  {
+    "id": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "code": "ENGINE",
+    "parentId": null,
+    "nameFr": "Moteur",
+    "nameEn": "Engine",
+    "active": true
+  },
+  {
+    "id": "602536fc-2a39-507c-ab6d-bb73186aad24",
+    "code": "ENGINE_OIL_FILTERS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Filtres à huile",
+    "nameEn": "Oil filters",
+    "active": true
+  },
+  {
+    "id": "025855c3-f9cb-50ef-a0f1-34dedb60e70f",
+    "code": "ENGINE_AIR_FILTERS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Filtres à air",
+    "nameEn": "Air filters",
+    "active": true
+  },
+  {
+    "id": "848b0bc9-b69e-59e9-bbb0-49ad11909d14",
+    "code": "ENGINE_FUEL_FILTERS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Filtres à carburant",
+    "nameEn": "Fuel filters",
+    "active": true
+  },
+  {
+    "id": "0eac5fdd-8515-5809-8e4d-877a628448aa",
+    "code": "ENGINE_SPARK_PLUGS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Bougies d’allumage",
+    "nameEn": "Spark plugs",
+    "active": true
+  },
+  {
+    "id": "20192256-8005-58b9-b926-8bb0f85ab9d8",
+    "code": "ENGINE_IGNITION_COILS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Bobines d’allumage",
+    "nameEn": "Ignition coils",
+    "active": true
+  },
+  {
+    "id": "1a3370ae-0d60-5447-8e17-c7ae7fa12a74",
+    "code": "ENGINE_BELTS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Courroies",
+    "nameEn": "Belts",
+    "active": true
+  },
+  {
+    "id": "607f4151-573a-59ef-8a11-6fa4fc1fa618",
+    "code": "ENGINE_TENSIONERS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Tendeurs",
+    "nameEn": "Tensioners",
+    "active": true
+  },
+  {
+    "id": "776df074-b490-5955-ada2-6a0ae5661fa3",
+    "code": "ENGINE_THERMOSTATS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Thermostats",
+    "nameEn": "Thermostats",
+    "active": true
+  },
+  {
+    "id": "c6cf290a-52ef-5a6b-832c-c804b0613de5",
+    "code": "ENGINE_WATER_PUMPS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Pompes à eau",
+    "nameEn": "Water pumps",
+    "active": true
+  },
+  {
+    "id": "484461a1-bf70-51f6-b79d-e45365bb6e79",
+    "code": "ENGINE_GASKETS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Joints",
+    "nameEn": "Gaskets",
+    "active": true
+  },
+  {
+    "id": "0e00a06e-8f3f-520e-ba66-99e1fdcb40ca",
+    "code": "ENGINE_ENGINE_SENSORS",
+    "parentId": "e78a84a6-90f0-5cd5-9822-31c14a71b5a2",
+    "nameFr": "Capteurs moteur",
+    "nameEn": "Engine sensors",
+    "active": true
+  },
+  {
+    "id": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "code": "BRAKES",
+    "parentId": null,
+    "nameFr": "Freinage",
+    "nameEn": "Braking",
+    "active": true
+  },
+  {
+    "id": "97bb8b8f-691c-5741-a36a-0b45f604e986",
+    "code": "BRAKES_PADS",
+    "parentId": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "nameFr": "Plaquettes",
+    "nameEn": "Brake pads",
+    "active": true
+  },
+  {
+    "id": "ce056ad4-6f13-52db-a888-7533e2a0c0ea",
+    "code": "BRAKES_ROTORS",
+    "parentId": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "nameFr": "Disques",
+    "nameEn": "Brake rotors",
+    "active": true
+  },
+  {
+    "id": "afb22560-835d-50b4-a96e-49c92993643c",
+    "code": "BRAKES_CALIPERS",
+    "parentId": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "nameFr": "Étriers",
+    "nameEn": "Calipers",
+    "active": true
+  },
+  {
+    "id": "201faeda-924d-5b52-bdf0-aaec3d8855ed",
+    "code": "BRAKES_HOSES",
+    "parentId": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "nameFr": "Flexibles",
+    "nameEn": "Brake hoses",
+    "active": true
+  },
+  {
+    "id": "dc1e668e-a23f-5a73-9655-cfeb31be3dc8",
+    "code": "BRAKES_LINES",
+    "parentId": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "nameFr": "Conduites",
+    "nameEn": "Brake lines",
+    "active": true
+  },
+  {
+    "id": "1d2d0bc5-b9d4-52ce-a326-0cebca9d7722",
+    "code": "BRAKES_FLUID",
+    "parentId": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "nameFr": "Liquide de frein",
+    "nameEn": "Brake fluid",
+    "active": true
+  },
+  {
+    "id": "c557f19a-bf68-54a5-b2b8-e85d0d8f1dcc",
+    "code": "BRAKES_ABS_SENSORS",
+    "parentId": "8f217e25-b8d7-577f-b199-4e6767a830fd",
+    "nameFr": "Capteurs ABS",
+    "nameEn": "ABS sensors",
+    "active": true
+  },
+  {
+    "id": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "code": "SUSPENSION",
+    "parentId": null,
+    "nameFr": "Suspension et direction",
+    "nameEn": "Suspension and steering",
+    "active": true
+  },
+  {
+    "id": "2d800b3b-937c-5fa4-8534-e86f5f9dfeda",
+    "code": "SUSPENSION_SHOCKS",
+    "parentId": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "nameFr": "Amortisseurs",
+    "nameEn": "Shock absorbers",
+    "active": true
+  },
+  {
+    "id": "8cba3381-0252-5423-b33a-19ff26e67e07",
+    "code": "SUSPENSION_SPRINGS",
+    "parentId": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "nameFr": "Ressorts",
+    "nameEn": "Springs",
+    "active": true
+  },
+  {
+    "id": "91a2f359-eea5-559d-9cd4-e25e1d41eece",
+    "code": "SUSPENSION_BALL_JOINTS",
+    "parentId": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "nameFr": "Rotules",
+    "nameEn": "Ball joints",
+    "active": true
+  },
+  {
+    "id": "57bc92a9-c9bb-53ce-b656-3c0499642914",
+    "code": "SUSPENSION_ARMS",
+    "parentId": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "nameFr": "Bras de suspension",
+    "nameEn": "Control arms",
+    "active": true
+  },
+  {
+    "id": "59fdcb3a-1e8a-5821-ab44-5c23661ef53e",
+    "code": "SUSPENSION_LINKS",
+    "parentId": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "nameFr": "Biellettes",
+    "nameEn": "Links",
+    "active": true
+  },
+  {
+    "id": "5f2f5793-89dd-5c0d-92f7-331a83d6aa30",
+    "code": "SUSPENSION_BEARINGS",
+    "parentId": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "nameFr": "Roulements",
+    "nameEn": "Bearings",
+    "active": true
+  },
+  {
+    "id": "b7da085d-3528-5e43-b335-7f4024eb0629",
+    "code": "SUSPENSION_HUBS",
+    "parentId": "dfcb7606-97f1-5f29-bfd4-4bf3549a3ebe",
+    "nameFr": "Moyeux",
+    "nameEn": "Hubs",
+    "active": true
+  },
+  {
+    "id": "cbede354-9557-5b65-b5d8-5a01e1e75125",
+    "code": "TRANSMISSION",
+    "parentId": null,
+    "nameFr": "Transmission",
+    "nameEn": "Transmission",
+    "active": true
+  },
+  {
+    "id": "edc1b062-123b-5797-993f-247cecd47298",
+    "code": "TRANSMISSION_FILTERS",
+    "parentId": "cbede354-9557-5b65-b5d8-5a01e1e75125",
+    "nameFr": "Filtres",
+    "nameEn": "Filters",
+    "active": true
+  },
+  {
+    "id": "2004ea10-4224-5118-a7cd-8b2ca5de3d7e",
+    "code": "TRANSMISSION_FLUID",
+    "parentId": "cbede354-9557-5b65-b5d8-5a01e1e75125",
+    "nameFr": "Huile de transmission",
+    "nameEn": "Transmission fluid",
+    "active": true
+  },
+  {
+    "id": "0bd1c433-7603-54a2-8b36-01ff7c7bfcc0",
+    "code": "TRANSMISSION_GASKETS",
+    "parentId": "cbede354-9557-5b65-b5d8-5a01e1e75125",
+    "nameFr": "Joints",
+    "nameEn": "Gaskets",
+    "active": true
+  },
+  {
+    "id": "c09dfa46-0317-57fe-94c4-61297c1f2ddd",
+    "code": "TRANSMISSION_MOUNTS",
+    "parentId": "cbede354-9557-5b65-b5d8-5a01e1e75125",
+    "nameFr": "Supports",
+    "nameEn": "Mounts",
+    "active": true
+  },
+  {
+    "id": "a2d44fc7-631e-5b44-8666-3cb7f9c1a8bb",
+    "code": "TRANSMISSION_SOLENOIDS",
+    "parentId": "cbede354-9557-5b65-b5d8-5a01e1e75125",
+    "nameFr": "Solénoïdes",
+    "nameEn": "Solenoids",
+    "active": true
+  },
+  {
+    "id": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "code": "ELECTRICAL",
+    "parentId": null,
+    "nameFr": "Électricité",
+    "nameEn": "Electrical",
+    "active": true
+  },
+  {
+    "id": "adb61fae-af25-5e03-aef9-28e860650ccb",
+    "code": "ELECTRICAL_BATTERIES",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Batteries",
+    "nameEn": "Batteries",
+    "active": true
+  },
+  {
+    "id": "e2abd76c-096e-5727-97ec-5b8c2c113e2b",
+    "code": "ELECTRICAL_ALTERNATORS",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Alternateurs",
+    "nameEn": "Alternators",
+    "active": true
+  },
+  {
+    "id": "445a72b8-8352-5166-940d-f360b59cefcf",
+    "code": "ELECTRICAL_STARTERS",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Démarreurs",
+    "nameEn": "Starters",
+    "active": true
+  },
+  {
+    "id": "eda7eb13-0a30-5b80-9ee0-f4f7eaca94ff",
+    "code": "ELECTRICAL_FUSES",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Fusibles",
+    "nameEn": "Fuses",
+    "active": true
+  },
+  {
+    "id": "48d54bec-1567-5657-91b5-05299b53b609",
+    "code": "ELECTRICAL_RELAYS",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Relais",
+    "nameEn": "Relays",
+    "active": true
+  },
+  {
+    "id": "22114cec-97ad-553c-88fb-8ee34e210ae9",
+    "code": "ELECTRICAL_SENSORS",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Capteurs",
+    "nameEn": "Sensors",
+    "active": true
+  },
+  {
+    "id": "cd2095f8-4d99-59df-9dbf-50d063fa267e",
+    "code": "ELECTRICAL_CONNECTORS",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Connecteurs",
+    "nameEn": "Connectors",
+    "active": true
+  },
+  {
+    "id": "8b317af1-312a-5e60-9546-7d4a48e0dd2f",
+    "code": "ELECTRICAL_HARNESSES",
+    "parentId": "eec59b4b-54f0-58f5-bd26-b4539cfcdc80",
+    "nameFr": "Faisceaux",
+    "nameEn": "Wiring harnesses",
+    "active": true
+  },
+  {
+    "id": "2c3bc437-1bd4-5eb1-b627-c57cb36a470e",
+    "code": "COOLING",
+    "parentId": null,
+    "nameFr": "Refroidissement",
+    "nameEn": "Cooling",
+    "active": true
+  },
+  {
+    "id": "ba757686-5567-5e31-9da8-0aaaeb68c884",
+    "code": "COOLING_RADIATORS",
+    "parentId": "2c3bc437-1bd4-5eb1-b627-c57cb36a470e",
+    "nameFr": "Radiateurs",
+    "nameEn": "Radiators",
+    "active": true
+  },
+  {
+    "id": "ee153e12-11c9-5eb5-9fca-2aaf99b312d1",
+    "code": "COOLING_THERMOSTATS",
+    "parentId": "2c3bc437-1bd4-5eb1-b627-c57cb36a470e",
+    "nameFr": "Thermostats",
+    "nameEn": "Thermostats",
+    "active": true
+  },
+  {
+    "id": "0ef2820a-a577-5da4-b099-18dfa289e7f8",
+    "code": "COOLING_HOSES",
+    "parentId": "2c3bc437-1bd4-5eb1-b627-c57cb36a470e",
+    "nameFr": "Durites",
+    "nameEn": "Hoses",
+    "active": true
+  },
+  {
+    "id": "d0328e8f-7f0d-5644-8803-609a61e79ed3",
+    "code": "COOLING_FANS",
+    "parentId": "2c3bc437-1bd4-5eb1-b627-c57cb36a470e",
+    "nameFr": "Ventilateurs",
+    "nameEn": "Fans",
+    "active": true
+  },
+  {
+    "id": "d3b90034-2aba-531c-9804-011b06093ec4",
+    "code": "COOLING_WATER_PUMPS",
+    "parentId": "2c3bc437-1bd4-5eb1-b627-c57cb36a470e",
+    "nameFr": "Pompes à eau",
+    "nameEn": "Water pumps",
+    "active": true
+  },
+  {
+    "id": "dd12620a-1a10-5f49-8fb6-52a29df6e7c8",
+    "code": "COOLING_COOLANTS",
+    "parentId": "2c3bc437-1bd4-5eb1-b627-c57cb36a470e",
+    "nameFr": "Liquides de refroidissement",
+    "nameEn": "Coolants",
+    "active": true
+  },
+  {
+    "id": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "code": "TIRES",
+    "parentId": null,
+    "nameFr": "Pneus et roues",
+    "nameEn": "Tires and wheels",
+    "active": true
+  },
+  {
+    "id": "18523e90-699b-5bb5-a85d-8d8557c20416",
+    "code": "TIRES_TIRES",
+    "parentId": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "nameFr": "Pneus",
+    "nameEn": "Tires",
+    "active": true
+  },
+  {
+    "id": "ed16d38a-092d-5b76-808d-2d77005aa11b",
+    "code": "TIRES_VALVES",
+    "parentId": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "nameFr": "Valves",
+    "nameEn": "Valves",
+    "active": true
+  },
+  {
+    "id": "5a938d30-b14e-56c4-b7c4-8be055001e04",
+    "code": "TIRES_TPMS",
+    "parentId": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "nameFr": "Capteurs TPMS",
+    "nameEn": "TPMS sensors",
+    "active": true
+  },
+  {
+    "id": "cb480d50-c8e0-57db-8bbd-59d538575f22",
+    "code": "TIRES_WEIGHTS",
+    "parentId": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "nameFr": "Masses d’équilibrage",
+    "nameEn": "Wheel weights",
+    "active": true
+  },
+  {
+    "id": "be6b60e2-000c-5553-9dee-be06be717e04",
+    "code": "TIRES_NUTS",
+    "parentId": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "nameFr": "Écrous",
+    "nameEn": "Nuts",
+    "active": true
+  },
+  {
+    "id": "3dd0aab3-b13c-5757-b7a1-4b94f647532d",
+    "code": "TIRES_BOLTS",
+    "parentId": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "nameFr": "Boulons",
+    "nameEn": "Bolts",
+    "active": true
+  },
+  {
+    "id": "6d65bbd8-7daf-5c85-84f2-9adfa68fe024",
+    "code": "TIRES_REPAIR",
+    "parentId": "8c3698ed-3063-5385-819c-4f3f7e13cc60",
+    "nameFr": "Produits de réparation",
+    "nameEn": "Repair products",
+    "active": true
+  },
+  {
+    "id": "768cb558-028b-59f2-9f25-5468fb00177a",
+    "code": "CONSUMABLES",
+    "parentId": null,
+    "nameFr": "Consommables",
+    "nameEn": "Consumables",
+    "active": true
+  },
+  {
+    "id": "73f68ea6-6c4b-5326-b22c-166e3e65d133",
+    "code": "CONSUMABLES_ENGINE_OIL",
+    "parentId": "768cb558-028b-59f2-9f25-5468fb00177a",
+    "nameFr": "Huiles moteur",
+    "nameEn": "Engine oils",
+    "active": true
+  },
+  {
+    "id": "a333b38e-59f9-580b-8f04-7c9581d8763f",
+    "code": "CONSUMABLES_GREASES",
+    "parentId": "768cb558-028b-59f2-9f25-5468fb00177a",
+    "nameFr": "Graisses",
+    "nameEn": "Greases",
+    "active": true
+  },
+  {
+    "id": "111fda60-324e-53b4-bfb3-19b7cc706b67",
+    "code": "CONSUMABLES_CLEANERS",
+    "parentId": "768cb558-028b-59f2-9f25-5468fb00177a",
+    "nameFr": "Nettoyants",
+    "nameEn": "Cleaners",
+    "active": true
+  },
+  {
+    "id": "43a2470b-13bf-5d15-8d41-20c212c749b9",
+    "code": "CONSUMABLES_CHEMICALS",
+    "parentId": "768cb558-028b-59f2-9f25-5468fb00177a",
+    "nameFr": "Produits chimiques",
+    "nameEn": "Chemicals",
+    "active": true
+  },
+  {
+    "id": "87488f14-b2fd-5888-a6e2-536f953d3582",
+    "code": "CONSUMABLES_SUPPLIES",
+    "parentId": "768cb558-028b-59f2-9f25-5468fb00177a",
+    "nameFr": "Fournitures d’atelier",
+    "nameEn": "Workshop supplies",
+    "active": true
+  },
+  {
+    "id": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "code": "LOCKSMITH",
+    "parentId": null,
+    "nameFr": "Serrurerie automobile",
+    "nameEn": "Automotive locksmith",
+    "active": true
+  },
+  {
+    "id": "96657628-6a62-5430-9ef4-d456e54fc935",
+    "code": "LOCKSMITH_BLANKS",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Clés vierges",
+    "nameEn": "Key blanks",
+    "active": true
+  },
+  {
+    "id": "f34097af-3f57-5921-a293-a72fbcd81284",
+    "code": "LOCKSMITH_MECHANICAL",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Clés mécaniques",
+    "nameEn": "Mechanical keys",
+    "active": true
+  },
+  {
+    "id": "70a9940d-cda8-5d9a-bcb2-cce34c453070",
+    "code": "LOCKSMITH_TRANSPONDER_KEYS",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Clés à transpondeur",
+    "nameEn": "Transponder keys",
+    "active": true
+  },
+  {
+    "id": "b5db022f-c659-597e-ac58-87c4fabfc18b",
+    "code": "LOCKSMITH_SMART_KEYS",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Clés intelligentes",
+    "nameEn": "Smart keys",
+    "active": true
+  },
+  {
+    "id": "452b799b-a841-598c-98b7-ed1311ef1819",
+    "code": "LOCKSMITH_REMOTES",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Télécommandes",
+    "nameEn": "Remotes",
+    "active": true
+  },
+  {
+    "id": "b3375cbf-7211-5522-a53a-0b58686bf4a2",
+    "code": "LOCKSMITH_TRANSPONDERS",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Transpondeurs",
+    "nameEn": "Transponders",
+    "active": true
+  },
+  {
+    "id": "63946804-d92c-5828-8b90-11ca5e1f79f3",
+    "code": "LOCKSMITH_BLADES",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Lames de clés",
+    "nameEn": "Key blades",
+    "active": true
+  },
+  {
+    "id": "ee16cd29-6dc6-5a21-a74d-5032a854dcf5",
+    "code": "LOCKSMITH_SHELLS",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Coques",
+    "nameEn": "Key shells",
+    "active": true
+  },
+  {
+    "id": "af1a3de2-471a-5474-9f65-877800d01500",
+    "code": "LOCKSMITH_BATTERIES",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Piles de télécommandes",
+    "nameEn": "Remote batteries",
+    "active": true
+  },
+  {
+    "id": "aa12e699-292e-5755-9f3f-e457a6d5c122",
+    "code": "LOCKSMITH_BOARDS",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Cartes électroniques",
+    "nameEn": "Circuit boards",
+    "active": true
+  },
+  {
+    "id": "679d8f0d-2d7b-563f-ba34-71de6ed71d5e",
+    "code": "LOCKSMITH_COMPONENTS",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Composants de réparation",
+    "nameEn": "Repair components",
+    "active": true
+  },
+  {
+    "id": "a9e91718-4d06-5db4-9d2d-472a3ec1dfb7",
+    "code": "LOCKSMITH_ACCESSORIES",
+    "parentId": "9b1f41ab-0ad1-56af-b4c9-d0b79b272776",
+    "nameFr": "Accessoires de programmation",
+    "nameEn": "Programming accessories",
+    "active": true
+  }
+]

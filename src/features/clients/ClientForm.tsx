@@ -1,3 +1,5 @@
+import AddressFields from "../addresses/AddressFields";
+import { emptyAddress, normalizeAddress, validateAddress } from "../addresses/address.utils";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
@@ -70,6 +72,7 @@ export default function ClientForm({
   const [editingVehicleId, setEditingVehicleId] = useState<string | null>(null);
   const [vehicleForm, setVehicleForm] =
     useState<VehicleInput>({ ...emptyVehicle });
+  const [addressError, setAddressError] = useState("");
   const [showErrors, setShowErrors] = useState(false);
   const [vehicleErrors, setVehicleErrors] = useState(false);
 
@@ -85,6 +88,7 @@ export default function ClientForm({
             lastName: client.lastName,
             phone: client.phone,
             email: client.email,
+            address: client.address,
           }
         : { ...emptyClient }
     );
@@ -106,6 +110,7 @@ export default function ClientForm({
     );
 
     setShowErrors(false);
+    setAddressError("");
     setVehicleErrors(false);
     setVehicleDialogOpen(false);
     setEditingVehicleId(null);
@@ -174,6 +179,7 @@ export default function ClientForm({
 
   function handleSaveClient() {
     setShowErrors(true);
+    try { validateAddress(form.address); setAddressError(""); } catch (error) { setAddressError(error instanceof Error ? error.message : "addressInvalid"); return; }
 
     if (
       !form.firstName.trim() ||
@@ -185,6 +191,7 @@ export default function ClientForm({
 
     onSave(
       {
+        ...(form.address ? { address: normalizeAddress(form.address) } : {}),
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         phone: form.phone.trim(),
@@ -266,6 +273,9 @@ export default function ClientForm({
                 }
               />
             </Box>
+
+            {addressError && <Alert severity="error">{t(`addresses:${addressError}`)}</Alert>}
+            <AddressFields value={form.address ?? emptyAddress()} onChange={address => { setForm({ ...form, address }); setAddressError(""); }} />
 
             <Divider />
 

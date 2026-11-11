@@ -65,5 +65,14 @@
   "missing": "Record missing or deleted.",
   "linked": "This appointment is linked to an intervention and cannot be deleted.",
   "statusInvalid": "Invalid status.",
-  "serviceRequired": "Select an active service from the catalog."
+  "serviceRequired": "Select an active service from the catalog.",
+  "outsideHours": "The appointment must fit working days, opening hours and the break.",
+  "durationInvalid": "The duration crosses midnight. Adjust the start or end time.",
+  "estimateRequired": "Enter the agreed price before completing this intervention by estimate.",
+  "postalInvalid": "The Canadian postal code must match the A1A 1A1 format.",
+  "addressInvalid": "Check address fields and coordinates.",
+  "addressConfirmation": "Confirm the manual or incomplete address before saving.",
+  "stockLineLocked": "Release reservations before editing a line. Consumed or completed lines remain locked; use an explicit return.",
+  "commerceStorage": "Unable to read or save commerce data. Existing data is preserved.",
+  "bookingLead": "The appointment does not meet the configured minimum booking lead time."
 }

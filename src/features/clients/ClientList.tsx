@@ -1,3 +1,4 @@
+import CommercialLinks from "../commercial/CommercialLinks";
 import { useTranslation } from "react-i18next";
 import {
   Box,
@@ -89,6 +90,7 @@ export default function ClientList({
                 </IconButton>
               </Stack>
             </Stack>
+            <CommercialLinks clientId={client.id} />
           </CardContent>
         </Card>
       ))}

@@ -1,3 +1,4 @@
+import CommercialLinks from '../commercial/CommercialLinks';
 import { appointmentServiceName } from '../catalog/appointmentService';
 import { Alert, Card, CardContent, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { formatCurrency, formatDate } from '../../app/i18n/formatters';
 export default function VehicleHistory({ vehicleId }: { vehicleId: string }) {
   const { t, i18n } = useTranslation(); const history = getVehicleHistory(vehicleId);
   return <Stack spacing={2}>
+    <CommercialLinks vehicleId={vehicleId} />
 
     <Typography variant="h6">
       {t('service:appointments')}
@@ -53,6 +55,8 @@ export default function VehicleHistory({ vehicleId }: { vehicleId: string }) {
         <Typography>
           {i.diagnosis}
         </Typography>
+        {i.pricing && <Typography>{t('settings:historicalService')}: {i.pricing.serviceName}</Typography>}
+        {i.pricing?.method === 'estimate' && i.pricing.manualPriceCents === null && <Typography color="warning.main">{t('settings:pendingEstimate')}</Typography>}
         <Typography>
           {t('service:subtotal')}:
           {formatCurrency(calculateCosts(i).subtotal)}

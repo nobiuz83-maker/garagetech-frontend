@@ -1,9 +1,12 @@
+import { inventoryAlerts } from "../../features/inventory/inventory.reports";
+import { useCommerceData } from "../../features/inventory/commerce.hooks";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../LanguageSwitcher";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   AppBar,
+  Badge,
   Box,
   Drawer,
   IconButton,
@@ -15,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  Settings,
   Dashboard,
   Event,
   DirectionsCar,
@@ -26,6 +30,16 @@ import {
 const drawerWidth = 240;
 
 const navigation = [
+  { label: "commercial:estimate", path: "/estimates", icon: <Engineering /> },
+  { label: "commercial:workOrder", path: "/work-orders", icon: <Engineering /> },
+  { label: "commercial:invoice", path: "/invoices", icon: <Engineering /> },
+  { label: "commercial:payments", path: "/payments", icon: <Engineering /> },
+
+  { label: "navigation:products", path: "/products", icon: <Engineering /> },
+  { label: "navigation:suppliers", path: "/suppliers", icon: <People /> },
+  { label: "navigation:purchases", path: "/purchases", icon: <DirectionsCar /> },
+  { label: "navigation:inventory", path: "/inventory", icon: <Engineering /> },
+  { label: "navigation:settings", path: "/settings", icon: <Settings /> },
   { label: "navigation:appointments", path: "/appointments", icon: <Event /> },
   { label: "navigation:dashboard", path: "/", icon: <Dashboard /> },
   { label: "navigation:clients", path: "/clients", icon: <People /> },
@@ -41,6 +55,7 @@ export default function AppLayout() {
   const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const alerts = useCommerceData(inventoryAlerts);
 
   const currentPage =
     navigation.find((item) => item.path === location.pathname)?.label ??
@@ -66,7 +81,7 @@ export default function AppLayout() {
               },
             }}
           >
-            <ListItemIcon>{item.icon}</ListItemIcon>
+            <ListItemIcon>{item.path === "/inventory" ? <Badge badgeContent={alerts.data?.length ?? 0} color="warning">{item.icon}</Badge> : item.icon}</ListItemIcon>
             <ListItemText primary={t(item.label)} />
           </ListItemButton>
         ))}

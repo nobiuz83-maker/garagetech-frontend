@@ -1,3 +1,10 @@
+import CommercialLinks from '../commercial/CommercialLinks';
+import InterventionProducts from '../products/InterventionProducts';
+import AddressFields from '../addresses/AddressFields';
+import { emptyAddress } from '../addresses/address.utils';
+import InterventionPricingFields from '../settings/InterventionPricingFields';
+import { applyServicePricing } from '../settings/interventionPricing';
+import { getSettings } from '../settings/settings.storage';
 import { appointmentServiceName } from '../catalog/appointmentService';
 import { useState } from 'react';
 import { Alert, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Snackbar, Stack, TextField, Typography } from '@mui/material';
@@ -10,20 +17,21 @@ import { dateKey } from '../appointments/calendar.utils';
 import { formatCurrency, formatDate } from '../../app/i18n/formatters';
 import { getClients } from '../clients/client.storage';
 import { getVehicles } from '../vehicles/vehicle.storage';
-const empty = (): InterventionInput => ({ clientId: '', vehicleId: '', appointmentId: '', startDate: dateKey(new Date()), endDate: '', description: '', diagnosis: '', parts: [], laborHours: 0, hourlyRate: 0, status: 'planned', notes: '' });
+const empty = (): InterventionInput => ({ clientId: '', vehicleId: '', appointmentId: '', startDate: dateKey(new Date()), endDate: '', description: '', diagnosis: '', parts: [], laborHours: 0, hourlyRate: getSettings().generalHourlyRateCents / 100, status: 'planned', notes: '' });
 export default function InterventionsPage() {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'fr-CA';
-  const [records, setRecords] = useState(getInterventions);
+  const [records, setRecords] = useState<Intervention[]>(() => { try { return getInterventions(); } catch { return []; } });
   const [draft, setDraft] = useState<InterventionInput | null>(null);
   const [editing, setEditing] = useState<string>();
   const [detail, setDetail] = useState<Intervention | null>(null);
-  const [error, setError] = useState(''); const [notice, setNotice] = useState(false);
+  const [error, setError] = useState(() => { try { getInterventions(); return ''; } catch { return 'commerceStorage'; } }); const [notice, setNotice] = useState(false);
   const [search, setSearch] = useState('');
   const clients = getClients(); const vehicles = getVehicles();
   function owner(i: InterventionInput) { const c = clients.find(c => c.id === i.clientId); const v = vehicles.find(v => v.id === i.vehicleId); return `${c ? `${c.firstName} ${c.lastName}` : t('service:missing')} · ${v ? `${v.make} ${v.model} ${v.licensePlate}` : t('service:missing')}`; }
   function totals(input: InterventionInput) {
     const costs = calculateCosts(input); return <Stack spacing={1}>
+      {input.pricing?.method === 'estimate' && input.pricing.manualPriceCents === null && <Typography color="warning.main">{t('settings:pendingEstimate')} · {t('settings:estimateHint')}</Typography>}
       {(['partsCost', 'laborCost', 'subtotal'] as const).map(key => <Typography key={key}>
         <strong>
           {t(`service:${key}`)}:
@@ -38,11 +46,13 @@ export default function InterventionsPage() {
       {t('interventions:title')}
     </Typography>
 
-    <Button variant="contained" onClick={() => { setDraft(empty()); setEditing(undefined); setError(''); }}>
+    <Button variant="contained" onClick={() => { try { setDraft(empty()); setEditing(undefined); setError(''); } catch { setError('storage'); } }}>
       {t('service:addIntervention')}
     </Button>
 
     <TextField label={t('service:search')} value={search} onChange={e => setSearch(e.target.value)} />
+
+    {error && !draft && <Alert severity="error">{t(`service:${error}`)}</Alert>}
 
     {records.length === 0 && <Alert severity="info">
       {t('service:empty')}
@@ -83,7 +93,7 @@ export default function InterventionsPage() {
 
           <OwnerFields clientId={draft.clientId} vehicleId={draft.vehicleId} onChange={(clientId, vehicleId) => setDraft({ ...draft, clientId, vehicleId, appointmentId: '' })} />
 
-          <TextField select label={t('service:appointment')} value={draft.appointmentId} onChange={e => setDraft({ ...draft, appointmentId: e.target.value })}>
+          <TextField select label={t('service:appointment')} value={draft.appointmentId} onChange={e => { const next = { ...draft, appointmentId: e.target.value }; const appointment = getAppointments().find(a => a.id === e.target.value); try { setDraft(!draft.pricing && appointment?.serviceId ? applyServicePricing(next, appointment.serviceId) : next); } catch { setError('storage'); } }}>
             <MenuItem value="">
               {t('service:none')}
             </MenuItem>
@@ -94,6 +104,10 @@ export default function InterventionsPage() {
             </MenuItem>)}
           </TextField>
 
+          <AddressFields label={t('service:address')} value={draft.addressDetails ?? emptyAddress(draft.address ?? '')} onChange={address => setDraft({ ...draft, address: address.formatted, addressDetails: address })} />
+
+          <InterventionPricingFields value={draft} onChange={setDraft} onError={() => setError('storage')} />
+
           {(['startDate', 'endDate', 'description', 'diagnosis', 'notes'] as const).map(key => <TextField key={key} required={key === 'startDate' || key === 'description'} label={t(`service:${key}`)} type={key.endsWith('Date') ? 'date' : 'text'} slotProps={{ inputLabel: { shrink: true } }} multiline={!key.endsWith('Date')} value={draft[key]} onChange={e => setDraft({ ...draft, [key]: e.target.value })} />)}
 
           <TextField select label={t('service:status')} value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value as InterventionInput['status'] })}>
@@ -102,11 +116,13 @@ export default function InterventionsPage() {
             </MenuItem>)}
           </TextField>
 
+          <InterventionProducts value={draft} interventionId={editing} onChange={setDraft} onStockChanged={() => setRecords(getInterventions())} />
+
           <Typography variant="h6">
             {t('service:parts')}
           </Typography>
 
-          {draft.parts.map((part, index) => <Stack key={part.id} spacing={1} direction={{ xs: 'column', sm: 'row' }}>
+          {draft.parts.map((part, index) => !part.productId && <Stack key={part.id} spacing={1} direction={{ xs: 'column', sm: 'row' }}>
             {(['name', 'quantity', 'unitPrice'] as const).map(key => <TextField key={key} label={t(`service:${key}`)} type={key === 'name' ? 'text' : 'number'} slotProps={{ htmlInput: { min: 0, step: 'any' } }} value={Number.isNaN(part[key]) ? '' : part[key]} onChange={e => setDraft({ ...draft, parts: draft.parts.map((p, j) => j === index ? { ...p, [key]: key === 'name' ? e.target.value : e.target.value === '' ? NaN : Number(e.target.value) } : p) })} />)}
             <Button color="error" onClick={() => setDraft({ ...draft, parts: draft.parts.filter(p => p.id !== part.id) })}>
               {t('common:delete')}
@@ -117,7 +133,7 @@ export default function InterventionsPage() {
             {t('service:addPart')}
           </Button>
 
-          {(['laborHours', 'hourlyRate'] as const).map(key => <TextField key={key} label={t(`service:${key}`)} type="number" slotProps={{ htmlInput: { min: 0, step: 'any' } }} value={Number.isNaN(draft[key]) ? '' : draft[key]} onChange={e => setDraft({ ...draft, [key]: e.target.value === '' ? NaN : Number(e.target.value) })} />)}
+          {!draft.pricing && (['laborHours', 'hourlyRate'] as const).map(key => <TextField key={key} label={t(`service:${key}`)} type="number" slotProps={{ htmlInput: { min: 0, step: 'any' } }} value={Number.isNaN(draft[key]) ? '' : draft[key]} onChange={e => setDraft({ ...draft, [key]: e.target.value === '' ? NaN : Number(e.target.value) })} />)}
 
           {totals(draft)}
 
@@ -127,7 +143,7 @@ export default function InterventionsPage() {
         <Button onClick={() => setDraft(null)}>
           {t('common:cancel')}
         </Button>
-        <Button onClick={() => { if (!draft) return; try { saveIntervention(draft, editing); setRecords(getInterventions()); setDraft(null); setNotice(true); } catch (e) { setError(e instanceof Error && ['clientRequired', 'vehicleRequired', 'dateRequired', 'descriptionRequired', 'amountInvalid', 'associationInvalid', 'missing', 'statusInvalid'].includes(e.message) ? e.message : 'storage'); } }}>
+        <Button onClick={() => { if (!draft) return; try { saveIntervention(draft, editing); setRecords(getInterventions()); setDraft(null); setNotice(true); } catch (e) { setError(e instanceof Error && ['clientRequired', 'vehicleRequired', 'dateRequired', 'descriptionRequired', 'amountInvalid', 'associationInvalid', 'missing', 'statusInvalid', 'estimateRequired', 'serviceRequired', 'addressInvalid', 'addressConfirmation', 'postalInvalid', 'stockLineLocked', 'commerceStorage'].includes(e.message) ? e.message : 'storage'); } }}>
           {t('common:save')}
         </Button>
       </DialogActions>
@@ -142,7 +158,7 @@ export default function InterventionsPage() {
           <Typography>
             {owner(detail)}
           </Typography>
-          {(['startDate', 'endDate', 'description', 'diagnosis', 'notes', 'status', 'createdAt', 'updatedAt'] as const).map(key => <Typography key={key} sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+          {(['startDate', 'endDate', 'description', 'address', 'diagnosis', 'notes', 'status', 'createdAt', 'updatedAt'] as const).map(key => <Typography key={key} sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
             <strong>
               {t(`service:${key}`)}:
             </strong>
@@ -163,6 +179,14 @@ export default function InterventionsPage() {
             {t('service:hourlyRate')}:
             {formatCurrency(detail.hourlyRate)}
           </Typography>
+          {detail.pricing && <Stack spacing={1}>
+            <Typography>{t('settings:historicalService')}: {detail.pricing.serviceName}</Typography>
+            <Typography>{t('settings:method')}: {t(`settings:${detail.pricing.method}`)}</Typography>
+            <Typography>{t('settings:estimatedMinutes')}: {detail.pricing.estimatedMinutes}</Typography>
+            <Typography>{t('settings:actualMinutes')}: {detail.actualMinutes ?? detail.laborHours * 60}</Typography>
+            {detail.pricing.method === 'estimate' && detail.pricing.manualPriceCents === null && <Alert severity="info">{t('settings:estimateHint')}</Alert>}
+          </Stack>}
+          <CommercialLinks interventionId={detail.id} />
           {totals(detail)}
         </Stack>}
       </DialogContent>

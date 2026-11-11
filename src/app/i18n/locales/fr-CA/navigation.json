@@ -3,5 +3,10 @@
   "clients": "Clients",
   "vehicles": "Véhicules",
   "interventions": "Interventions",
-  "appointments": "Rendez-vous"
+  "appointments": "Rendez-vous",
+  "settings": "Paramètres",
+  "products": "Pièces et produits",
+  "suppliers": "Fournisseurs",
+  "purchases": "Achats",
+  "inventory": "Inventaire"
 }

@@ -1,3 +1,4 @@
+import { normalizeAddress, validateAddress } from "../addresses/address.utils";
 import type { Client, ClientInput } from "./client.types";
 import type { VehicleInput } from "../vehicles/vehicle.types";
 
@@ -26,8 +27,10 @@ export function addClient(
   input: ClientInput,
   vehicleInput: VehicleInput
 ): Client {
+  validateAddress(input.address);
   const client: Client = {
     ...input,
+    ...(input.address ? { address: normalizeAddress(input.address) } : {}),
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
   };
@@ -48,8 +51,10 @@ export function updateClient(
   id: string,
   input: ClientInput
 ): void {
+  validateAddress(input.address);
+  const normalized = input.address ? { ...input, address: normalizeAddress(input.address) } : input;
   const clients = getClients().map((client) =>
-    client.id === id ? { ...client, ...input } : client
+    client.id === id ? { ...client, ...normalized } : client
   );
 
   saveClients(clients);

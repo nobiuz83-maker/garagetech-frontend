@@ -1,3 +1,7 @@
+import CommercialLinks from '../commercial/CommercialLinks';
+import AddressFields from '../addresses/AddressFields';
+import { emptyAddress } from '../addresses/address.utils';
+import { getSettings, getServicePricing, proposedEndTime } from '../settings/settings.storage';
 import ServiceAutocomplete from '../catalog/ServiceAutocomplete';
 import { appointmentServiceName } from '../catalog/appointmentService';
 import { useState } from 'react';
@@ -12,12 +16,14 @@ import OwnerFields from '../service/OwnerFields';
 import AppointmentCalendar from './AppointmentCalendar';
 import { dateKey, statusColors } from './calendar.utils';
 import { formatDate } from '../../app/i18n/formatters';
-const empty = (): AppointmentInput => ({ clientId: '', vehicleId: '', date: dateKey(new Date()), startTime: '09:00', endTime: '10:00', serviceType: '', description: '', address: '', notes: '', status: 'scheduled' });
+const empty = (): AppointmentInput => ({ clientId: '', vehicleId: '', date: dateKey(new Date()), startTime: '09:00', endTime: proposedEndTime('09:00', getSettings().appointments.defaultDurationMinutes) ?? '10:00', serviceType: '', description: '', address: '', notes: '', status: 'scheduled' });
 export default function AppointmentsPage() {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'fr-CA';
   const serviceLabel = (a: AppointmentInput) => appointmentServiceName(a, language);
   const [showServiceError, setShowServiceError] = useState(false);
+  const [manualEnd, setManualEnd] = useState(false);
+  const [pendingEnd, setPendingEnd] = useState<string | null>(null);
   const [records, setRecords] = useState(getAppointments);
   const [draft, setDraft] = useState<AppointmentInput | null>(null);
   const [editing, setEditing] = useState<string>();
@@ -30,8 +36,17 @@ export default function AppointmentsPage() {
   const clientName = (id: string) => { const c = clients.find(c => c.id === id); return c ? `${c.firstName} ${c.lastName}` : t('service:missing'); };
   const vehicleName = (id: string) => { const v = vehicles.find(v => v.id === id); return v ? `${v.make} ${v.model} ${v.licensePlate}` : t('service:missing'); };
   const filtered = records.filter(a => (!filters.date || a.date === filters.date) && (!filters.clientId || a.clientId === filters.clientId) && (!filters.vehicleId || a.vehicleId === filters.vehicleId) && (!filters.status || a.status === filters.status) && [a.description, a.serviceType, serviceLabel(a), a.address, a.notes, clientName(a.clientId), vehicleName(a.vehicleId)].join(' ').toLowerCase().includes(filters.search.trim().toLowerCase()));
-  function act(fn: () => void) { try { fn(); setRecords(getAppointments()); setError(''); setNotice(true); } catch (e) { setError(e instanceof Error && ['conflict', 'clientRequired', 'vehicleRequired', 'dateRequired', 'timeInvalid', 'descriptionRequired', 'linked', 'missing', 'statusInvalid', 'serviceRequired'].includes(e.message) ? e.message : 'storage'); } }
-  function create(date?: string) { setShowServiceError(false); setEditing(undefined); setDraft({ ...empty(), ...(date ? { date } : {}) }); setError(''); }
+  function act(fn: () => void) { try { fn(); setRecords(getAppointments()); setError(''); setNotice(true); } catch (e) { setError(e instanceof Error && ['conflict', 'clientRequired', 'vehicleRequired', 'dateRequired', 'timeInvalid', 'descriptionRequired', 'linked', 'missing', 'statusInvalid', 'serviceRequired', 'outsideHours', 'durationInvalid', 'addressInvalid', 'addressConfirmation', 'postalInvalid', 'bookingLead'].includes(e.message) ? e.message : 'storage'); } }
+  function create(date?: string) { try { setManualEnd(false); setPendingEnd(null); setShowServiceError(false); setEditing(undefined); setDraft({ ...empty(), ...(date ? { date } : {}) }); setError(''); } catch { setError('storage'); } }
+  function suggestEnd(next: AppointmentInput) {
+    const minutes = next.serviceId ? getServicePricing(next.serviceId).estimatedMinutes : getSettings().appointments.defaultDurationMinutes;
+    const suggested = proposedEndTime(next.startTime, minutes);
+    setDraft(next);
+    if (!suggested) { setError('durationInvalid'); return; }
+    setError('');
+    if (manualEnd && next.endTime !== suggested) setPendingEnd(suggested);
+    else setDraft({ ...next, endTime: suggested });
+  }
   return <Stack spacing={2}>
 
     <Typography variant="h5">
@@ -91,7 +106,7 @@ export default function AppointmentsPage() {
           <Button onClick={() => setSelected(a)}>
             {t('service:details')}
           </Button>
-          <Button onClick={() => { setDraft(a); setEditing(a.id); setError(''); setShowServiceError(false); }}>
+          <Button onClick={() => { setManualEnd(true); setPendingEnd(null); setDraft(a); setEditing(a.id); setError(''); setShowServiceError(false); }}>
             {t('service:edit')}
           </Button>
           <Button disabled={a.status === 'cancelled' || a.status === 'completed'} onClick={() => act(() => cancelAppointment(a.id))}>
@@ -121,10 +136,12 @@ export default function AppointmentsPage() {
             serviceId={draft.serviceId}
             legacyName={draft.serviceType}
             error={showServiceError}
-            onChange={service => setDraft({ ...draft, serviceId: service?.id, serviceType: service ? service.nameFr || service.nameEn : '' })}
+            onChange={service => { try { suggestEnd({ ...draft, serviceId: service?.id, serviceType: service ? service.nameFr || service.nameEn : '' }); } catch { setError('storage'); } }}
           />
 
-          {(['date', 'startTime', 'endTime', 'description', 'address', 'notes'] as const).map(key => <TextField key={key} required={['date', 'startTime', 'endTime', 'serviceType', 'description'].includes(key)} label={t(`service:${key}`)} type={key === 'date' ? 'date' : key.endsWith('Time') ? 'time' : 'text'} slotProps={{ inputLabel: { shrink: true } }} multiline={key === 'description' || key === 'notes'} value={draft[key]} onChange={e => setDraft({ ...draft, [key]: e.target.value })} />)}
+          {(['date', 'startTime', 'endTime', 'description', 'notes'] as const).map(key => <TextField key={key} required={['date', 'startTime', 'endTime', 'serviceType', 'description'].includes(key)} label={t(`service:${key}`)} type={key === 'date' ? 'date' : key.endsWith('Time') ? 'time' : 'text'} slotProps={{ inputLabel: { shrink: true } }} multiline={key === 'description' || key === 'notes'} value={draft[key]} onChange={e => { const next = { ...draft, [key]: e.target.value }; if (key === 'endTime') { setManualEnd(true); setPendingEnd(null); setDraft(next); } else if (key === 'startTime') { try { suggestEnd(next); } catch { setError('storage'); } } else setDraft(next); }} />)}
+
+          <AddressFields label={t('service:address')} value={draft.addressDetails ?? emptyAddress(draft.address)} onChange={address => setDraft({ ...draft, address: address.formatted, addressDetails: address })} />
 
           <TextField select label={t('service:status')} value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value as AppointmentInput['status'] })}>
             {appointmentStatuses.map(s => <MenuItem key={s} value={s}>
@@ -154,6 +171,7 @@ export default function AppointmentsPage() {
             {clientName(selected.clientId)} ·{' '}
             {vehicleName(selected.vehicleId)}
           </Typography>
+          <CommercialLinks appointmentId={selected.id} />
           {(['date', 'startTime', 'endTime', 'serviceType', 'description', 'address', 'notes', 'status', 'createdAt', 'updatedAt'] as const).map(key => <Typography key={key} sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
             <strong>
               {t(`service:${key}`)}:
@@ -163,7 +181,7 @@ export default function AppointmentsPage() {
         </Stack>}
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => { if (selected) { setDraft(selected); setEditing(selected.id); setSelected(null); setError(''); setShowServiceError(false); } }}>
+        <Button onClick={() => { if (selected) { setManualEnd(true); setPendingEnd(null); setDraft(selected); setEditing(selected.id); setSelected(null); setError(''); setShowServiceError(false); } }}>
           {t('service:edit')}
         </Button>
         <Button onClick={() => setSelected(null)}>
@@ -190,6 +208,12 @@ export default function AppointmentsPage() {
           {t('common:delete')}
         </Button>
       </DialogActions>
+    </Dialog>
+
+    <Dialog open={pendingEnd !== null && draft !== null} onClose={() => setPendingEnd(null)}>
+      <DialogTitle>{t('settings:replaceEndTitle')}</DialogTitle>
+      <DialogContent>{t('settings:replaceEnd', { time: pendingEnd })}</DialogContent>
+      <DialogActions><Button onClick={() => setPendingEnd(null)}>{t('settings:keepEnd')}</Button><Button onClick={() => { if (draft && pendingEnd) setDraft({ ...draft, endTime: pendingEnd }); setManualEnd(false); setPendingEnd(null); }}>{t('settings:useSuggested')}</Button></DialogActions>
     </Dialog>
 
     <Snackbar open={notice} autoHideDuration={3000} onClose={() => setNotice(false)} message={t('service:saved')} />

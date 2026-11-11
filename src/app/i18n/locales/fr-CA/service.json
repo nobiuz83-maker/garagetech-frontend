@@ -65,5 +65,14 @@
   "missing": "Élément introuvable ou supprimé.",
   "linked": "Ce rendez-vous est associé à une intervention et ne peut pas être supprimé.",
   "statusInvalid": "Statut invalide.",
-  "serviceRequired": "Sélectionnez un service actif du catalogue."
+  "serviceRequired": "Sélectionnez un service actif du catalogue.",
+  "outsideHours": "Le rendez-vous doit respecter les jours de travail, les heures d’ouverture et la pause.",
+  "durationInvalid": "La durée dépasse la journée. Ajustez l’heure de début ou de fin.",
+  "estimateRequired": "Saisissez le montant convenu avant de terminer cette intervention sur estimation.",
+  "postalInvalid": "Le code postal canadien doit respecter le format A1A 1A1.",
+  "addressInvalid": "Vérifiez les champs et les coordonnées de l’adresse.",
+  "addressConfirmation": "Confirmez l’adresse manuelle ou incomplète avant d’enregistrer.",
+  "stockLineLocked": "Libérez les réservations avant de modifier une ligne. Les lignes consommées ou terminées restent figées ; utilisez un retour explicite.",
+  "commerceStorage": "Impossible de lire ou d’enregistrer les données commerciales. Les données existantes sont conservées.",
+  "bookingLead": "Le rendez-vous ne respecte pas le délai minimal de réservation configuré."
 }

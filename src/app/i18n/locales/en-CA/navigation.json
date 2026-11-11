@@ -3,5 +3,10 @@
   "clients": "Clients",
   "vehicles": "Vehicles",
   "interventions": "Service jobs",
-  "appointments": "Appointments"
+  "appointments": "Appointments",
+  "settings": "Settings",
+  "products": "Parts and products",
+  "suppliers": "Suppliers",
+  "purchases": "Purchases",
+  "inventory": "Inventory"
 }

@@ -1,3 +1,4 @@
+import { getSettings } from "../../features/settings/settings.storage";
 import i18n from "./index";
 
 function locale() {
@@ -13,5 +14,7 @@ export function formatCurrency(value: number, currency = "CAD") {
 }
 
 export function formatDate(value: Date | string | number, options?: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(locale(), options).format(new Date(value));
+  let defaults: Intl.DateTimeFormatOptions | undefined;
+  try { if (!options && getSettings().preferences.dateFormat === "long") defaults = { dateStyle: "long" }; } catch { /* Existing pages remain readable if settings storage is unavailable. */ }
+  return new Intl.DateTimeFormat(locale(), options ?? defaults).format(new Date(value));
 }

@@ -1,0 +1,639 @@
+{
+  "countryCodes": [
+    "AD",
+    "AE",
+    "AF",
+    "AG",
+    "AI",
+    "AL",
+    "AM",
+    "AO",
+    "AQ",
+    "AR",
+    "AS",
+    "AT",
+    "AU",
+    "AW",
+    "AX",
+    "AZ",
+    "BA",
+    "BB",
+    "BD",
+    "BE",
+    "BF",
+    "BG",
+    "BH",
+    "BI",
+    "BJ",
+    "BL",
+    "BM",
+    "BN",
+    "BO",
+    "BQ",
+    "BR",
+    "BS",
+    "BT",
+    "BV",
+    "BW",
+    "BY",
+    "BZ",
+    "CA",
+    "CC",
+    "CD",
+    "CF",
+    "CG",
+    "CH",
+    "CI",
+    "CK",
+    "CL",
+    "CM",
+    "CN",
+    "CO",
+    "CR",
+    "CU",
+    "CV",
+    "CW",
+    "CX",
+    "CY",
+    "CZ",
+    "DE",
+    "DJ",
+    "DK",
+    "DM",
+    "DO",
+    "DZ",
+    "EC",
+    "EE",
+    "EG",
+    "EH",
+    "ER",
+    "ES",
+    "ET",
+    "FI",
+    "FJ",
+    "FK",
+    "FM",
+    "FO",
+    "FR",
+    "GA",
+    "GB",
+    "GD",
+    "GE",
+    "GF",
+    "GG",
+    "GH",
+    "GI",
+    "GL",
+    "GM",
+    "GN",
+    "GP",
+    "GQ",
+    "GR",
+    "GS",
+    "GT",
+    "GU",
+    "GW",
+    "GY",
+    "HK",
+    "HM",
+    "HN",
+    "HR",
+    "HT",
+    "HU",
+    "ID",
+    "IE",
+    "IL",
+    "IM",
+    "IN",
+    "IO",
+    "IQ",
+    "IR",
+    "IS",
+    "IT",
+    "JE",
+    "JM",
+    "JO",
+    "JP",
+    "KE",
+    "KG",
+    "KH",
+    "KI",
+    "KM",
+    "KN",
+    "KP",
+    "KR",
+    "KW",
+    "KY",
+    "KZ",
+    "LA",
+    "LB",
+    "LC",
+    "LI",
+    "LK",
+    "LR",
+    "LS",
+    "LT",
+    "LU",
+    "LV",
+    "LY",
+    "MA",
+    "MC",
+    "MD",
+    "ME",
+    "MF",
+    "MG",
+    "MH",
+    "MK",
+    "ML",
+    "MM",
+    "MN",
+    "MO",
+    "MP",
+    "MQ",
+    "MR",
+    "MS",
+    "MT",
+    "MU",
+    "MV",
+    "MW",
+    "MX",
+    "MY",
+    "MZ",
+    "NA",
+    "NC",
+    "NE",
+    "NF",
+    "NG",
+    "NI",
+    "NL",
+    "NO",
+    "NP",
+    "NR",
+    "NU",
+    "NZ",
+    "OM",
+    "PA",
+    "PE",
+    "PF",
+    "PG",
+    "PH",
+    "PK",
+    "PL",
+    "PM",
+    "PN",
+    "PR",
+    "PS",
+    "PT",
+    "PW",
+    "PY",
+    "QA",
+    "RE",
+    "RO",
+    "RS",
+    "RU",
+    "RW",
+    "SA",
+    "SB",
+    "SC",
+    "SD",
+    "SE",
+    "SG",
+    "SH",
+    "SI",
+    "SJ",
+    "SK",
+    "SL",
+    "SM",
+    "SN",
+    "SO",
+    "SR",
+    "SS",
+    "ST",
+    "SV",
+    "SX",
+    "SY",
+    "SZ",
+    "TC",
+    "TD",
+    "TF",
+    "TG",
+    "TH",
+    "TJ",
+    "TK",
+    "TL",
+    "TM",
+    "TN",
+    "TO",
+    "TR",
+    "TT",
+    "TV",
+    "TW",
+    "TZ",
+    "UA",
+    "UG",
+    "UM",
+    "US",
+    "UY",
+    "UZ",
+    "VA",
+    "VC",
+    "VE",
+    "VG",
+    "VI",
+    "VN",
+    "VU",
+    "WF",
+    "WS",
+    "YE",
+    "YT",
+    "ZA",
+    "ZM",
+    "ZW"
+  ],
+  "subdivisions": [
+    {
+      "countryCode": "CA",
+      "code": "AB",
+      "nameEn": "Alberta",
+      "nameFr": "Alberta"
+    },
+    {
+      "countryCode": "CA",
+      "code": "BC",
+      "nameEn": "British Columbia",
+      "nameFr": "Colombie-Britannique"
+    },
+    {
+      "countryCode": "CA",
+      "code": "MB",
+      "nameEn": "Manitoba",
+      "nameFr": "Manitoba"
+    },
+    {
+      "countryCode": "CA",
+      "code": "NB",
+      "nameEn": "New Brunswick",
+      "nameFr": "Nouveau Brunswick"
+    },
+    {
+      "countryCode": "CA",
+      "code": "NL",
+      "nameEn": "Newfoundland and Labrador",
+      "nameFr": "Terre-Neuve-et-Labrador"
+    },
+    {
+      "countryCode": "CA",
+      "code": "NS",
+      "nameEn": "Nova Scotia",
+      "nameFr": "Nouvelle-Écosse"
+    },
+    {
+      "countryCode": "CA",
+      "code": "NT",
+      "nameEn": "Northwest Territories",
+      "nameFr": "Territoires-du-Nord-Ouest"
+    },
+    {
+      "countryCode": "CA",
+      "code": "NU",
+      "nameEn": "Nunavut",
+      "nameFr": "Nunavut"
+    },
+    {
+      "countryCode": "CA",
+      "code": "ON",
+      "nameEn": "Ontario",
+      "nameFr": "Ontario"
+    },
+    {
+      "countryCode": "CA",
+      "code": "PE",
+      "nameEn": "Prince Edward Island",
+      "nameFr": "Île-du-Prince Édouard"
+    },
+    {
+      "countryCode": "CA",
+      "code": "QC",
+      "nameEn": "Quebec",
+      "nameFr": "Québec"
+    },
+    {
+      "countryCode": "CA",
+      "code": "SK",
+      "nameEn": "Saskatchewan",
+      "nameFr": "Saskatchewan"
+    },
+    {
+      "countryCode": "CA",
+      "code": "YT",
+      "nameEn": "Yukon",
+      "nameFr": "Yukon"
+    },
+    {
+      "countryCode": "US",
+      "code": "AK",
+      "nameEn": "Alaska",
+      "nameFr": "Alaska"
+    },
+    {
+      "countryCode": "US",
+      "code": "AL",
+      "nameEn": "Alabama",
+      "nameFr": "Alabama"
+    },
+    {
+      "countryCode": "US",
+      "code": "AR",
+      "nameEn": "Arkansas",
+      "nameFr": "Arkansas"
+    },
+    {
+      "countryCode": "US",
+      "code": "AZ",
+      "nameEn": "Arizona",
+      "nameFr": "Arizona"
+    },
+    {
+      "countryCode": "US",
+      "code": "CA",
+      "nameEn": "California",
+      "nameFr": "Californie"
+    },
+    {
+      "countryCode": "US",
+      "code": "CO",
+      "nameEn": "Colorado",
+      "nameFr": "Colorado"
+    },
+    {
+      "countryCode": "US",
+      "code": "CT",
+      "nameEn": "Connecticut",
+      "nameFr": "Connecticut"
+    },
+    {
+      "countryCode": "US",
+      "code": "DC",
+      "nameEn": "District of Columbia",
+      "nameFr": "District de Columbia"
+    },
+    {
+      "countryCode": "US",
+      "code": "DE",
+      "nameEn": "Delaware",
+      "nameFr": "Delaware"
+    },
+    {
+      "countryCode": "US",
+      "code": "FL",
+      "nameEn": "Florida",
+      "nameFr": "Floride"
+    },
+    {
+      "countryCode": "US",
+      "code": "GA",
+      "nameEn": "Georgia",
+      "nameFr": "Géorgie"
+    },
+    {
+      "countryCode": "US",
+      "code": "HI",
+      "nameEn": "Hawaii",
+      "nameFr": "Hawaii"
+    },
+    {
+      "countryCode": "US",
+      "code": "IA",
+      "nameEn": "Iowa",
+      "nameFr": "Iowa"
+    },
+    {
+      "countryCode": "US",
+      "code": "ID",
+      "nameEn": "Idaho",
+      "nameFr": "Idaho"
+    },
+    {
+      "countryCode": "US",
+      "code": "IL",
+      "nameEn": "Illinois",
+      "nameFr": "Illinois"
+    },
+    {
+      "countryCode": "US",
+      "code": "IN",
+      "nameEn": "Indiana",
+      "nameFr": "Indiana"
+    },
+    {
+      "countryCode": "US",
+      "code": "KS",
+      "nameEn": "Kansas",
+      "nameFr": "Kansas"
+    },
+    {
+      "countryCode": "US",
+      "code": "KY",
+      "nameEn": "Kentucky",
+      "nameFr": "Kentucky"
+    },
+    {
+      "countryCode": "US",
+      "code": "LA",
+      "nameEn": "Louisiana",
+      "nameFr": "Louisiane"
+    },
+    {
+      "countryCode": "US",
+      "code": "MA",
+      "nameEn": "Massachusetts",
+      "nameFr": "Massachusetts"
+    },
+    {
+      "countryCode": "US",
+      "code": "MD",
+      "nameEn": "Maryland",
+      "nameFr": "Maryland"
+    },
+    {
+      "countryCode": "US",
+      "code": "ME",
+      "nameEn": "Maine",
+      "nameFr": "Maine"
+    },
+    {
+      "countryCode": "US",
+      "code": "MI",
+      "nameEn": "Michigan",
+      "nameFr": "Michigan"
+    },
+    {
+      "countryCode": "US",
+      "code": "MN",
+      "nameEn": "Minnesota",
+      "nameFr": "Minnesota"
+    },
+    {
+      "countryCode": "US",
+      "code": "MO",
+      "nameEn": "Missouri",
+      "nameFr": "Missouri"
+    },
+    {
+      "countryCode": "US",
+      "code": "MS",
+      "nameEn": "Mississippi",
+      "nameFr": "Mississippi"
+    },
+    {
+      "countryCode": "US",
+      "code": "MT",
+      "nameEn": "Montana",
+      "nameFr": "Montana"
+    },
+    {
+      "countryCode": "US",
+      "code": "NC",
+      "nameEn": "North Carolina",
+      "nameFr": "Caroline du Nord"
+    },
+    {
+      "countryCode": "US",
+      "code": "ND",
+      "nameEn": "North Dakota",
+      "nameFr": "Dakota du Nord"
+    },
+    {
+      "countryCode": "US",
+      "code": "NE",
+      "nameEn": "Nebraska",
+      "nameFr": "Nebraska"
+    },
+    {
+      "countryCode": "US",
+      "code": "NH",
+      "nameEn": "New Hampshire",
+      "nameFr": "New Hampshire"
+    },
+    {
+      "countryCode": "US",
+      "code": "NJ",
+      "nameEn": "New Jersey",
+      "nameFr": "New Jersey"
+    },
+    {
+      "countryCode": "US",
+      "code": "NM",
+      "nameEn": "New Mexico",
+      "nameFr": "Nouveau-Mexique"
+    },
+    {
+      "countryCode": "US",
+      "code": "NV",
+      "nameEn": "Nevada",
+      "nameFr": "Nevada"
+    },
+    {
+      "countryCode": "US",
+      "code": "NY",
+      "nameEn": "New York",
+      "nameFr": "New York"
+    },
+    {
+      "countryCode": "US",
+      "code": "OH",
+      "nameEn": "Ohio",
+      "nameFr": "Ohio"
+    },
+    {
+      "countryCode": "US",
+      "code": "OK",
+      "nameEn": "Oklahoma",
+      "nameFr": "Oklahoma"
+    },
+    {
+      "countryCode": "US",
+      "code": "OR",
+      "nameEn": "Oregon",
+      "nameFr": "Oregon"
+    },
+    {
+      "countryCode": "US",
+      "code": "PA",
+      "nameEn": "Pennsylvania",
+      "nameFr": "Pennsylvanie"
+    },
+    {
+      "countryCode": "US",
+      "code": "RI",
+      "nameEn": "Rhode Island",
+      "nameFr": "Rhode Island"
+    },
+    {
+      "countryCode": "US",
+      "code": "SC",
+      "nameEn": "South Carolina",
+      "nameFr": "Caroline du Sud"
+    },
+    {
+      "countryCode": "US",
+      "code": "SD",
+      "nameEn": "South Dakota",
+      "nameFr": "Dakota du Sud"
+    },
+    {
+      "countryCode": "US",
+      "code": "TN",
+      "nameEn": "Tennessee",
+      "nameFr": "Tennessee"
+    },
+    {
+      "countryCode": "US",
+      "code": "TX",
+      "nameEn": "Texas",
+      "nameFr": "Texas"
+    },
+    {
+      "countryCode": "US",
+      "code": "UT",
+      "nameEn": "Utah",
+      "nameFr": "Utah"
+    },
+    {
+      "countryCode": "US",
+      "code": "VA",
+      "nameEn": "Virginia",
+      "nameFr": "Virginie"
+    },
+    {
+      "countryCode": "US",
+      "code": "VT",
+      "nameEn": "Vermont",
+      "nameFr": "Vermont"
+    },
+    {
+      "countryCode": "US",
+      "code": "WA",
+      "nameEn": "Washington",
+      "nameFr": "Washington"
+    },
+    {
+      "countryCode": "US",
+      "code": "WI",
+      "nameEn": "Wisconsin",
+      "nameFr": "Wisconsin"
+    },
+    {
+      "countryCode": "US",
+      "code": "WV",
+      "nameEn": "West Virginia",
+      "nameFr": "Virginia occidentale"
+    },
+    {
+      "countryCode": "US",
+      "code": "WY",
+      "nameEn": "Wyoming",
+      "nameFr": "Wyoming"
+    }
+  ]
+}

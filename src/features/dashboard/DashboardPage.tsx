@@ -1,3 +1,5 @@
+import CommercialDashboard from "../commercial/CommercialDashboard";
+import InventoryAlerts from "../inventory/InventoryAlerts";
 import { formatNumber } from "../../app/i18n/formatters";
 import { useTranslation } from "react-i18next";
 import { Box, Card, CardContent, Typography } from "@mui/material";
@@ -39,6 +41,8 @@ export default function DashboardPage() {
           </Card>
         ))}
       </Box>
+      <InventoryAlerts />
+      <CommercialDashboard />
     </>
   );
 }
