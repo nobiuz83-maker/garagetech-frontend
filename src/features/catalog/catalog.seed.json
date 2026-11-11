@@ -1,0 +1,1952 @@
+{
+  "categories": [
+    {
+      "id": "inspection",
+      "nameFr": "Inspection et diagnostic",
+      "nameEn": "Inspection and diagnostics"
+    },
+    {
+      "id": "maintenance",
+      "nameFr": "Entretien général",
+      "nameEn": "General maintenance"
+    },
+    {
+      "id": "tires",
+      "nameFr": "Pneus et roues",
+      "nameEn": "Tires and wheels"
+    },
+    {
+      "id": "brakes",
+      "nameFr": "Système de freinage",
+      "nameEn": "Braking system"
+    },
+    {
+      "id": "engine",
+      "nameFr": "Moteur",
+      "nameEn": "Engine"
+    },
+    {
+      "id": "drivetrain",
+      "nameFr": "Transmission et groupe motopropulseur",
+      "nameEn": "Transmission and drivetrain"
+    },
+    {
+      "id": "suspension",
+      "nameFr": "Suspension et direction",
+      "nameEn": "Suspension and steering"
+    },
+    {
+      "id": "electrical",
+      "nameFr": "Électricité automobile",
+      "nameEn": "Automotive electrical"
+    },
+    {
+      "id": "hvac",
+      "nameFr": "Chauffage et climatisation",
+      "nameEn": "Heating and air conditioning"
+    },
+    {
+      "id": "fuel",
+      "nameFr": "Carburant et échappement",
+      "nameEn": "Fuel and exhaust"
+    },
+    {
+      "id": "locksmith",
+      "nameFr": "Serrurerie automobile",
+      "nameEn": "Automotive locksmith"
+    },
+    {
+      "id": "programming",
+      "nameFr": "Programmation électronique",
+      "nameEn": "Electronic programming"
+    },
+    {
+      "id": "mobile",
+      "nameFr": "Services mobiles",
+      "nameEn": "Mobile services"
+    },
+    {
+      "id": "other",
+      "nameFr": "Autres",
+      "nameEn": "Other"
+    }
+  ],
+  "services": [
+    {
+      "id": "GENERAL_INSPECTION",
+      "code": "GENERAL_INSPECTION",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Vérification générale",
+      "nameEn": "General inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MULTIPOINT_INSPECTION",
+      "code": "MULTIPOINT_INSPECTION",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Inspection multipoint",
+      "nameEn": "Multipoint inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "PREPURCHASE_INSPECTION",
+      "code": "PREPURCHASE_INSPECTION",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Inspection avant achat",
+      "nameEn": "Pre-purchase inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "OBD2_DIAGNOSTICS",
+      "code": "OBD2_DIAGNOSTICS",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Diagnostic électronique OBD2",
+      "nameEn": "OBD2 electronic diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "FAULT_CODE_SCAN",
+      "code": "FAULT_CODE_SCAN",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Lecture des codes défaut",
+      "nameEn": "Fault code scan",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ENGINE_DIAGNOSTICS",
+      "code": "ENGINE_DIAGNOSTICS",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection",
+        "engine"
+      ],
+      "nameFr": "Diagnostic moteur",
+      "nameEn": "Engine diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TRANSMISSION_DIAGNOSTICS",
+      "code": "TRANSMISSION_DIAGNOSTICS",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection",
+        "drivetrain"
+      ],
+      "nameFr": "Diagnostic de transmission",
+      "nameEn": "Transmission diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ELECTRICAL_DIAGNOSTICS",
+      "code": "ELECTRICAL_DIAGNOSTICS",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection",
+        "electrical"
+      ],
+      "nameFr": "Diagnostic électrique",
+      "nameEn": "Electrical diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ABS_DIAGNOSTICS",
+      "code": "ABS_DIAGNOSTICS",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection",
+        "brakes"
+      ],
+      "nameFr": "Diagnostic ABS",
+      "nameEn": "ABS diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "STARTING_DIAGNOSTICS",
+      "code": "STARTING_DIAGNOSTICS",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Diagnostic de démarrage",
+      "nameEn": "Starting system diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "FAULT_FINDING",
+      "code": "FAULT_FINDING",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Recherche de panne",
+      "nameEn": "Troubleshooting",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SAFETY_INSPECTION",
+      "code": "SAFETY_INSPECTION",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Inspection de sécurité",
+      "nameEn": "Safety inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ROAD_TEST",
+      "code": "ROAD_TEST",
+      "categoryId": "inspection",
+      "categoryIds": [
+        "inspection"
+      ],
+      "nameFr": "Essai routier",
+      "nameEn": "Road test",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ENGINE_OIL_CHANGE",
+      "code": "ENGINE_OIL_CHANGE",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Changement d'huile moteur",
+      "nameEn": "Engine oil change",
+      "keywords": [
+        "huile oil vidange entretien"
+      ],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "OIL_FILTER_REPLACEMENT",
+      "code": "OIL_FILTER_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement du filtre à huile",
+      "nameEn": "Oil filter replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AIR_FILTER_REPLACEMENT",
+      "code": "AIR_FILTER_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement du filtre à air",
+      "nameEn": "Air filter replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "CABIN_FILTER_REPLACEMENT",
+      "code": "CABIN_FILTER_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement du filtre d'habitacle",
+      "nameEn": "Cabin air filter replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "FUEL_FILTER_REPLACEMENT",
+      "code": "FUEL_FILTER_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement du filtre à carburant",
+      "nameEn": "Fuel filter replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SPARK_PLUG_REPLACEMENT",
+      "code": "SPARK_PLUG_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement des bougies",
+      "nameEn": "Spark plug replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "WIPER_REPLACEMENT",
+      "code": "WIPER_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement des essuie-glaces",
+      "nameEn": "Wiper replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SCHEDULED_MAINTENANCE",
+      "code": "SCHEDULED_MAINTENANCE",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Entretien périodique",
+      "nameEn": "Scheduled maintenance",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "FLUID_CHECK",
+      "code": "FLUID_CHECK",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Vérification des liquides",
+      "nameEn": "Fluid check",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "COOLANT_REPLACEMENT",
+      "code": "COOLANT_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement du liquide de refroidissement",
+      "nameEn": "Coolant replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ACCESSORY_BELT_REPLACEMENT",
+      "code": "ACCESSORY_BELT_REPLACEMENT",
+      "categoryId": "maintenance",
+      "categoryIds": [
+        "maintenance"
+      ],
+      "nameFr": "Remplacement de courroie d'accessoires",
+      "nameEn": "Accessory belt replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIRE_INSTALLATION",
+      "code": "TIRE_INSTALLATION",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Installation de pneus",
+      "nameEn": "Tire installation",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIRE_MOUNTING",
+      "code": "TIRE_MOUNTING",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Montage de pneus",
+      "nameEn": "Tire mounting",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIRE_DISMOUNTING",
+      "code": "TIRE_DISMOUNTING",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Démontage de pneus",
+      "nameEn": "Tire dismounting",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIRE_BALANCING",
+      "code": "TIRE_BALANCING",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Équilibrage des roues",
+      "nameEn": "Wheel balancing",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIRE_ROTATION",
+      "code": "TIRE_ROTATION",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Permutation des pneus",
+      "nameEn": "Tire rotation",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "PUNCTURE_REPAIR",
+      "code": "PUNCTURE_REPAIR",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Réparation de crevaison",
+      "nameEn": "Puncture repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIRE_VALVE_REPLACEMENT",
+      "code": "TIRE_VALVE_REPLACEMENT",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Remplacement de valve",
+      "nameEn": "Tire valve replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TPMS_SENSOR_REPLACEMENT",
+      "code": "TPMS_SENSOR_REPLACEMENT",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Remplacement de capteur TPMS",
+      "nameEn": "TPMS sensor replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TPMS_PROGRAMMING",
+      "code": "TPMS_PROGRAMMING",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires",
+        "programming"
+      ],
+      "nameFr": "Programmation TPMS",
+      "nameEn": "TPMS programming",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TPMS_RESET",
+      "code": "TPMS_RESET",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Réinitialisation TPMS",
+      "nameEn": "TPMS reset",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "WHEEL_ALIGNMENT",
+      "code": "WHEEL_ALIGNMENT",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires",
+        "suspension"
+      ],
+      "nameFr": "Géométrie des roues",
+      "nameEn": "Wheel alignment",
+      "keywords": [
+        "alignement alignment"
+      ],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIRE_INSPECTION",
+      "code": "TIRE_INSPECTION",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Inspection des pneus",
+      "nameEn": "Tire inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SEASONAL_TIRE_STORAGE",
+      "code": "SEASONAL_TIRE_STORAGE",
+      "categoryId": "tires",
+      "categoryIds": [
+        "tires"
+      ],
+      "nameFr": "Entreposage saisonnier des pneus",
+      "nameEn": "Seasonal tire storage",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BRAKE_INSPECTION",
+      "code": "BRAKE_INSPECTION",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Inspection des freins",
+      "nameEn": "Brake inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BRAKE_PAD_REPLACEMENT",
+      "code": "BRAKE_PAD_REPLACEMENT",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Remplacement des plaquettes de frein",
+      "nameEn": "Brake pad replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BRAKE_ROTOR_REPLACEMENT",
+      "code": "BRAKE_ROTOR_REPLACEMENT",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Remplacement des disques de frein",
+      "nameEn": "Brake rotor replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BRAKE_CALIPER_REPLACEMENT",
+      "code": "BRAKE_CALIPER_REPLACEMENT",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Remplacement des étriers",
+      "nameEn": "Brake caliper replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BRAKE_LINE_REPLACEMENT",
+      "code": "BRAKE_LINE_REPLACEMENT",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Remplacement des conduites de frein",
+      "nameEn": "Brake line replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BRAKE_FLUID_BLEED",
+      "code": "BRAKE_FLUID_BLEED",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Purge du liquide de frein",
+      "nameEn": "Brake fluid bleeding",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MASTER_CYLINDER_REPLACEMENT",
+      "code": "MASTER_CYLINDER_REPLACEMENT",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Remplacement du maître-cylindre",
+      "nameEn": "Master cylinder replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "PARKING_BRAKE_REPAIR",
+      "code": "PARKING_BRAKE_REPAIR",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Réparation du frein de stationnement",
+      "nameEn": "Parking brake repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ABS_REPAIR",
+      "code": "ABS_REPAIR",
+      "categoryId": "brakes",
+      "categoryIds": [
+        "brakes"
+      ],
+      "nameFr": "Réparation ABS",
+      "nameEn": "ABS repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ENGINE_REPAIR",
+      "code": "ENGINE_REPAIR",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Réparation moteur",
+      "nameEn": "Engine repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "THERMOSTAT_REPLACEMENT",
+      "code": "THERMOSTAT_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement du thermostat",
+      "nameEn": "Thermostat replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "WATER_PUMP_REPLACEMENT",
+      "code": "WATER_PUMP_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement de pompe à eau",
+      "nameEn": "Water pump replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "RADIATOR_REPLACEMENT",
+      "code": "RADIATOR_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement du radiateur",
+      "nameEn": "Radiator replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "OIL_LEAK_REPAIR",
+      "code": "OIL_LEAK_REPAIR",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Réparation de fuite d'huile",
+      "nameEn": "Oil leak repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "COOLANT_LEAK_REPAIR",
+      "code": "COOLANT_LEAK_REPAIR",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Réparation de fuite de liquide de refroidissement",
+      "nameEn": "Coolant leak repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "HEAD_GASKET_REPLACEMENT",
+      "code": "HEAD_GASKET_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement du joint de culasse",
+      "nameEn": "Head gasket replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIMING_BELT_REPLACEMENT",
+      "code": "TIMING_BELT_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement de courroie de distribution",
+      "nameEn": "Timing belt replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TIMING_CHAIN_REPLACEMENT",
+      "code": "TIMING_CHAIN_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement de chaîne de distribution",
+      "nameEn": "Timing chain replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ENGINE_SENSOR_REPLACEMENT",
+      "code": "ENGINE_SENSOR_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement de capteur moteur",
+      "nameEn": "Engine sensor replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ENGINE_MOUNT_REPLACEMENT",
+      "code": "ENGINE_MOUNT_REPLACEMENT",
+      "categoryId": "engine",
+      "categoryIds": [
+        "engine"
+      ],
+      "nameFr": "Remplacement de supports moteur",
+      "nameEn": "Engine mount replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AUTOMATIC_TRANSMISSION_FLUID_CHANGE",
+      "code": "AUTOMATIC_TRANSMISSION_FLUID_CHANGE",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Vidange de transmission automatique",
+      "nameEn": "Automatic transmission fluid change",
+      "keywords": [
+        "huile oil vidange"
+      ],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MANUAL_TRANSMISSION_FLUID_CHANGE",
+      "code": "MANUAL_TRANSMISSION_FLUID_CHANGE",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Vidange de transmission manuelle",
+      "nameEn": "Manual transmission fluid change",
+      "keywords": [
+        "huile oil vidange"
+      ],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TRANSMISSION_FILTER_REPLACEMENT",
+      "code": "TRANSMISSION_FILTER_REPLACEMENT",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Remplacement du filtre de transmission",
+      "nameEn": "Transmission filter replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ADAPTATION_RESET",
+      "code": "ADAPTATION_RESET",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Réinitialisation des adaptations",
+      "nameEn": "Adaptation reset",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TRANSMISSION_REPAIR",
+      "code": "TRANSMISSION_REPAIR",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Réparation de transmission",
+      "nameEn": "Transmission repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "CLUTCH_REPLACEMENT",
+      "code": "CLUTCH_REPLACEMENT",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Remplacement d'embrayage",
+      "nameEn": "Clutch replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "DRIVE_SHAFT_REPLACEMENT",
+      "code": "DRIVE_SHAFT_REPLACEMENT",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Remplacement de cardan",
+      "nameEn": "Drive shaft replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "CV_JOINT_REPLACEMENT",
+      "code": "CV_JOINT_REPLACEMENT",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Remplacement de joint homocinétique",
+      "nameEn": "CV joint replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "DIFFERENTIAL_SERVICE",
+      "code": "DIFFERENTIAL_SERVICE",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Entretien du différentiel",
+      "nameEn": "Differential service",
+      "keywords": [
+        "huile oil vidange différentiel differential"
+      ],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TRANSFER_CASE_SERVICE",
+      "code": "TRANSFER_CASE_SERVICE",
+      "categoryId": "drivetrain",
+      "categoryIds": [
+        "drivetrain"
+      ],
+      "nameFr": "Entretien de boîte de transfert",
+      "nameEn": "Transfer case service",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SUSPENSION_INSPECTION",
+      "code": "SUSPENSION_INSPECTION",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Inspection de suspension",
+      "nameEn": "Suspension inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SHOCK_REPLACEMENT",
+      "code": "SHOCK_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement d'amortisseurs",
+      "nameEn": "Shock absorber replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "STRUT_REPLACEMENT",
+      "code": "STRUT_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement de jambes de force",
+      "nameEn": "Strut replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SPRING_REPLACEMENT",
+      "code": "SPRING_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement de ressorts",
+      "nameEn": "Spring replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BALL_JOINT_REPLACEMENT",
+      "code": "BALL_JOINT_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement de rotules",
+      "nameEn": "Ball joint replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "CONTROL_ARM_REPLACEMENT",
+      "code": "CONTROL_ARM_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement de bras de suspension",
+      "nameEn": "Control arm replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "LINK_REPLACEMENT",
+      "code": "LINK_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement de biellettes",
+      "nameEn": "Suspension link replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "WHEEL_BEARING_REPLACEMENT",
+      "code": "WHEEL_BEARING_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement de roulements de roue",
+      "nameEn": "Wheel bearing replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "POWER_STEERING_REPAIR",
+      "code": "POWER_STEERING_REPAIR",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Réparation de direction assistée",
+      "nameEn": "Power steering repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "STEERING_RACK_REPLACEMENT",
+      "code": "STEERING_RACK_REPLACEMENT",
+      "categoryId": "suspension",
+      "categoryIds": [
+        "suspension"
+      ],
+      "nameFr": "Remplacement de crémaillère",
+      "nameEn": "Steering rack replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BATTERY_TEST",
+      "code": "BATTERY_TEST",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Test de batterie",
+      "nameEn": "Battery test",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BATTERY_REPLACEMENT",
+      "code": "BATTERY_REPLACEMENT",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Remplacement de batterie",
+      "nameEn": "Battery replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ALTERNATOR_DIAGNOSTICS",
+      "code": "ALTERNATOR_DIAGNOSTICS",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Diagnostic d'alternateur",
+      "nameEn": "Alternator diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ALTERNATOR_REPLACEMENT",
+      "code": "ALTERNATOR_REPLACEMENT",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Remplacement d'alternateur",
+      "nameEn": "Alternator replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "STARTER_DIAGNOSTICS",
+      "code": "STARTER_DIAGNOSTICS",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Diagnostic de démarreur",
+      "nameEn": "Starter diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "STARTER_REPLACEMENT",
+      "code": "STARTER_REPLACEMENT",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Remplacement de démarreur",
+      "nameEn": "Starter replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "WIRING_REPAIR",
+      "code": "WIRING_REPAIR",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Réparation de câblage",
+      "nameEn": "Wiring repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "PARASITIC_DRAW_TEST",
+      "code": "PARASITIC_DRAW_TEST",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Recherche de consommation parasite",
+      "nameEn": "Parasitic draw test",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "LIGHTING_REPAIR",
+      "code": "LIGHTING_REPAIR",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Réparation d'éclairage",
+      "nameEn": "Lighting repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BCM_DIAGNOSTICS",
+      "code": "BCM_DIAGNOSTICS",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Diagnostic BCM",
+      "nameEn": "BCM diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ECU_DIAGNOSTICS",
+      "code": "ECU_DIAGNOSTICS",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Diagnostic ECU",
+      "nameEn": "ECU diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "CAN_DIAGNOSTICS",
+      "code": "CAN_DIAGNOSTICS",
+      "categoryId": "electrical",
+      "categoryIds": [
+        "electrical"
+      ],
+      "nameFr": "Diagnostic réseau CAN",
+      "nameEn": "CAN network diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "HEATING_DIAGNOSTICS",
+      "code": "HEATING_DIAGNOSTICS",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Diagnostic de chauffage",
+      "nameEn": "Heating diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AC_DIAGNOSTICS",
+      "code": "AC_DIAGNOSTICS",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Diagnostic de climatisation",
+      "nameEn": "Air conditioning diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AC_REPAIR",
+      "code": "AC_REPAIR",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Réparation de climatisation",
+      "nameEn": "Air conditioning repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AC_LEAK_TEST",
+      "code": "AC_LEAK_TEST",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Recherche de fuite A/C",
+      "nameEn": "A/C leak detection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AC_RECHARGE",
+      "code": "AC_RECHARGE",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Recharge de climatisation",
+      "nameEn": "Air conditioning recharge",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AC_COMPRESSOR_REPLACEMENT",
+      "code": "AC_COMPRESSOR_REPLACEMENT",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Remplacement de compresseur",
+      "nameEn": "A/C compressor replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "AC_CONDENSER_REPLACEMENT",
+      "code": "AC_CONDENSER_REPLACEMENT",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Remplacement de condenseur",
+      "nameEn": "A/C condenser replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "FAN_REPLACEMENT",
+      "code": "FAN_REPLACEMENT",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Remplacement de ventilateur",
+      "nameEn": "Fan replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "HEATER_CORE_REPLACEMENT",
+      "code": "HEATER_CORE_REPLACEMENT",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Remplacement de radiateur de chauffage",
+      "nameEn": "Heater core replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "HVAC_DIAGNOSTICS",
+      "code": "HVAC_DIAGNOSTICS",
+      "categoryId": "hvac",
+      "categoryIds": [
+        "hvac"
+      ],
+      "nameFr": "Diagnostic HVAC",
+      "nameEn": "HVAC diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "INJECTION_DIAGNOSTICS",
+      "code": "INJECTION_DIAGNOSTICS",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Diagnostic du système d'injection",
+      "nameEn": "Fuel injection diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "INJECTOR_CLEANING",
+      "code": "INJECTOR_CLEANING",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Nettoyage des injecteurs",
+      "nameEn": "Injector cleaning",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "INJECTOR_REPLACEMENT",
+      "code": "INJECTOR_REPLACEMENT",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Remplacement d'injecteurs",
+      "nameEn": "Injector replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "FUEL_PUMP_REPLACEMENT",
+      "code": "FUEL_PUMP_REPLACEMENT",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Remplacement de pompe à carburant",
+      "nameEn": "Fuel pump replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "OXYGEN_SENSOR_REPLACEMENT",
+      "code": "OXYGEN_SENSOR_REPLACEMENT",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Remplacement de sonde lambda",
+      "nameEn": "Oxygen sensor replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "EXHAUST_REPAIR",
+      "code": "EXHAUST_REPAIR",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Réparation du système d'échappement",
+      "nameEn": "Exhaust system repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MUFFLER_REPLACEMENT",
+      "code": "MUFFLER_REPLACEMENT",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Remplacement de silencieux",
+      "nameEn": "Muffler replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "CATALYTIC_CONVERTER_REPLACEMENT",
+      "code": "CATALYTIC_CONVERTER_REPLACEMENT",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Remplacement de catalyseur",
+      "nameEn": "Catalytic converter replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "EGR_DIAGNOSTICS",
+      "code": "EGR_DIAGNOSTICS",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Diagnostic EGR",
+      "nameEn": "EGR diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "DPF_DIAGNOSTICS",
+      "code": "DPF_DIAGNOSTICS",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Diagnostic DPF",
+      "nameEn": "DPF diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "DPF_REGENERATION",
+      "code": "DPF_REGENERATION",
+      "categoryId": "fuel",
+      "categoryIds": [
+        "fuel"
+      ],
+      "nameFr": "Régénération DPF",
+      "nameEn": "DPF regeneration",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "KEY_DUPLICATION",
+      "code": "KEY_DUPLICATION",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Duplication de clé automobile",
+      "nameEn": "Car key duplication",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "KEY_CUTTING",
+      "code": "KEY_CUTTING",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Découpe de clé",
+      "nameEn": "Key cutting",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "KEY_PROGRAMMING",
+      "code": "KEY_PROGRAMMING",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Programmation de clé",
+      "nameEn": "Key programming",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "REMOTE_PROGRAMMING",
+      "code": "REMOTE_PROGRAMMING",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Programmation de télécommande",
+      "nameEn": "Remote programming",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SMART_KEY_PROGRAMMING",
+      "code": "SMART_KEY_PROGRAMMING",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Programmation de clé intelligente",
+      "nameEn": "Smart key programming",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ALL_KEYS_LOST",
+      "code": "ALL_KEYS_LOST",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Remplacement de clé perdue (AKL)",
+      "nameEn": "All keys lost replacement (AKL)",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TRANSPONDER_CLONING",
+      "code": "TRANSPONDER_CLONING",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Clonage de transpondeur",
+      "nameEn": "Transponder cloning",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "IMMOBILIZER_DIAGNOSTICS",
+      "code": "IMMOBILIZER_DIAGNOSTICS",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith",
+        "programming"
+      ],
+      "nameFr": "Diagnostic antidémarrage",
+      "nameEn": "Immobilizer diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "LOCK_REPAIR",
+      "code": "LOCK_REPAIR",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Réparation de serrure",
+      "nameEn": "Lock repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "LOCK_CYLINDER_REPLACEMENT",
+      "code": "LOCK_CYLINDER_REPLACEMENT",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Remplacement de barillet",
+      "nameEn": "Lock cylinder replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "VEHICLE_UNLOCK",
+      "code": "VEHICLE_UNLOCK",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Ouverture de véhicule",
+      "nameEn": "Vehicle unlocking",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "KEY_SHELL_REPLACEMENT",
+      "code": "KEY_SHELL_REPLACEMENT",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Remplacement de boîtier de clé",
+      "nameEn": "Key shell replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "REMOTE_REPAIR",
+      "code": "REMOTE_REPAIR",
+      "categoryId": "locksmith",
+      "categoryIds": [
+        "locksmith"
+      ],
+      "nameFr": "Réparation de télécommande",
+      "nameEn": "Remote repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ECU_PROGRAMMING",
+      "code": "ECU_PROGRAMMING",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Programmation ECU",
+      "nameEn": "ECU programming",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "BCM_PROGRAMMING",
+      "code": "BCM_PROGRAMMING",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Programmation BCM",
+      "nameEn": "BCM programming",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MODULE_CODING",
+      "code": "MODULE_CODING",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Codage de module",
+      "nameEn": "Module coding",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MODULE_ADAPTATION",
+      "code": "MODULE_ADAPTATION",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Adaptation de module",
+      "nameEn": "Module adaptation",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MAINTENANCE_RESET",
+      "code": "MAINTENANCE_RESET",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Réinitialisation de maintenance",
+      "nameEn": "Maintenance reset",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "TRANSMISSION_RESET",
+      "code": "TRANSMISSION_RESET",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Réinitialisation de transmission",
+      "nameEn": "Transmission reset",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ELECTRONIC_CALIBRATION",
+      "code": "ELECTRONIC_CALIBRATION",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Calibration électronique",
+      "nameEn": "Electronic calibration",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "SOFTWARE_UPDATE",
+      "code": "SOFTWARE_UPDATE",
+      "categoryId": "programming",
+      "categoryIds": [
+        "programming"
+      ],
+      "nameFr": "Mise à jour de logiciel automobile",
+      "nameEn": "Automotive software update",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MOBILE_DIAGNOSTICS",
+      "code": "MOBILE_DIAGNOSTICS",
+      "categoryId": "mobile",
+      "categoryIds": [
+        "mobile"
+      ],
+      "nameFr": "Diagnostic mobile",
+      "nameEn": "Mobile diagnostics",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "HOME_ROADSIDE_ASSISTANCE",
+      "code": "HOME_ROADSIDE_ASSISTANCE",
+      "categoryId": "mobile",
+      "categoryIds": [
+        "mobile"
+      ],
+      "nameFr": "Dépannage à domicile",
+      "nameEn": "At-home roadside assistance",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "ONSITE_BATTERY_REPLACEMENT",
+      "code": "ONSITE_BATTERY_REPLACEMENT",
+      "categoryId": "mobile",
+      "categoryIds": [
+        "mobile"
+      ],
+      "nameFr": "Remplacement de batterie sur place",
+      "nameEn": "On-site battery replacement",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MOBILE_MECHANICAL_REPAIR",
+      "code": "MOBILE_MECHANICAL_REPAIR",
+      "categoryId": "mobile",
+      "categoryIds": [
+        "mobile"
+      ],
+      "nameFr": "Réparation mécanique mobile",
+      "nameEn": "Mobile mechanical repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "EMERGENCY_SERVICE",
+      "code": "EMERGENCY_SERVICE",
+      "categoryId": "mobile",
+      "categoryIds": [
+        "mobile"
+      ],
+      "nameFr": "Intervention d'urgence",
+      "nameEn": "Emergency service",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MOBILE_INSPECTION",
+      "code": "MOBILE_INSPECTION",
+      "categoryId": "mobile",
+      "categoryIds": [
+        "mobile"
+      ],
+      "nameFr": "Inspection mobile",
+      "nameEn": "Mobile inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "MOBILE_LOCKSMITH",
+      "code": "MOBILE_LOCKSMITH",
+      "categoryId": "mobile",
+      "categoryIds": [
+        "mobile"
+      ],
+      "nameFr": "Service de serrurerie mobile",
+      "nameEn": "Mobile locksmith service",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "REPAIR_ESTIMATE",
+      "code": "REPAIR_ESTIMATE",
+      "categoryId": "other",
+      "categoryIds": [
+        "other"
+      ],
+      "nameFr": "Estimation des réparations",
+      "nameEn": "Repair estimate",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "REQUESTED_CHECK",
+      "code": "REQUESTED_CHECK",
+      "categoryId": "other",
+      "categoryIds": [
+        "other"
+      ],
+      "nameFr": "Vérification à la demande",
+      "nameEn": "Check on request",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "POST_REPAIR_INSPECTION",
+      "code": "POST_REPAIR_INSPECTION",
+      "categoryId": "other",
+      "categoryIds": [
+        "other"
+      ],
+      "nameFr": "Inspection après réparation",
+      "nameEn": "Post-repair inspection",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "GENERAL_REPAIR",
+      "code": "GENERAL_REPAIR",
+      "categoryId": "other",
+      "categoryIds": [
+        "other"
+      ],
+      "nameFr": "Réparation générale",
+      "nameEn": "General repair",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    },
+    {
+      "id": "CUSTOM_SERVICE",
+      "code": "CUSTOM_SERVICE",
+      "categoryId": "other",
+      "categoryIds": [
+        "other"
+      ],
+      "nameFr": "Service personnalisé",
+      "nameEn": "Custom service",
+      "keywords": [],
+      "active": true,
+      "custom": false
+    }
+  ]
+}

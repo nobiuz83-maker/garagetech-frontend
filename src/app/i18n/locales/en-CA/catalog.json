@@ -1,0 +1,21 @@
+{
+  "search": "Search for a service",
+  "add": "Add a new service",
+  "addNamed": "Add a new service: {{name}}",
+  "noResults": "No services found",
+  "required": "Select a service type.",
+  "categoryFilter": "Filter services by category",
+  "allCategories": "All categories",
+  "category": "Category",
+  "nameFr": "French name",
+  "nameEn": "English name",
+  "customGroup": "Custom service",
+  "legacyGroup": "Existing service",
+  "legacyHint": "Original label preserved. You can replace it with a catalog service.",
+  "open": "Show services",
+  "clear": "Clear selection",
+  "duplicate": "A service with this name already exists, including other languages and inactive services.",
+  "nameRequired": "Enter at least a French or English name.",
+  "categoryRequired": "Choose a valid category.",
+  "catalogStorage": "Unable to read or save the catalog. Check browser storage."
+}

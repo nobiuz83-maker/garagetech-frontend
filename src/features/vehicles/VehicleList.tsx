@@ -1,6 +1,10 @@
+import { useState } from "react";
+import VehicleHistory from "./VehicleHistory";
 import { useTranslation } from "react-i18next";
 import {
   Box,
+  Button,
+  Dialog, DialogTitle, DialogContent, DialogActions, Tab, Tabs,
   Card,
   CardContent,
   IconButton,
@@ -27,6 +31,8 @@ export default function VehicleList({
   onDelete,
 }: VehicleListProps) {
   const { t } = useTranslation();
+  const [detail, setDetail] = useState<Vehicle | null>(null);
+  const [tab, setTab] = useState(0);
   if (vehicles.length === 0) {
     return (
       <Typography color="text.secondary">
@@ -36,6 +42,8 @@ export default function VehicleList({
   }
 
   return (
+    <>
+    <Dialog open={!!detail} onClose={() => setDetail(null)} fullWidth maxWidth="md"><DialogTitle>{detail?.make} {detail?.model}</DialogTitle><Tabs value={tab} onChange={(_, value: number) => setTab(value)}><Tab label={t("service:details")} /><Tab label={t("service:history")} /></Tabs><DialogContent dividers>{detail && (tab === 1 ? <VehicleHistory vehicleId={detail.id} /> : <Typography>{detail.year} · {detail.licensePlate} · {detail.vin}</Typography>)}</DialogContent><DialogActions><Button onClick={() => setDetail(null)}>{t("common:close")}</Button></DialogActions></Dialog>
     <Box
       sx={{
         display: "grid",
@@ -88,6 +96,7 @@ export default function VehicleList({
                 </Box>
 
                 <Stack>
+                  <Button onClick={() => { setDetail(vehicle); setTab(1); }}>{t("service:history")}</Button>
                   <IconButton
                     aria-label={t("vehicles:edit")}
                     onClick={() => onEdit(vehicle)}
@@ -109,5 +118,6 @@ export default function VehicleList({
         );
       })}
     </Box>
+    </>
   );
 }

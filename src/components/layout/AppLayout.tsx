@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import {
   Dashboard,
+  Event,
   DirectionsCar,
   Engineering,
   Menu as MenuIcon,
@@ -25,6 +26,7 @@ import {
 const drawerWidth = 240;
 
 const navigation = [
+  { label: "navigation:appointments", path: "/appointments", icon: <Event /> },
   { label: "navigation:dashboard", path: "/", icon: <Dashboard /> },
   { label: "navigation:clients", path: "/clients", icon: <People /> },
   { label: "navigation:vehicles", path: "/vehicles", icon: <DirectionsCar /> },

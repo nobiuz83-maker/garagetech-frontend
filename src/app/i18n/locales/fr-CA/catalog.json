@@ -1,0 +1,21 @@
+{
+  "search": "Rechercher un service",
+  "add": "Ajouter un nouveau service",
+  "addNamed": "Ajouter un nouveau service : {{name}}",
+  "noResults": "Aucun service trouvé",
+  "required": "Sélectionnez un type de service.",
+  "categoryFilter": "Filtrer les services par catégorie",
+  "allCategories": "Toutes les catégories",
+  "category": "Catégorie",
+  "nameFr": "Nom français",
+  "nameEn": "Nom anglais",
+  "customGroup": "Service personnalisé",
+  "legacyGroup": "Service existant",
+  "legacyHint": "Ancien libellé conservé. Vous pouvez le remplacer par un service du catalogue.",
+  "open": "Afficher les services",
+  "clear": "Effacer la sélection",
+  "duplicate": "Un service portant ce nom existe déjà, même dans une autre langue ou parmi les services inactifs.",
+  "nameRequired": "Saisissez au moins un nom français ou anglais.",
+  "categoryRequired": "Choisissez une catégorie valide.",
+  "catalogStorage": "Impossible de lire ou d’enregistrer le catalogue. Vérifiez le stockage du navigateur."
+}

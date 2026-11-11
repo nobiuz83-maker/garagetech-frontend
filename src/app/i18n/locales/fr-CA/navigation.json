@@ -2,5 +2,6 @@
   "dashboard": "Tableau de bord",
   "clients": "Clients",
   "vehicles": "Véhicules",
-  "interventions": "Interventions"
+  "interventions": "Interventions",
+  "appointments": "Rendez-vous"
 }
