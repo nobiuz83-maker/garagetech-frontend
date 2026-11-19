@@ -1,3 +1,5 @@
+import { isClientApiEnabled } from "../../app/api/clientVehicleSnapshot";
+import { archiveApiVehicle, saveApiVehicle } from "../clients/client.repository";
 import { getErrorKey } from "../../app/i18n/errors";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -39,6 +41,7 @@ export default function VehiclesPage() {
   const [clients] = useState<Client[]>(getClients);
   const [vehicles, setVehicles] = useState<Vehicle[]>(getVehicles);
 
+  const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedClientId, setSelectedClientId] = useState("");
 
@@ -88,9 +91,13 @@ export default function VehiclesPage() {
     setVehicleFormOpen(true);
   }
 
-  function handleSave(input: VehicleInput) {
+  async function handleSave(input: VehicleInput) {
+    if (saving) return;
+    setSaving(true);
     try {
-      if (selectedVehicle) {
+      if (isClientApiEnabled) {
+        await saveApiVehicle(selectedVehicle?.id, selectedClientId, input);
+      } else if (selectedVehicle) {
         updateVehicle(selectedVehicle.id, input);
       } else {
         if (!selectedClientId) {
@@ -110,26 +117,31 @@ export default function VehiclesPage() {
       setVehicleFormOpen(false);
       setSelectedVehicle(null);
       setError("");
-    } catch (err) {
+    } catch (error) {
       setError(
-        getErrorKey(err, "errors:save")
+        getErrorKey(error, "errors:save")
       );
+    } finally {
+      setSaving(false);
     }
   }
 
-  function handleDelete() {
-    if (!vehicleToDelete) return;
-
+  async function handleDelete() {
+    if (!vehicleToDelete || saving) return;
+    setSaving(true);
     try {
-      deleteVehicle(vehicleToDelete.id);
+      if (isClientApiEnabled) await archiveApiVehicle(vehicleToDelete.id);
+      else deleteVehicle(vehicleToDelete.id);
       refreshVehicles();
       setVehicleToDelete(null);
       setError("");
-    } catch (err) {
+    } catch (error) {
       setVehicleToDelete(null);
       setError(
-        getErrorKey(err, "errors:delete")
+        getErrorKey(error, "errors:delete")
       );
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -173,7 +185,7 @@ export default function VehiclesPage() {
         placeholder={t("vehicles:searchPlaceholder")}
         fullWidth
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(event) => setSearch(event.target.value)}
         sx={{ mb: 3 }}
       />
 
@@ -199,7 +211,7 @@ export default function VehiclesPage() {
             fullWidth
             required
             value={selectedClientId}
-            onChange={(e) => setSelectedClientId(e.target.value)}
+            onChange={(event) => setSelectedClientId(event.target.value)}
             sx={{ mt: 1 }}
           >
             {clients.map((client) => (
@@ -238,6 +250,7 @@ export default function VehiclesPage() {
           setError("");
         }}
         onSave={handleSave}
+        saving={saving}
       />
 
       <Dialog
@@ -257,7 +270,7 @@ export default function VehiclesPage() {
             {t("common:cancel")}
           </Button>
 
-          <Button color="error" onClick={handleDelete}>
+          <Button color="error" onClick={handleDelete} disabled={saving}>
             {t("common:delete")}
           </Button>
         </DialogActions>

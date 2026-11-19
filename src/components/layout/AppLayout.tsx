@@ -1,3 +1,7 @@
+import ClientApiToolbar from "../../app/api/ClientApiToolbar";
+import { isInterventionApiEnabled } from "../../features/interventions/intervention.repository";
+import { isAppointmentApiEnabled } from "../../features/appointments/appointment.snapshot";
+import { isClientApiEnabled } from "../../app/api/clientVehicleSnapshot";
 import { inventoryAlerts } from "../../features/inventory/inventory.reports";
 import { useCommerceData } from "../../features/inventory/commerce.hooks";
 import { useTranslation } from "react-i18next";
@@ -5,6 +9,7 @@ import LanguageSwitcher from "../LanguageSwitcher";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
+  Alert,
   AppBar,
   Badge,
   Box,
@@ -29,7 +34,18 @@ import {
 
 const drawerWidth = 240;
 
+function usesLocalBrowserData(pathname: string): boolean {
+  if (pathname === "/clients" || pathname === "/vehicles") return !isClientApiEnabled;
+  if (pathname === "/appointments") return !isAppointmentApiEnabled;
+  if (pathname === "/interventions" || pathname === "/products" || pathname === "/invoices" || pathname === "/payments") return !isInterventionApiEnabled;
+  return ["/accounting", "/estimates", "/work-orders", "/suppliers", "/purchases", "/inventory", "/settings", "/"].some(
+    (localPath) => pathname === localPath || localPath !== "/" && pathname.startsWith(`${localPath}/`),
+  );
+}
+
+
 const navigation = [
+  { label: "accounting:title", path: "/accounting", icon: <Dashboard /> },
   { label: "commercial:estimate", path: "/estimates", icon: <Engineering /> },
   { label: "commercial:workOrder", path: "/work-orders", icon: <Engineering /> },
   { label: "commercial:invoice", path: "/invoices", icon: <Engineering /> },
@@ -150,6 +166,8 @@ export default function AppLayout() {
           pt: { xs: 10, sm: 11 },
         }}
       >
+        <ClientApiToolbar />
+        {usesLocalBrowserData(location.pathname) && <Alert severity="warning" sx={{ mb: 2 }}>{t("common:localDataNotice")}</Alert>}
         <Outlet />
       </Box>
     </Box>

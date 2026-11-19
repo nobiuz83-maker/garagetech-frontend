@@ -8,5 +8,6 @@
   "language": "Langue",
   "close": "Fermer",
   "languageFrench": "Français",
-  "languageEnglish": "Anglais"
+  "languageEnglish": "Anglais",
+  "localDataNotice": "Ce module conserve ses données dans ce navigateur. Elles ne sont pas synchronisées avec les autres appareils."
 }

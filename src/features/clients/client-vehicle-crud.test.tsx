@@ -22,6 +22,7 @@ import {
   addVehicle,
   getVehicles,
   getVehiclesByClient,
+  deleteVehicle,
 } from "../vehicles/vehicle.storage";
 
 afterEach(() => {
@@ -61,6 +62,16 @@ function getCardContaining(text: string): HTMLElement {
 }
 
 describe("client and vehicle CRUD", () => {
+  it("protects each client's last vehicle even when another client owns vehicles", () => {
+    const vehicleInput = { make: "Toyota", model: "Corolla", year: 2020, vin: "", licensePlate: "" };
+    const firstClient = addClient({ firstName: "Marie", lastName: "Roy", phone: "", email: "" }, vehicleInput);
+    addClient({ firstName: "Ada", lastName: "Lovelace", phone: "", email: "" }, vehicleInput);
+    const [firstVehicle] = getVehiclesByClient(firstClient.id);
+    expect(() => deleteVehicle(firstVehicle.id)).toThrow("LAST_VEHICLE_REQUIRED");
+    expect(getVehicles()).toHaveLength(2);
+  });
+
+
   it("creates a client with a first vehicle and rejects a client without one", async () => {
     const user = userEvent.setup();
     const clientsView = render(<ClientsPage />);

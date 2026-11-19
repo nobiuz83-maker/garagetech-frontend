@@ -22,7 +22,7 @@ async function selectOwner(user: ReturnType<typeof userEvent.setup>, dialog: HTM
 }
 it('renders all six tabs, saves garage and independent tax settings, and switches language immediately', async () => {
   const user = userEvent.setup(); const view = render(<SettingsPage />);
-  expect(screen.getAllByRole('tab')).toHaveLength(6);
+  expect(screen.getAllByRole('tab')).toHaveLength(7);
   expect((screen.getByLabelText(/Nom commercial/) as HTMLInputElement).value).toBe('ViCarTech');
   await user.type(screen.getByLabelText(/Nom légal/), 'ViCarTech Inc.');
   await user.click(screen.getByRole('button', { name: 'Enregistrer les paramètres' }));

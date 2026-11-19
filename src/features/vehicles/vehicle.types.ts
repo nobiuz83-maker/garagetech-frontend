@@ -1,4 +1,6 @@
+import type { VehicleTechnicalData } from "../../app/api/hybridData";
 export interface Vehicle {
+  data?: VehicleTechnicalData;
   id: string;
   clientId: string;
   make: string;
@@ -11,5 +13,5 @@ export interface Vehicle {
 
 export type VehicleInput = Pick<
   Vehicle,
-  "make" | "model" | "year" | "vin" | "licensePlate"
+  "make" | "model" | "year" | "vin" | "licensePlate" | "data"
 >;

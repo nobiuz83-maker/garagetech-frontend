@@ -8,7 +8,7 @@ export interface AppointmentInput {
   serviceId?: string;
   serviceType: string; description: string; address: string; notes: string; status: AppointmentStatus;
 }
-export interface Appointment extends AppointmentInput { id: string; createdAt: string; updatedAt: string }
+export interface Appointment extends AppointmentInput { version?: number; data?: { schemaVersion: 1; legacyProperties?: Record<string, unknown> }; id: string; createdAt: string; updatedAt: string }
 export interface InterventionPart { productId?: string; productSku?: string; appliedCostCents?: number; consumedCostCents?: number; priceReason?: string; discountCents?: number; id: string; name: string; quantity: number; unitPrice: number }
 export const interventionStatuses = ['planned', 'inProgress', 'completed', 'cancelled'] as const;
 export interface InterventionInput {

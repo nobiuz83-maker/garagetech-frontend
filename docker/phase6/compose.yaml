@@ -1,0 +1,81 @@
+name: vicartech-phase6-test
+services:
+  database:
+    image: mariadb:10.6.28-ubi9
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/database_root_password
+      MARIADB_DATABASE: vicartech_test_phase6
+      MARIADB_USER: vicartech_phase6_app
+      MARIADB_PASSWORD_FILE: /run/secrets/application_database_password
+    secrets: [database_root_password, application_database_password]
+    volumes: [phase6_test_data:/var/lib/mysql]
+    networks:
+      phase6_test:
+        ipv4_address: 172.29.61.2
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  clients-service:
+    image: ${PHASE6_CLIENTS_IMAGE:-vicartech-clients-service:latest}
+    pull_policy: never
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY_FILE: /run/secrets/application_key
+      APP_URL: http://localhost:5186
+      FRONTEND_URL: http://localhost:5186
+      DB_CONNECTION: mysql
+      DB_HOST: database
+      DB_PORT: "3306"
+      DB_DATABASE: vicartech_test_phase6
+      DB_USERNAME: vicartech_phase6_app
+      DB_PASSWORD_FILE: /run/secrets/application_database_password
+      SESSION_DRIVER: database
+      SESSION_COOKIE: vicartech-phase6-session
+      SESSION_DOMAIN: "null"
+      SESSION_HTTP_ONLY: "true"
+      SESSION_SECURE_COOKIE: "false"
+      SESSION_SAME_SITE: lax
+      SANCTUM_STATEFUL_DOMAINS: localhost:5186
+      CACHE_STORE: database
+      LOG_CHANNEL: stderr
+    secrets: [application_key, application_database_password]
+    volumes:
+      - ../../../vicartech-backend/app:/var/www/html/app:ro
+      - ../../../vicartech-backend/routes:/var/www/html/routes:ro
+      - ../../../vicartech-backend/database:/var/www/html/database:ro
+      - ../../../vicartech-backend/vendor:/var/www/html/vendor:ro
+      - ../../../vicartech-backend/tests:/var/www/html/tests:ro
+      - ../../../vicartech-backend/phpunit.xml:/var/www/html/phpunit.xml:ro
+    networks:
+      phase6_test:
+        ipv4_address: 172.29.61.10
+    depends_on:
+      database:
+        condition: service_healthy
+  gateway:
+    image: vicartech-gateway:latest
+    pull_policy: never
+    volumes: [./gateway.conf:/etc/nginx/conf.d/default.conf:ro]
+    networks:
+      phase6_test:
+        ipv4_address: 172.29.61.20
+    depends_on: [clients-service]
+    read_only: true
+    tmpfs: [/tmp]
+networks:
+  phase6_test:
+    internal: true
+    ipam:
+      config: [{subnet: 172.29.61.0/24}]
+volumes:
+  phase6_test_data:
+secrets:
+  database_root_password:
+    file: ${PHASE6_SECRETS_DIRECTORY:?Private test secrets directory}/database-root-password
+  application_database_password:
+    file: ${PHASE6_SECRETS_DIRECTORY:?Private test secrets directory}/database-password
+  application_key:
+    file: ${PHASE6_SECRETS_DIRECTORY:?Private test secrets directory}/application-key

@@ -1,0 +1,147 @@
+import { refreshAppointmentSnapshot } from '../../features/appointments/appointment.repository';
+import { clearAppointmentSnapshot, isAppointmentApiEnabled } from '../../features/appointments/appointment.snapshot';
+import { ClientApiToolbarContext } from "./clientApiToolbarContext";
+import { getErrorKey } from "../i18n/errors";
+import { saveAndDownloadLocalBackup } from "./localClientVehicleBackup";
+import type { ClientVehicleImportReport } from "../../features/clients/client.repository";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { Alert, Box, Button, CircularProgress, Stack, TextField, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { ApiError, login, logout, subscribeToSessionExpiration, verifySession } from "./httpClient";
+import { isClientApiEnabled, replaceClientVehicleSnapshot } from "./clientVehicleSnapshot";
+import { importLocalClientsAndVehicles, refreshClientVehicleSnapshot } from "../../features/clients/client.repository";
+
+export default function ClientApiBoundary({ children }: { children: ReactNode }) {
+  if (!isClientApiEnabled) return children;
+  return <ConnectedClientApp>{children}</ConnectedClientApp>;
+}
+
+function ConnectedClientApp({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const authenticatedSession = useRef(false);
+  const [status, setStatus] = useState<"loading" | "login" | "ready" | "error" | "authenticated-error">("loading");
+  const [errorKey, setErrorKey] = useState("");
+  const [noticeKey, setNoticeKey] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [importReport, setImportReport] = useState<ClientVehicleImportReport | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = subscribeToSessionExpiration(() => {
+      if (!authenticatedSession.current) return;
+      authenticatedSession.current = false;
+      clearAppointmentSnapshot();
+      replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
+      setPassword("");
+      setImportReport(null);
+      setErrorKey("api:sessionExpired");
+      setStatus("login");
+    });
+    verifySession().then(async () => {
+      if (!active) return;
+      authenticatedSession.current = true;
+      await refreshClientVehicleSnapshot();
+      if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
+    }).then(() => {
+      if (active) setStatus("ready");
+    }).catch((error: unknown) => {
+      if (!active) return;
+      const authenticationRequired = error instanceof ApiError && error.status === 401;
+      setStatus(authenticationRequired ? "login" : authenticatedSession.current ? "authenticated-error" : "error");
+      setErrorKey(authenticationRequired
+        ? error.translationKey === "api:sessionExpired" ? "api:sessionExpired" : ""
+        : getErrorKey(error, "api:requestFailed"));
+    });
+    return () => { active = false; unsubscribe(); };
+  }, []);
+
+  async function runOperation(operation: () => Promise<void>) {
+    setBusy(true);
+    setErrorKey("");
+    setNoticeKey("");
+    try {
+      await operation();
+    } catch (error) {
+      setErrorKey(getErrorKey(error, "api:requestFailed"));
+      if (error instanceof ApiError && error.status === 401) {
+        authenticatedSession.current = false;
+        clearAppointmentSnapshot();
+        replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
+        setStatus("login");
+      } else if (authenticatedSession.current && status !== "ready") {
+        setStatus("authenticated-error");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void runOperation(async () => {
+      await login(email, password);
+      authenticatedSession.current = true;
+      setPassword("");
+      await refreshClientVehicleSnapshot();
+      if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
+      setStatus("ready");
+    });
+  }
+
+  if (status === "loading") return <Box sx={{ p: 4 }}><CircularProgress aria-label={t("api:loading")} /></Box>;
+
+  const controlPanel = <Stack spacing={2} sx={{ mb: 2, p: 2, minWidth: 0, overflowWrap: "anywhere" }}>
+      {errorKey && <Alert severity="error">{t(errorKey)}</Alert>}
+      {noticeKey && <Alert severity="success">{t(noticeKey)}</Alert>}
+      {importReport && <Alert severity="info">{t("api:importReport", { ...importReport })}</Alert>}
+      {status === "login" ? <Box component="form" onSubmit={handleLogin} sx={{ maxWidth: 420, mx: "auto" }}>
+        <Stack spacing={2}>
+          <Typography variant="h5">{t("api:loginTitle")}</Typography>
+          <TextField label={t("clients:email")} type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          <TextField label={t("api:password")} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+          <Button type="submit" variant="contained" disabled={busy}>{t("api:login")}</Button>
+        </Stack>
+      </Box> : <Stack direction={{ xs: "column", sm: "row" }} spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
+        <Button disabled={busy} onClick={() => void runOperation(async () => {
+          await refreshClientVehicleSnapshot();
+          if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
+          setStatus("ready");
+          setRevision((previousRevision) => previousRevision + 1);
+        })}>{t("api:reload")}</Button>
+        {status === "ready" && <>
+          <Button disabled={busy} onClick={() => void runOperation(async () => {
+            setImportReport(await importLocalClientsAndVehicles());
+            setRevision((previousRevision) => previousRevision + 1);
+            setNoticeKey("api:importComplete");
+          })}>{t("api:importLocal")}</Button>
+          <Button disabled={busy} onClick={() => void runOperation(async () => {
+            saveAndDownloadLocalBackup();
+            setNoticeKey("api:backupComplete");
+          })}>{t("api:exportLocal")}</Button>
+        </>}
+        {(status === "ready" || status === "authenticated-error") && <>
+          <Button disabled={busy} onClick={() => void runOperation(async () => {
+            await logout();
+            authenticatedSession.current = false;
+            setErrorKey("");
+            setNoticeKey("");
+            setPassword("");
+            setImportReport(null);
+            clearAppointmentSnapshot();
+            replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
+            setStatus("login");
+          })}>{t("api:logout")}</Button>
+        </>}
+      </Stack>}
+    </Stack>;
+
+  if (status !== "ready") return controlPanel;
+
+  return <ClientApiToolbarContext.Provider value={controlPanel}>
+    <Box key={revision} sx={{ pointerEvents: busy ? "none" : "auto", opacity: busy ? 0.6 : 1 }} inert={busy}>{children}</Box>
+  </ClientApiToolbarContext.Provider>;
+}

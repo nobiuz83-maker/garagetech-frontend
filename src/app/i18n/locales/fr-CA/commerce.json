@@ -223,5 +223,20 @@
   "ascending": "Croissant",
   "descending": "Décroissant",
   "product": "Produit",
-  "recentMovements": "Mouvements récents"
+  "recentMovements": "Mouvements récents",
+  "serverInventorySource": "Produits et stock du serveur. Les données d’inventaire de ce navigateur sont conservées séparément.",
+  "serverNameFr": "Désignation française",
+  "serverNameEn": "Désignation anglaise",
+  "serverDirection": "Type d’ajustement",
+  "serverIncrease": "Ajouter au stock",
+  "serverDecrease": "Retirer du stock",
+  "serverAdjust": "Enregistrer l’ajustement",
+  "serverConsume": "Consommer la pièce",
+  "serverReverse": "Annuler la consommation",
+  "serverConfirmConsume": "Confirmer la sortie de stock pour cette intervention ?",
+  "serverConfirmReverse": "Confirmer le retour en stock de cette ligne ?",
+  "serverReversed": "Consommation annulée",
+  "serverInvoiced": "Cette intervention est déjà facturée ou en cours de facturation ; son stock ne peut plus être modifié.",
+  "serverAlreadyReversed": "Cette consommation a déjà été annulée.",
+  "serverInsufficientStock": "La quantité disponible est insuffisante."
 }

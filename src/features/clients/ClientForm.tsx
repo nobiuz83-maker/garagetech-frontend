@@ -1,3 +1,4 @@
+import { z } from "zod";
 import AddressFields from "../addresses/AddressFields";
 import { emptyAddress, normalizeAddress, validateAddress } from "../addresses/address.utils";
 import { useTranslation } from "react-i18next";
@@ -44,6 +45,7 @@ export type VehicleDraft = VehicleInput & {
 
 interface ClientFormProps {
   open: boolean;
+  saving?: boolean;
   client: Client | null;
   onClose: () => void;
   onSave: (
@@ -61,6 +63,7 @@ const emptyClient: ClientInput = {
 
 export default function ClientForm({
   open,
+  saving = false,
   client,
   onClose,
   onSave,
@@ -177,14 +180,23 @@ export default function ClientForm({
     );
   }
 
+  const emailIsValid = !form.email.trim() || z.email().safeParse(form.email.trim()).success;
+
   function handleSaveClient() {
     setShowErrors(true);
-    try { validateAddress(form.address); setAddressError(""); } catch (error) { setAddressError(error instanceof Error ? error.message : "addressInvalid"); return; }
+    try {
+      validateAddress(form.address);
+      setAddressError("");
+    } catch (error) {
+      setAddressError(error instanceof Error ? error.message : "addressInvalid");
+      return;
+    }
 
     if (
       !form.firstName.trim() ||
       !form.lastName.trim() ||
-      vehicles.length === 0
+      vehicles.length === 0 ||
+      !emailIsValid
     ) {
       return;
     }
@@ -205,7 +217,7 @@ export default function ClientForm({
     <>
       <Dialog
         open={open}
-        onClose={onClose}
+        onClose={saving ? undefined : onClose}
         fullWidth
         maxWidth="md"
         scroll="paper"
@@ -234,11 +246,12 @@ export default function ClientForm({
                 label={t("clients:firstName")}
                 required
                 fullWidth
+                slotProps={{ htmlInput: { maxLength: 255 } }}
                 value={form.firstName}
                 error={showErrors && !form.firstName.trim()}
                 helperText={showErrors && !form.firstName.trim() ? t("validation:required") : undefined}
-                onChange={(e) =>
-                  setForm({ ...form, firstName: e.target.value })
+                onChange={(event) =>
+                  setForm({ ...form, firstName: event.target.value })
                 }
               />
 
@@ -246,20 +259,22 @@ export default function ClientForm({
                 label={t("clients:lastName")}
                 required
                 fullWidth
+                slotProps={{ htmlInput: { maxLength: 255 } }}
                 value={form.lastName}
                 error={showErrors && !form.lastName.trim()}
                 helperText={showErrors && !form.lastName.trim() ? t("validation:required") : undefined}
-                onChange={(e) =>
-                  setForm({ ...form, lastName: e.target.value })
+                onChange={(event) =>
+                  setForm({ ...form, lastName: event.target.value })
                 }
               />
 
               <TextField
                 label={t("clients:phone")}
                 fullWidth
+                slotProps={{ htmlInput: { maxLength: 255 } }}
                 value={form.phone}
-                onChange={(e) =>
-                  setForm({ ...form, phone: e.target.value })
+                onChange={(event) =>
+                  setForm({ ...form, phone: event.target.value })
                 }
               />
 
@@ -267,9 +282,12 @@ export default function ClientForm({
                 label={t("clients:email")}
                 type="email"
                 fullWidth
+                slotProps={{ htmlInput: { maxLength: 255 } }}
                 value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
+                error={showErrors && !emailIsValid}
+                helperText={showErrors && !emailIsValid ? t("validation:email") : undefined}
+                onChange={(event) =>
+                  setForm({ ...form, email: event.target.value })
                 }
               />
             </Box>
@@ -356,8 +374,8 @@ export default function ClientForm({
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={onClose}>{t("common:cancel")}</Button>
-          <Button variant="contained" onClick={handleSaveClient}>
+          <Button onClick={onClose} disabled={saving}>{t("common:cancel")}</Button>
+          <Button variant="contained" onClick={handleSaveClient} disabled={saving}>
             {t("clients:save")}
           </Button>
         </DialogActions>

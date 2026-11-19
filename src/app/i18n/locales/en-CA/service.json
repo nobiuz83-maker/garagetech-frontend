@@ -74,5 +74,14 @@
   "addressConfirmation": "Confirm the manual or incomplete address before saving.",
   "stockLineLocked": "Release reservations before editing a line. Consumed or completed lines remain locked; use an explicit return.",
   "commerceStorage": "Unable to read or save commerce data. Existing data is preserved.",
-  "bookingLead": "The appointment does not meet the configured minimum booking lead time."
+  "bookingLead": "The appointment does not meet the configured minimum booking lead time.",
+  "exportAppointments": "Export local appointments (JSON)",
+  "importAppointments": "Import appointments from this browser",
+  "confirmAppointmentImport": "A JSON backup will be downloaded before importing into the signed-in account. Clients and vehicles must already belong to this account. Existing appointments will not be replaced and browser data will be preserved. Confirm this import?",
+  "appointmentImportReport": "Appointments created: {{createdAppointments}}; already present: {{skippedAppointments}}. Backup: {{backupFileName}}.",
+  "serverSource": "Interventions are stored on the server. Browser data remains separate. Consume parts explicitly from the details; appointments are not yet available here.",
+  "pendingOperation": "A previous operation is awaiting confirmation. Retry with the same data before changing it.",
+  "unsupportedApiFields": "Some fields are not yet available on the server. No changes were saved.",
+  "returnToBilling": "Return to invoices",
+  "interventionUnavailable": "This intervention was not found or is not accessible to your company."
 }

@@ -1,0 +1,88 @@
+{
+  "phase": 5,
+  "date": "2026-11-12",
+  "scope": "Docker copy only",
+  "tests": {
+    "laravel_tests": 27,
+    "laravel_assertions": 206,
+    "frontend_tests": 254,
+    "frontend_test_files": 26,
+    "typescript_build": "passed",
+    "vite_config_lint": "passed"
+  },
+  "browser": {
+    "runId": "8b747364-7629d8cd",
+    "checks": {
+      "realReactLoginCookiesCsrf": true,
+      "clientCreateReadUpdateSearchValidation": true,
+      "multipleVehiclesAndHybridJsonValidation": true,
+      "crossAccountIsolationAndAssociationRejection": true,
+      "archiveAndLastVehicleRule": true,
+      "reactRepositoryReadsDockerData": true,
+      "backupImportIdempotencyAndLocalStoragePreserved": true,
+      "logoutInvalidatesSession": true
+    },
+    "identifiers": {
+      "clientId": "01a1d1bb-40ff-71c9-b246-66c8d4d40f88",
+      "vehicleId": "01a1d1bb-4101-72a7-a913-1cba973bfe10",
+      "archivedClientId": "01a1d1bb-4dc4-7357-b2bf-231bda3b1045",
+      "archivedVehicleIds": [
+        "01a1d1bb-417e-7073-80be-4fa877129859",
+        "01a1d1bb-419d-72df-9d96-7e8a40390159",
+        "01a1d1bb-4dc6-711b-a36d-3cee5e874fd3"
+      ],
+      "importedClientId": "59f77c84-c0dc-4caa-b2cd-5a9f421582ad",
+      "importedVehicleId": "6df16dd5-aa52-4362-84dc-c5fb443dfa4c",
+      "foreignClientId": "01a1d1bb-4c75-7085-83da-468427125af3"
+    },
+    "status": "passed"
+  },
+  "persistence": {
+    "identical_before_after_restart": true,
+    "schema_tables": 12,
+    "soft_deleted_rows_retained": true,
+    "orphan_clients": 0,
+    "orphan_vehicles": 0,
+    "invalid_json_documents": 0
+  },
+  "post_restart_authentication": {
+    "loginAfterRestart": true,
+    "retainedJson": true,
+    "retainedImportedIds": true,
+    "logout": true
+  },
+  "containers": {
+    "database": {
+      "health": "healthy",
+      "ip": "172.29.60.2",
+      "published_ports": [],
+      "critical_errors": 0,
+      "image": "sha256:29d77b8efa7a424b7c78b9f61ff8d01e404b8b427db2382ebe3888f3229bc71c"
+    },
+    "clients-service": {
+      "health": "healthy",
+      "ip": "172.29.60.10",
+      "published_ports": [],
+      "critical_errors": 0,
+      "image": "sha256:054526347bbf23e1426b665f33fb3bfcf49a9af256750cafc0d48c9ff958dfa1"
+    },
+    "gateway": {
+      "health": "healthy",
+      "ip": "172.29.60.20",
+      "published_ports": [],
+      "critical_errors": 0,
+      "image": "sha256:12db773e6491ace2779ff23100611ed31f457ea4b827411250d6d3e939121ed6"
+    }
+  },
+  "counts": {
+    "users": 2,
+    "clients": 7,
+    "vehicles": 11,
+    "migrations": 7,
+    "archived_clients": 2,
+    "archived_vehicles": 6
+  },
+  "ubuntu_http_status": 200,
+  "ubuntu_metadata_and_counts_unchanged": true,
+  "existing_environment_files_unchanged": true
+}

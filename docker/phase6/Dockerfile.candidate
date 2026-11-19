@@ -1,0 +1,5 @@
+FROM vicartech-clients-service:latest
+COPY --chown=www-data:www-data app/ /var/www/html/app/
+COPY --chown=www-data:www-data routes/ /var/www/html/routes/
+COPY --chown=www-data:www-data database/ /var/www/html/database/
+RUN composer dump-autoload --no-scripts --no-interaction

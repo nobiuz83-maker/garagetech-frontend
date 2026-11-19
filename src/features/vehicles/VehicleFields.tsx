@@ -33,9 +33,9 @@ export default function VehicleFields({
   showErrors = false,
 }: VehicleFieldsProps) {
   const { t } = useTranslation();
-  function change<K extends keyof VehicleInput>(
-    field: K,
-    fieldValue: VehicleInput[K]
+  function change<Field extends keyof VehicleInput>(
+    field: Field,
+    fieldValue: VehicleInput[Field]
   ) {
     onChange({ ...value, [field]: fieldValue });
   }
@@ -46,20 +46,22 @@ export default function VehicleFields({
         label={t("vehicles:make")}
         required
         fullWidth
+        slotProps={{ htmlInput: { maxLength: 255 } }}
         value={value.make}
         error={showErrors && !value.make.trim()}
         helperText={showErrors && !value.make.trim() ? t("validation:required") : undefined}
-        onChange={(e) => change("make", e.target.value)}
+        onChange={(event) => change("make", event.target.value)}
       />
 
       <TextField
         label={t("vehicles:model")}
         required
         fullWidth
+        slotProps={{ htmlInput: { maxLength: 255 } }}
         value={value.model}
         error={showErrors && !value.model.trim()}
         helperText={showErrors && !value.model.trim() ? t("validation:required") : undefined}
-        onChange={(e) => change("model", e.target.value)}
+        onChange={(event) => change("model", event.target.value)}
       />
 
       <TextField
@@ -77,24 +79,26 @@ export default function VehicleFields({
           )
         }
         helperText={showErrors && (!Number.isInteger(value.year) || value.year < 1886 || value.year > new Date().getFullYear() + 1) ? t("validation:year", { min: 1886, max: new Date().getFullYear() + 1 }) : undefined}
-        onChange={(e) =>
-          change("year", Number(e.target.value))
+        onChange={(event) =>
+          change("year", Number(event.target.value))
         }
       />
 
       <TextField
         label={t("vehicles:vin")}
         fullWidth
+        slotProps={{ htmlInput: { maxLength: 255 } }}
         value={value.vin}
-        onChange={(e) => change("vin", e.target.value)}
+        onChange={(event) => change("vin", event.target.value)}
       />
 
       <TextField
         label={t("vehicles:licensePlate")}
         fullWidth
+        slotProps={{ htmlInput: { maxLength: 255 } }}
         value={value.licensePlate}
-        onChange={(e) =>
-          change("licensePlate", e.target.value)
+        onChange={(event) =>
+          change("licensePlate", event.target.value)
         }
       />
     </Stack>

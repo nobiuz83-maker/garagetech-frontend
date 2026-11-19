@@ -8,5 +8,6 @@
   "language": "Language",
   "close": "Close",
   "languageFrench": "French",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "localDataNotice": "This module stores its data in this browser. It is not synchronized with other devices."
 }

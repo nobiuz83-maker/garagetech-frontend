@@ -1,5 +1,11 @@
 # Gestion commerciale ViCarTech
 
+## Instantanés des factures serveur
+
+Les nouvelles factures du parcours serveur utilisent l’instantané `schemaVersion: 2` : les coordonnées disponibles du garage et du client, les numéros de taxes fournis, les renseignements du véhicule et les modalités de paiement sont figés à l’émission. Les anciennes factures `schemaVersion: 1` restent lisibles sans transformation ni enrichissement automatique : les renseignements qui n’étaient pas enregistrés restent absents. Le PDF utilise l’instantané enregistré et les paiements lus sur le serveur ; il ne reprend pas les paramètres actuels pour une facture déjà émise.
+
+La transition ne réécrit aucune facture existante. La validation sur la pile synthétique vérifie une émission version 2, la lecture d’une facture version 1 inchangée, les montants de taxes et la répétition d’une requête. Les opérations en attente conservent dans `sessionStorage` leur identifiant et l’empreinte de la requête pour permettre une reprise après actualisation sans stocker le contenu commercial de la requête.
+
 ## Analyse et réutilisation
 
 L’application utilise React, TypeScript, Vite, Material UI, React Router, react-i18next et des services synchrones de stockage navigateur. Les modules clients/véhicules, rendez-vous/interventions, catalogue, produits, fournisseurs, achats, inventaire et paramètres ont été examinés avant les modifications. Les données et les clés des modules existants sont conservées.

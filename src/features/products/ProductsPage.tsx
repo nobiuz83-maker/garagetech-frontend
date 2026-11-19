@@ -11,12 +11,19 @@ import { CommerceTable, CommerceNotice, ConfirmAction } from '../inventory/Comme
 import { margins, saleFromMarkup } from '../inventory/inventory.math';
 import { formatCurrency, formatNumber } from '../../app/i18n/formatters';
 import MoneyField from '../settings/MoneyField';
+import { isInterventionApiEnabled } from '../interventions/intervention.repository';
+import ServerProductsPage from './ServerProductsPage';
 const read = () => ({ products: getProducts(), categories: getProductCategories(), suppliers: getSuppliers(), inventory: getInventory() });
 function empty(): ProductInput {
   return { sku: generateProductSku(), name: '', description: '', categoryId: getProductCategories().find(c => c.active && !c.parentId)?.id ?? '', subcategoryId: '', brand: '', manufacturerPartNumber: '', oemReference: '', alternativeReferences: [], barcode: '', primarySupplierId: '', unit: 'unit', kind: 'stocked', purchasePriceCents: 0, salePriceCents: 0, currency: 'CAD', minimumQuantity: 0, location: '', photo: '', notes: '', active: true, locksmith: { transponderType: '', radioFrequency: '', bladeType: '', fccId: '', icReference: '', buttonCount: null, remoteType: '', manufacturerCompatibility: '', compatibleYears: '', xhorseReference: '', autelReference: '' }, compatibilities: [] };
 }
 
 export default function ProductsPage() {
+  if (isInterventionApiEnabled) return <ServerProductsPage />;
+  return <LocalProductsPage />;
+}
+
+function LocalProductsPage() {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage?.startsWith('en');
   const store = useCommerceData(read);

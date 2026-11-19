@@ -1,0 +1,11 @@
+# Apply only after approval, together with the existing Docker-copy Compose files.
+services:
+  clients-service:
+    image: vicartech-clients-service:phase6-candidate
+    pull_policy: never
+  gateway:
+    volumes:
+      - type: bind
+        source: ${PHASE6_GATEWAY_CONFIGURATION:?Set the reviewed phase6 gateway.conf path}
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true

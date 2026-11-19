@@ -1,3 +1,4 @@
+import { todayInToronto } from './appointment.time';
 import { appointmentServiceName } from '../catalog/appointmentService';
 import { useState } from 'react';
 import { Box, Button, Card, MenuItem, Stack, TextField, Typography } from '@mui/material';
@@ -5,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import type { Appointment } from '../service/service.types';
 import { formatDate } from '../../app/i18n/formatters';
 import { dateKey, statusColors } from "./calendar.utils";
-export default function AppointmentCalendar({ appointments, onSelect, onCreate }: { appointments: Appointment[]; onSelect: (a: Appointment) => void; onCreate: (date: string) => void }) {
+export default function AppointmentCalendar({ appointments, onSelect, onCreate }: { appointments: Appointment[]; onSelect: (appointment: Appointment) => void; onCreate: (date: string) => void }) {
   const { t, i18n } = useTranslation();
-  const [date, setDate] = useState(dateKey(new Date()));
+  const [date, setDate] = useState(todayInToronto());
   const [view, setView] = useState('month');
   const anchor = new Date(`${date}T12:00:00`);
   const start = new Date(anchor);
@@ -27,18 +28,18 @@ export default function AppointmentCalendar({ appointments, onSelect, onCreate }
       <Button onClick={() => move(-1)}>
         {t('service:previous')}
       </Button>
-      <Button onClick={() => setDate(dateKey(new Date()))}>
+      <Button onClick={() => setDate(todayInToronto())}>
         {t('service:today')}
       </Button>
       <Button onClick={() => move(1)}>
         {t('service:next')}
       </Button>
 
-      <TextField type="date" label={t('service:date')} slotProps={{ inputLabel: { shrink: true } }} value={date} onChange={e => { if (e.target.value) setDate(e.target.value); }} />
+      <TextField type="date" label={t('service:date')} slotProps={{ inputLabel: { shrink: true } }} value={date} onChange={event => { if (event.target.value) setDate(event.target.value); }} />
 
-      <TextField select label={t('service:view')} value={view} onChange={e => setView(e.target.value)}>
-        {['month', 'week', 'day'].map(v => <MenuItem key={v} value={v}>
-          {t(`service:${v}`)}
+      <TextField select label={t('service:view')} value={view} onChange={event => setView(event.target.value)}>
+        {['month', 'week', 'day'].map(calendarView => <MenuItem key={calendarView} value={calendarView}>
+          {t(`service:${calendarView}`)}
         </MenuItem>)}
       </TextField>
 
@@ -58,10 +59,10 @@ export default function AppointmentCalendar({ appointments, onSelect, onCreate }
             {formatDate(day, { weekday: 'short', day: 'numeric' })}
           </Button>
 
-          {appointments.filter(a => a.date === key).sort((a, b) => a.startTime.localeCompare(b.startTime)).map(a => <Button key={a.id} fullWidth onClick={() => onSelect(a)} sx={{ display: 'block', textAlign: 'left', overflowWrap: 'anywhere', color: '#fff', bgcolor: statusColors[a.status], mb: 1, '&:hover': { bgcolor: statusColors[a.status], opacity: 0.9 } }}>
-            {`${a.startTime}–${a.endTime} ${appointmentServiceName(a, i18n.resolvedLanguage ?? 'fr-CA')}`}
+          {appointments.filter(appointment => appointment.date === key).sort((appointment, otherAppointment) => appointment.startTime.localeCompare(otherAppointment.startTime)).map(appointment => <Button key={appointment.id} fullWidth onClick={() => onSelect(appointment)} sx={{ display: 'block', textAlign: 'left', overflowWrap: 'anywhere', color: '#fff', bgcolor: statusColors[appointment.status], mb: 1, '&:hover': { bgcolor: statusColors[appointment.status], opacity: 0.9 } }}>
+            {`${appointment.startTime}–${appointment.endTime} ${appointmentServiceName(appointment, i18n.resolvedLanguage ?? 'fr-CA')}`}
             <br />
-            {t(`service:${a.status}`)}
+            {t(`service:${appointment.status}`)}
           </Button>)}
 
         </Card>;

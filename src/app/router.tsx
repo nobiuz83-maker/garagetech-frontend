@@ -1,3 +1,4 @@
+import AccountingPage from "../features/accounting/AccountingPage";
 import CommercialPage from "../features/commercial/CommercialPage";
 import ProductsPage from "../features/products/ProductsPage";
 import SuppliersPage from "../features/suppliers/SuppliersPage";
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
     path: "/",
     element: <AppLayout />,
     children: [
+      { path: "accounting", element: <AccountingPage /> },
       { path: "estimates", element: <CommercialPage key="estimate" kind="estimate" /> },
       { path: "work-orders", element: <CommercialPage key="workOrder" kind="workOrder" /> },
       { path: "invoices", element: <CommercialPage key="invoice" kind="invoice" /> },
@@ -32,6 +34,7 @@ export const router = createBrowserRouter([
       { path: "appointments", element: <AppointmentsPage /> },
       { path: "settings", element: <SettingsPage /> },
       { path: "interventions", element: <InterventionsPage /> },
+      { path: "interventions/:interventionId/edit", element: <InterventionsPage /> },
     ],
   },
 ]);

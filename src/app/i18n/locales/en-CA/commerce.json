@@ -223,5 +223,20 @@
   "ascending": "Ascending",
   "descending": "Descending",
   "product": "Product",
-  "recentMovements": "Recent movements"
+  "recentMovements": "Recent movements",
+  "serverInventorySource": "Server products and stock. This browser's inventory data is preserved separately.",
+  "serverNameFr": "French name",
+  "serverNameEn": "English name",
+  "serverDirection": "Adjustment type",
+  "serverIncrease": "Add to stock",
+  "serverDecrease": "Remove from stock",
+  "serverAdjust": "Save adjustment",
+  "serverConsume": "Consume part",
+  "serverReverse": "Reverse consumption",
+  "serverConfirmConsume": "Confirm this stock withdrawal for the intervention?",
+  "serverConfirmReverse": "Confirm returning this line to stock?",
+  "serverReversed": "Consumption reversed",
+  "serverInvoiced": "This intervention is invoiced or being invoiced; its stock can no longer be changed.",
+  "serverAlreadyReversed": "This consumption has already been reversed.",
+  "serverInsufficientStock": "The available quantity is insufficient."
 }

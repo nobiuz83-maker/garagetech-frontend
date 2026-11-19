@@ -74,5 +74,14 @@
   "addressConfirmation": "Confirmez l’adresse manuelle ou incomplète avant d’enregistrer.",
   "stockLineLocked": "Libérez les réservations avant de modifier une ligne. Les lignes consommées ou terminées restent figées ; utilisez un retour explicite.",
   "commerceStorage": "Impossible de lire ou d’enregistrer les données commerciales. Les données existantes sont conservées.",
-  "bookingLead": "Le rendez-vous ne respecte pas le délai minimal de réservation configuré."
+  "bookingLead": "Le rendez-vous ne respecte pas le délai minimal de réservation configuré.",
+  "exportAppointments": "Exporter les rendez-vous locaux (JSON)",
+  "importAppointments": "Importer les rendez-vous de ce navigateur",
+  "confirmAppointmentImport": "Une sauvegarde JSON sera téléchargée avant l’importation dans le compte connecté. Les clients et véhicules doivent déjà appartenir à ce compte. Les rendez-vous existants ne seront pas remplacés et les données du navigateur seront conservées. Confirmez-vous cet import ?",
+  "appointmentImportReport": "Rendez-vous créés : {{createdAppointments}} ; déjà présents : {{skippedAppointments}}. Sauvegarde : {{backupFileName}}.",
+  "serverSource": "Interventions enregistrées sur le serveur. Les données de ce navigateur sont conservées séparément. Les pièces sont consommées explicitement depuis les détails ; les rendez-vous ne sont pas encore disponibles ici.",
+  "pendingOperation": "Une opération précédente attend une confirmation. Réessayez avec les mêmes données avant de les modifier.",
+  "unsupportedApiFields": "Certains champs ne sont pas encore disponibles sur le serveur. Aucune modification n’a été enregistrée.",
+  "returnToBilling": "Retourner aux factures",
+  "interventionUnavailable": "Cette intervention est introuvable ou inaccessible pour votre entreprise."
 }

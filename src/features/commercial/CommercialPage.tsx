@@ -15,7 +15,14 @@ import { totalsFor } from './commercial.math';
 import DocumentEditor from './DocumentEditor';
 import { workOrderStock, workOrderReservedUnits as reservationUnits, workOrderConsumedUnits as consumedUnits } from './commercial.stock';
 import { printCommercialDocument, printPaymentReceipt, printCreditNote, creditNoteDocument, paymentReceiptDocument } from './commercial.print';
+import { isInterventionApiEnabled } from '../interventions/intervention.repository';
+import ServerBillingPage from './ServerBillingPage';
 export default function CommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
+  if (isInterventionApiEnabled && (kind === 'invoice' || kind === 'payments')) return <ServerBillingPage kind={kind} />;
+  return <LocalCommercialPage kind={kind} />;
+}
+
+function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
   const { t } = useTranslation('commercial');
 
   const [params] = useSearchParams();

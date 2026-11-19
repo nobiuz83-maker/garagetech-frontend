@@ -1,3 +1,5 @@
+import { assertClientHasNoLocalReferences } from "../../app/api/localDataReferences";
+import { getClientVehicleSnapshot, isClientApiEnabled } from "../../app/api/clientVehicleSnapshot";
 import { normalizeAddress, validateAddress } from "../addresses/address.utils";
 import type { Client, ClientInput } from "./client.types";
 import type { VehicleInput } from "../vehicles/vehicle.types";
@@ -11,6 +13,7 @@ import {
 const STORAGE_KEY = "garagetech.clients";
 
 export function getClients(): Client[] {
+  if (isClientApiEnabled) return getClientVehicleSnapshot().clients;
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     return data ? (JSON.parse(data) as Client[]) : [];
@@ -20,6 +23,7 @@ export function getClients(): Client[] {
 }
 
 function saveClients(clients: Client[]): void {
+  if (isClientApiEnabled) throw new Error("Use the asynchronous API repository to save clients.");
   localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
 }
 
@@ -61,6 +65,7 @@ export function updateClient(
 }
 
 export function deleteClient(id: string): void {
+  assertClientHasNoLocalReferences(id, getVehiclesByClient(id).map((vehicle) => vehicle.id));
   const remainingClients = getClients().filter(
     (client) => client.id !== id
   );

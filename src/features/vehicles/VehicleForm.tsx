@@ -19,6 +19,7 @@ import VehicleFields, {
 
 interface VehicleFormProps {
   open: boolean;
+  saving?: boolean;
   vehicle: Vehicle | null;
   error?: string;
   onClose: () => void;
@@ -27,6 +28,7 @@ interface VehicleFormProps {
 
 export default function VehicleForm({
   open,
+  saving = false,
   vehicle,
   error,
   onClose,
@@ -75,7 +77,7 @@ export default function VehicleForm({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={saving ? undefined : onClose}
       fullWidth
       maxWidth="sm"
     >
@@ -97,8 +99,8 @@ export default function VehicleForm({
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose}>{t("common:cancel")}</Button>
-        <Button variant="contained" onClick={handleSave}>
+        <Button onClick={onClose} disabled={saving}>{t("common:cancel")}</Button>
+        <Button variant="contained" onClick={handleSave} disabled={saving}>
           {t("common:save")}
         </Button>
       </DialogActions>

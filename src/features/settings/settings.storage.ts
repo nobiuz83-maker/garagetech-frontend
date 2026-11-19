@@ -1,3 +1,5 @@
+import { appointmentStartInstant } from '../appointments/appointment.time';
+import { getAppointmentSchedule, isAppointmentApiEnabled } from '../appointments/appointment.snapshot';
 import { normalizedSettings, validateSettings, validateServicePrice, SettingsValidationError } from './settings.validation';
 import { addressSchema, normalizeAddress, validateAddress } from '../addresses/address.utils';
 import { z } from 'zod';
@@ -62,10 +64,14 @@ function write(key: string, value: unknown) {
 
 export function getSettings(): GarageSettings {
   const data = read(SETTINGS_KEY);
-  if (data === undefined) return defaultSettings();
+  if (data === undefined) {
+    const settings = defaultSettings();
+    return isAppointmentApiEnabled && getAppointmentSchedule() ? { ...settings, appointments: getAppointmentSchedule()! } : settings;
+  }
   const result = settingsSchema.safeParse(data);
   if (!result.success) throw new Error('settingsStorage');
-  return result.data as GarageSettings;
+  const settings = result.data as GarageSettings;
+  return isAppointmentApiEnabled && getAppointmentSchedule() ? { ...settings, appointments: getAppointmentSchedule()! } : settings;
 }
 
 export function saveSettings(input: GarageSettings): void {
@@ -123,7 +129,7 @@ export function proposedEndTime(start: string, duration: number): string | null 
 
 export function validateAppointmentSchedule(input: { date: string; startTime: string; endTime: string }, settings: GarageSettings) {
   const schedule = settings.appointments;
-  if(schedule.bookingLeadMinutes && new Date(`${input.date}T${input.startTime}:00`).getTime() < Date.now()+schedule.bookingLeadMinutes*60000) throw new Error('bookingLead');
+  if(schedule.bookingLeadMinutes && (appointmentStartInstant(input.date, input.startTime)?.getTime() ?? NaN) < Date.now()+schedule.bookingLeadMinutes*60000) throw new Error('bookingLead');
   const weekday = new Date(`${input.date}T12:00:00`).getDay();
   if (!schedule.workDays.includes(weekday) || input.startTime < schedule.openingTime || input.endTime > schedule.closingTime
     || schedule.breakStart && input.startTime < schedule.breakEnd && input.endTime > schedule.breakStart) throw new Error('outsideHours');

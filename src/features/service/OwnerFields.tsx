@@ -1,37 +1,69 @@
-import { useState } from 'react';
-import { Alert, Autocomplete, Button, Stack, TextField } from '@mui/material';
-import { useTranslation } from 'react-i18next';
-import ClientForm from '../clients/ClientForm';
-import { addClient, getClients } from '../clients/client.storage';
-import { addVehicle, getVehicles } from '../vehicles/vehicle.storage';
-export default function OwnerFields({ clientId, vehicleId, onChange }: { clientId: string; vehicleId: string; onChange: (clientId: string, vehicleId: string) => void }) {
+import { useState } from "react";
+import { Alert, Autocomplete, Button, Stack, TextField } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import ClientForm from "../clients/ClientForm";
+import type { VehicleDraft } from "../clients/ClientForm";
+import type { ClientInput } from "../clients/client.types";
+import { addClient, getClients } from "../clients/client.storage";
+import { saveApiClient } from "../clients/client.repository";
+import { addVehicle, getVehicles } from "../vehicles/vehicle.storage";
+import { isClientApiEnabled } from "../../app/api/clientVehicleSnapshot";
+import { getErrorKey } from "../../app/i18n/errors";
+
+interface OwnerFieldsProps {
+  clientId: string;
+  vehicleId: string;
+  onChange: (clientId: string, vehicleId: string) => void;
+}
+
+export default function OwnerFields({ clientId, vehicleId, onChange }: OwnerFieldsProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [errorKey, setErrorKey] = useState("");
   const clients = getClients();
-  const vehicles = getVehicles().filter(v => v.clientId === clientId);
-  return <Stack spacing={2}>
+  const vehicles = getVehicles().filter((vehicle) => vehicle.clientId === clientId);
 
-    <Autocomplete options={clients} value={clients.find(c => c.id === clientId) ?? null} getOptionLabel={c => `${c.firstName} ${c.lastName}`} isOptionEqualToValue={(a, b) => a.id === b.id} onChange={(_, c) => onChange(c?.id ?? '', '')} renderInput={params => <TextField {...params} required label={t('service:client')} />} />
-
-    <Button onClick={() => setOpen(true)}>
-      {t('clients:add')}
-    </Button>
-
-    <Autocomplete options={vehicles} value={vehicles.find(v => v.id === vehicleId) ?? null} getOptionLabel={v => `${v.make} ${v.model} · ${v.licensePlate}`} isOptionEqualToValue={(a, b) => a.id === b.id} onChange={(_, v) => onChange(clientId, v?.id ?? '')} renderInput={params => <TextField {...params} required label={t('service:vehicle')} />} />
-
-    {error && <Alert severity="error">
-      {t('service:storage')}
-    </Alert>}
-
-    <ClientForm open={open} client={null} onClose={() => setOpen(false)} onSave={(input, drafts) => {
-      try {
-        const client = addClient(input, drafts[0]);
+  async function handleCreateClient(input: ClientInput, drafts: VehicleDraft[]): Promise<void> {
+    if (saving || drafts.length === 0) return;
+    setSaving(true);
+    setErrorKey("");
+    try {
+      const client = isClientApiEnabled
+        ? await saveApiClient(undefined, input, drafts)
+        : addClient(input, drafts[0]);
+      if (!isClientApiEnabled) {
         for (const draft of drafts.slice(1)) addVehicle(client.id, draft);
-        onChange(client.id, getVehicles().find(v => v.clientId === client.id)?.id ?? '');
-        setOpen(false); setError(false);
-      } catch { setError(true); }
-    }} />
+      }
+      const firstVehicle = getVehicles().find((vehicle) => vehicle.clientId === client.id);
+      onChange(client.id, firstVehicle?.id ?? "");
+      setOpen(false);
+    } catch (error) {
+      setErrorKey(getErrorKey(error, "service:storage"));
+    } finally {
+      setSaving(false);
+    }
+  }
 
+  return <Stack spacing={2}>
+    <Autocomplete
+      options={clients}
+      value={clients.find((client) => client.id === clientId) ?? null}
+      getOptionLabel={(client) => `${client.firstName} ${client.lastName}`}
+      isOptionEqualToValue={(option, selectedClient) => option.id === selectedClient.id}
+      onChange={(_, selectedClient) => onChange(selectedClient?.id ?? "", "")}
+      renderInput={(parameters) => <TextField {...parameters} required label={t("service:client")} />}
+    />
+    <Button onClick={() => setOpen(true)}>{t("clients:add")}</Button>
+    <Autocomplete
+      options={vehicles}
+      value={vehicles.find((vehicle) => vehicle.id === vehicleId) ?? null}
+      getOptionLabel={(vehicle) => `${vehicle.make} ${vehicle.model} · ${vehicle.licensePlate}`}
+      isOptionEqualToValue={(option, selectedVehicle) => option.id === selectedVehicle.id}
+      onChange={(_, selectedVehicle) => onChange(clientId, selectedVehicle?.id ?? "")}
+      renderInput={(parameters) => <TextField {...parameters} required label={t("service:vehicle")} />}
+    />
+    {errorKey && <Alert severity="error">{t(errorKey)}</Alert>}
+    <ClientForm open={open} saving={saving} client={null} onClose={() => setOpen(false)} onSave={handleCreateClient} />
   </Stack>;
 }

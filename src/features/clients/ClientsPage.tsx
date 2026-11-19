@@ -1,3 +1,6 @@
+import { assertVehicleHasNoLocalReferences } from "../../app/api/localDataReferences";
+import { isClientApiEnabled } from "../../app/api/clientVehicleSnapshot";
+import { archiveApiClient, saveApiClient } from "./client.repository";
 import { getErrorKey } from "../../app/i18n/errors";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -40,6 +43,8 @@ import {
 export default function ClientsPage() {
   const { t } = useTranslation();
   const [clients, setClients] = useState<Client[]>(getClients);
+  const [saving, setSaving] = useState(false);
+  const [errorKey, setErrorKey] = useState("");
   const [search, setSearch] = useState("");
 
   const [formOpen, setFormOpen] = useState(false);
@@ -78,10 +83,12 @@ export default function ClientsPage() {
     setFormOpen(true);
   }
 
-  function handleSave(
+  async function handleSave(
     input: ClientInput,
     vehicles: VehicleDraft[]
   ) {
+    if (saving) return;
+    setSaving(true);
     try {
       if (vehicles.length === 0) {
         throw new Error(
@@ -89,9 +96,16 @@ export default function ClientsPage() {
         );
       }
 
-      if (selectedClient) {
+      if (isClientApiEnabled) {
+        await saveApiClient(selectedClient?.id, input, vehicles);
+      } else if (selectedClient) {
         const clientId = selectedClient.id;
         const existingVehicles = getVehiclesByClient(clientId);
+        for (const existingVehicle of existingVehicles) {
+          if (!vehicles.some((vehicle) => !vehicle.isNew && vehicle.id === existingVehicle.id)) {
+            assertVehicleHasNoLocalReferences(existingVehicle.id);
+          }
+        }
 
         for (const vehicle of vehicles) {
           if (vehicle.isNew) {
@@ -101,15 +115,15 @@ export default function ClientsPage() {
           }
         }
 
-        for (const existing of existingVehicles) {
+        for (const existingVehicle of existingVehicles) {
           const stillPresent = vehicles.some(
             (vehicle) =>
               !vehicle.isNew &&
-              vehicle.id === existing.id
+              vehicle.id === existingVehicle.id
           );
 
           if (!stillPresent) {
-            deleteVehicle(existing.id);
+            deleteVehicle(existingVehicle.id);
           }
         }
 
@@ -132,22 +146,30 @@ export default function ClientsPage() {
       setFormOpen(false);
       setSelectedClient(null);
     } catch (error) {
-      alert(
-        t(getErrorKey(error, "errors:save"))
-      );
+      setErrorKey(getErrorKey(error, "errors:save"));
+    } finally {
+      setSaving(false);
     }
   }
 
-  function handleDelete() {
-    if (!clientToDelete) return;
-
-    deleteClient(clientToDelete.id);
-    refreshClients();
-    setClientToDelete(null);
+  async function handleDelete() {
+    if (!clientToDelete || saving) return;
+    setSaving(true);
+    try {
+      if (isClientApiEnabled) await archiveApiClient(clientToDelete.id);
+      else deleteClient(clientToDelete.id);
+      refreshClients();
+      setClientToDelete(null);
+    } catch (error) {
+      setErrorKey(getErrorKey(error, "errors:delete"));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <Box>
+      {errorKey && <Alert severity="error" onClose={() => setErrorKey("")} sx={{ mb: 2 }}>{t(errorKey)}</Alert>}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -181,7 +203,7 @@ export default function ClientsPage() {
         placeholder={t("clients:searchPlaceholder")}
         fullWidth
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(event) => setSearch(event.target.value)}
         sx={{ mb: 3 }}
       />
 
@@ -198,6 +220,7 @@ export default function ClientsPage() {
           client={selectedClient}
           onClose={() => setFormOpen(false)}
           onSave={handleSave}
+          saving={saving}
         />
       )}
 
@@ -218,7 +241,7 @@ export default function ClientsPage() {
             {t("common:cancel")}
           </Button>
 
-          <Button color="error" onClick={handleDelete}>
+          <Button color="error" onClick={handleDelete} disabled={saving}>
             {t("common:delete")}
           </Button>
         </DialogActions>

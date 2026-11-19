@@ -1,0 +1,27 @@
+{
+  "startedAt": "2026-11-12T18:28:31.501Z",
+  "database": "vicartech_test_e2e_20261112",
+  "checks": {
+    "isolatedDatabaseConfirmed": true,
+    "guestRejected": true,
+    "csrfEnforced": true,
+    "cookieLogin": true,
+    "httpOnlySession": true,
+    "clientWithTwoVehiclesCreated": true,
+    "browserReloadPersisted": true,
+    "clientAndVehicleEdited": true,
+    "directMariaDbPersistence": true,
+    "phoneViewport": true,
+    "backupDownloaded": true,
+    "importRepeatedWithoutDuplicates": true,
+    "originalLocalDataPreserved": true,
+    "localHistoryProtected": true,
+    "logoutAndProtectedRoutes": true
+  },
+  "artifacts": {
+    "desktop": "/tmp/vicartech-browser-tests/artifacts/vehicles-desktop.png",
+    "mobile": "/tmp/vicartech-browser-tests/artifacts/vehicles-mobile.png"
+  },
+  "status": "passed",
+  "finishedAt": "2026-11-12T18:28:57.162Z"
+}

@@ -1,3 +1,6 @@
+import { ApiError } from '../../app/api/httpClient';
+import { isAppointmentApiEnabled } from '../appointments/appointment.snapshot';
+import { saveApiAppointmentSchedule } from '../appointments/appointment.repository';
 import { validateSettings, validateServicePrice, type SettingsIssue } from './settings.validation';
 import DecimalField from './DecimalField';
 import AddressFields from '../addresses/AddressFields';
@@ -11,6 +14,7 @@ import MoneyField from './MoneyField';
 import CatalogSettings from './CatalogSettings';
 import ServiceAutocomplete from '../catalog/ServiceAutocomplete';
 import PricingEditor from './PricingEditor';
+import CompanySettingsPage from './CompanySettingsPage';
 import { getServicePricing, saveServicePricing } from './settings.storage';
 function PricingSettings() {
   const [pricingSubmitted, setPricingSubmitted] = useState(false);
@@ -100,28 +104,29 @@ export default function SettingsPage() {
       (target ?? fallback)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     }, 0);
   }
-  function save() {
+  async function save() {
     setSubmitted(true);
     if (issues.length) {
       focusField(issues[0].path);
       return;
     }
     try {
+      if (isAppointmentApiEnabled) await saveApiAppointmentSchedule(value.appointments);
       saveSettings(value);
       setValue(getSettings());
       setError('');
       setNotice(true);
     } catch (e) {
-      setError(e instanceof Error && e.message === 'settingsInvalid' ? 'settingsInvalid' : 'storage');
+      setError(e instanceof ApiError ? e.translationKey : e instanceof Error && e.message === 'settingsInvalid' ? 'settingsInvalid' : 'storage');
     }
   }
   const panelId = `settings-panel-${tab}`;
   return <Stack spacing={3}>
     <Typography variant="h5">{t('settings:title')}</Typography>
     <Tabs value={tab} onChange={(_, next: number) => setTab(next)} variant="scrollable" scrollButtons="auto" aria-label={t('settings:title')}>
-      {['garage', 'catalog', 'pricing', 'appointments', 'taxes', 'preferences'].map((key, index) => <Tab key={key} id={`settings-tab-${index}`} aria-controls={`settings-panel-${index}`} label={t(`settings:${key}`)} />)}
+      {['garage', 'catalog', 'pricing', 'appointments', 'taxes', 'preferences', 'companyServerTitle'].map((key, index) => <Tab key={key} id={`settings-tab-${index}`} aria-controls={`settings-panel-${index}`} label={t(`settings:${key}`)} />)}
     </Tabs>
-    {error && <Alert severity="error" closeText={t('common:close')} onClose={() => setError('')}>{t(`settings:${error}`)}</Alert>}
+    {error && <Alert severity="error" closeText={t('common:close')} onClose={() => setError('')}>{t(error.includes(':') ? error : `settings:${error}`)}</Alert>}
     {submitted && issues.length > 0 && <Alert severity="error">
       <Typography>{t('settingsValidation:summary', { count: issues.length })}</Typography>
       <Stack component="ul" sx={{ m: 0, pl: 2 }}>{issues.map((issue, index) => <li key={`${issue.path}-${index}`}>
@@ -129,7 +134,9 @@ export default function SettingsPage() {
       </li>)}</Stack>
     </Alert>}
     <Box role="tabpanel" id={panelId} aria-labelledby={`settings-tab-${tab}`}>
+      {tab === 6 && <CompanySettingsPage />}
       {tab === 0 && <Stack spacing={2}>
+        {import.meta.env.VITE_WORKFLOW_API === 'true' && <Alert severity="info">{t('settings:companyLocalWarning')}</Alert>}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
           {garageFields.map(key => <TextField {...inputProps(`garage.${key}`, key === 'neq' ? t('settingsValidation:neqHint') : key === 'website' ? t('settingsValidation:httpsHint') : undefined)} required={key === 'tradeName' || key === 'legalName'} key={key} label={t(`settings:${key}`)} type={key === 'email' ? 'email' : 'text'} value={value.garage[key]} onChange={e => setValue({ ...value, garage: { ...value.garage, [key]: e.target.value } })} />)}
           <TextField label={t('settings:currency')} value="CAD" slotProps={{ input: { readOnly: true } }} />
@@ -190,7 +197,7 @@ export default function SettingsPage() {
         <TextField {...inputProps('preferences.dateFormat')} select label={t('settings:dateFormat')} value={value.preferences.dateFormat} onChange={e => setValue({ ...value, preferences: { dateFormat: e.target.value as 'short' | 'long' } })}>{['short', 'long'].map(format => <MenuItem value={format} key={format}>{t(`settings:${format}`)}</MenuItem>)}</TextField>
       </Stack>}
     </Box>
-    {tab !== 1 && <Button variant="contained" onClick={save}>{t('settings:saveSettings')}</Button>}
+    {tab !== 1 && tab !== 6 && <Button variant="contained" onClick={save}>{t('settings:saveSettings')}</Button>}
     <Snackbar open={notice} autoHideDuration={3000} onClose={() => setNotice(false)} message={t('service:saved')} />
   </Stack>;
 }
