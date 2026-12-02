@@ -1,15 +1,14 @@
-# Stratégie de déploiement — préparation de phase 3
+# Stratégie de déploiement — référence historique
 
-La [stratégie détaillée](../../vicartech-infrastructure/docs/deployment-strategy.md)
-définit les reconstructions indépendantes, les sauvegardes préalables, les
-conditions de retour arrière et la préparation Kubernetes/K3s.
+La stratégie actuellement maintenue est documentée dans le dépôt backend :
+[environnements](../../garagetech-backend/docs/deployment/environments.md),
+[CI/CD](../../garagetech-backend/docs/deployment/ci-cd.md),
+[versions](../../garagetech-backend/docs/deployment/release-management.md) et
+[retour arrière](../../garagetech-backend/docs/deployment/rollback.md).
 
-Cette livraison prépare une infrastructure locale. Aucun conteneur n’a été
-exécuté et aucune aptitude à la production n’est attestée. La base MariaDB
-existante reste en place ; aucun volume vide ni nouvelle base logique ne la
-remplace. Aucune migration n’est déclenchée par les points d’entrée Docker.
+Ce document conserve le contexte de la phase 3. Il ne décrit pas l’état actuel
+des déploiements et ne doit pas servir de procédure d’exploitation.
 
-L’installation de Docker attend une confirmation explicite. Les essais suivants
-couvriront les builds, les permissions, les healthchecks et les scénarios
-Sanctum : connexion, CSRF, déconnexion, isolation des propriétaires et refus des
-en-têtes d’identité falsifiés. Les futurs services restent désactivés jusque-là.
+Les configurations d’environnement restent séparées et les secrets hors Git.
+Toute promotion suit les branches protégées et les vérifications CI décrites
+dans les documents de référence ci-dessus.

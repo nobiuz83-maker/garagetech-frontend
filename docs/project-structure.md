@@ -1,14 +1,24 @@
-# Structure des projets — phase 3
+# Structure officielle des projets ViCarTech
 
-Les projets existants restent dans `/home/vitalie/Projects/garagetech-frontend`
-et `/home/vitalie/Projects/vicartech-backend`. Le projet d’infrastructure est
-créé à côté : `/home/vitalie/Projects/vicartech-infrastructure`.
+ViCarTech a deux dépôts permanents de développement, placés côte à côte :
 
-La [structure détaillée](../../vicartech-infrastructure/docs/project-structure.md)
-décrit les contextes de build, les emplacements réservés aux nouveaux services
-et les fichiers documentaires Kubernetes. Aucun dépôt n’est déplacé ou initialisé.
+```text
+~/Projects/
+├── garagetech-backend/   # API Gateway, sept services Laravel et infrastructure
+└── garagetech-frontend/  # application React, tests et builds frontend
+```
 
-Les ajouts dans chaque application sont `Dockerfile`, `.dockerignore` et `docker/`.
-Les recettes de build utilisent directement ces projets ; aucun code métier
-n’est copié dans le projet d’infrastructure. InventoryService et IdentityService
-ne sont pas encore des applications exécutables.
+Les branches Git et les worktrees temporaires servent aux versions et au travail
+isolé. Ils ne justifient pas une copie permanente du code. Les worktrees temporaires
+doivent être créés hors de `~/Projects` et retirés après validation.
+
+Les configurations versionnées et exemples HOME, OFFICE, TEST et PRODUCTION sont
+rangés dans le backend, sous `infrastructure/` et `infrastructure/profiles/`.
+Les valeurs privées sont fournies localement par des fichiers ignorés ou par un
+gestionnaire de secrets. Les `.env`, clés, certificats privés, sauvegardes et
+données clients ne sont jamais placés dans Git.
+
+Le workspace [`ViCarTech.code-workspace`](../../ViCarTech.code-workspace) ouvre
+uniquement les deux dépôts officiels. Les anciens rapports de migration peuvent
+conserver les chemins historiques; les scripts, tests et configurations actifs
+doivent utiliser les dépôts officiels ou leur variable de chemin documentée.

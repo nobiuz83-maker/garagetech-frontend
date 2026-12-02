@@ -43,12 +43,12 @@ services:
       LOG_CHANNEL: stderr
     secrets: [application_key, application_database_password]
     volumes:
-      - ../../../vicartech-backend/app:/var/www/html/app:ro
-      - ../../../vicartech-backend/routes:/var/www/html/routes:ro
-      - ../../../vicartech-backend/database:/var/www/html/database:ro
-      - ../../../vicartech-backend/vendor:/var/www/html/vendor:ro
-      - ../../../vicartech-backend/tests:/var/www/html/tests:ro
-      - ../../../vicartech-backend/phpunit.xml:/var/www/html/phpunit.xml:ro
+      - ${VICARTECH_BACKEND_DIRECTORY:-../../../garagetech-backend}/app:/var/www/html/app:ro
+      - ${VICARTECH_BACKEND_DIRECTORY:-../../../garagetech-backend}/routes:/var/www/html/routes:ro
+      - ${VICARTECH_BACKEND_DIRECTORY:-../../../garagetech-backend}/database:/var/www/html/database:ro
+      - ${VICARTECH_BACKEND_DIRECTORY:-../../../garagetech-backend}/vendor:/var/www/html/vendor:ro
+      - ${VICARTECH_BACKEND_DIRECTORY:-../../../garagetech-backend}/tests:/var/www/html/tests:ro
+      - ${VICARTECH_BACKEND_DIRECTORY:-../../../garagetech-backend}/phpunit.xml:/var/www/html/phpunit.xml:ro
     networks:
       phase6_test:
         ipv4_address: 172.29.61.10

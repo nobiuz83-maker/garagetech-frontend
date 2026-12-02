@@ -8,7 +8,7 @@ const playwrightModule = process.env.VICARTECH_PLAYWRIGHT_MODULE;
 const credentialsPath = process.env.VICARTECH_E2E_CREDENTIALS;
 const frontendUrl = process.env.VICARTECH_E2E_FRONTEND_URL ?? "http://localhost:5174";
 const backendUrl = process.env.VICARTECH_E2E_BACKEND_URL ?? "http://localhost:8001";
-const backendDirectory = process.env.VICARTECH_E2E_BACKEND_DIRECTORY ?? fileURLToPath(new URL("../../../vicartech-backend", import.meta.url));
+const backendDirectory = process.env.VICARTECH_E2E_BACKEND_DIRECTORY ?? fileURLToPath(new URL("../../../garagetech-backend", import.meta.url));
 const artifactDirectory = process.env.VICARTECH_E2E_ARTIFACTS ?? "/tmp/vicartech-browser-tests/artifacts";
 if (!playwrightModule || !credentialsPath || !process.env.DB_DATABASE?.startsWith("vicartech_test_e2e_")) {
   throw new Error("The browser scenario requires Playwright, private temporary credentials and an isolated E2E database.");
