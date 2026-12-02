@@ -55,8 +55,9 @@ Cette phase ne fournit pas de nginx.conf à exécuter et ne prétend pas qu’un
 
 ## Préparation livrée en phase 3
 
-Une [configuration Nginx](../../vicartech-infrastructure/gateway/default.conf)
-et son Dockerfile sont préparés. Les routes existantes d’authentification et de
+La configuration Nginx de la Gateway est maintenue dans
+[`garagetech-backend/gateway/default.conf`](../../garagetech-backend/gateway/default.conf)
+avec son Dockerfile. Les routes existantes d’authentification et de
 clients/véhicules visent le backend courant. Les routes réservées aux futurs
 services répondent indisponible ; aucune fausse API n’est activée.
 Les services restent internes et seule la Gateway prévoit un port sur la boucle

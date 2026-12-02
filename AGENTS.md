@@ -398,6 +398,17 @@ Chaque compte rendu final doit préciser : correction effectuée, tests réussis
 
 Tous les formulaires ViCarTech doivent afficher les erreurs sur les champs concernés avec les mécanismes natifs Material UI (`required`, `error` et `helperText`, ou les équivalents du composant). Afficher simultanément les erreurs après la soumission, garder les champs neutres à l’ouverture, conserver les valeurs saisies, et effacer l’erreur d’un champ dès que sa valeur est corrigée. Les champs obligatoires doivent être signalés dans leur libellé. À l’échec, faire défiler et placer le focus sur le premier champ invalide; ouvrir la section repliée qui le contient si nécessaire. Mapper les erreurs de validation serveur 400/422 à leurs champs et garder les erreurs de connexion, authentification, permission et serveur dans un message général. Tous les messages doivent passer par les traductions français/anglais. Toute modification doit avoir des tests ciblés couvrant ouverture, soumission invalide, correction, conservation des valeurs et soumission valide, puis respecter les étapes de build et de déploiement OFFICE ci-dessus.
 
+## 19. DÉPÔTS OFFICIELS ET GIT FLOW — RÈGLE PERMANENTE
+
+- Les seuls dépôts permanents de développement ViCarTech sont `~/Projects/garagetech-backend` et `~/Projects/garagetech-frontend`. Toujours vérifier `pwd`, `git status` et `git branch --show-current` avant de modifier un fichier.
+- Ne pas créer de copie permanente du backend ou du frontend. Pour un travail isolé, utiliser un worktree temporaire basé sur `origin/develop`, avec une branche `feature_xxx` ou `fix_xxx`; le retirer après validation et conserver uniquement les commits nécessaires.
+- Ne jamais développer directement dans `develop`, `test`, `release` ou `main`. Publier les changements par pull request avec les vérifications CI exigées par la protection de branche.
+- Ne pas intégrer aveuglément des historiques Git indépendants, supprimer des fichiers distants ou écraser des modifications locales. Examiner chaque différence et préserver les fichiers non suivis de l’utilisateur.
+- Ne jamais déployer une version qui n’est pas commitée et poussée sur la branche GitHub attendue. Tout déploiement PRODUCTION exige une autorisation explicite distincte.
+- Conserver les paramètres de HOME, OFFICE, TEST et PRODUCTION séparés dans les fichiers d’exemple et les configurations versionnées. Garder les secrets, certificats privés, sauvegardes, bases et données clients hors Git.
+- Ne supprimer aucune donnée existante. Nettoyer les seuls fichiers temporaires créés par le travail après validation; ne pas employer `git clean`, `git reset --hard` ni un push forcé.
+- Corriger les chemins et dépendances vers les deux dépôts officiels au lieu de recréer une ancienne arborescence pour faire fonctionner un script.
+
 ## 18. REQUIRED VICARTECH BRANCH AND RELEASE WORKFLOW
 
 Before each task, inspect `git status --short --branch`, the current branch, remotes, and unpushed commits in every affected repository. Preserve all existing work. Never run `git reset --hard`, `git clean`, or force-push.

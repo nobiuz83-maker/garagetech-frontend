@@ -1,4 +1,11 @@
-# Migration ViCarTech vers des microservices — plan de transition
+# Migration ViCarTech vers des microservices — plan de transition historique
+
+> Ce document conserve les étapes et chemins utilisés pendant les phases de
+> migration précédentes. La structure actuelle ne comporte que les dépôts
+> permanents `~/Projects/garagetech-backend` et
+> `~/Projects/garagetech-frontend`. Ne recréez pas les anciens répertoires
+> `vicartech-backend` ou `vicartech-infrastructure`; les configurations actives
+> sont maintenues dans `garagetech-backend/infrastructure/`.
 
 Date : 12 novembre 2026. Référence de travail : `promt7`.
 

@@ -35,7 +35,9 @@ La configuration non secrète indique bases, noms de services, budgets de temps 
 
 ## 3. Sources, images et cycle de vie
 
-La phase 3 fixera les emplacements canoniques et les contextes de build. Les noms logiques frontend/clients-service ne supposent pas de déplacer garagetech-frontend ou vicartech-backend. Il n’y aura pas de copie de ces projets pour satisfaire une arborescence visuelle.
+Les emplacements canoniques sont `~/Projects/garagetech-frontend` et
+`~/Projects/garagetech-backend`. Les contextes de build utilisent ces dépôts;
+aucune copie du code source n’est créée pour satisfaire une arborescence visuelle.
 
 Chaque service possède son contexte, son image, sa configuration et ses tests. Les builds utiliseront les lockfiles et des étapes séparées de compilation/dépendances lorsque cela apporte un gain. Les images exactes et leurs digests seront sélectionnés lors de l’implémentation ; aucune balise flottante ne constitue une garantie de reproductibilité.
 
@@ -88,10 +90,9 @@ La phase 3 peut organiser les dossiers, contextes et manifests à partir de cett
 ## Préparation livrée en phase 3
 
 La conception ci-dessus est conservée comme référence de phase 2.
-Les [configurations et commandes de phase 3](../../vicartech-infrastructure/docs/docker-development.md)
-sont désormais disponibles dans le troisième projet. Les images sélectionnées,
-volumes de développement, secrets externes et contrôles avant démarrage y sont
-précisés. Docker est absent ; ces fichiers n’ont pas encore été exécutés.
+Les configurations Compose et commandes actives sont maintenues dans
+`garagetech-backend/infrastructure/`. Les images, volumes et secrets sont
+propres à chaque environnement; les secrets restent hors Git.
 Le backend actuel conserve Sanctum. Les services Inventory et Identity ne sont
 pas déclarés comme applications actives ; MariaDB reste optionnelle et refuse
 un répertoire de données non préparé.
