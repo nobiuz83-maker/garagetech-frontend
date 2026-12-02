@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows: [Frontend CI]
     types: [completed]
-    branches: [main]
+  branches: [release]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release') || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'release' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,14 +39,14 @@ jobs:
           branch_name="${{ github.event.workflow_run.head_branch || github.ref_name }}"
           printf 'image=%s\nsha=%s\n' "$image" "$image_tag" >> "$GITHUB_OUTPUT"
           tags="$image:$image_tag"
-          if [[ "$branch_name" == main ]]; then
-            tags+=$'\n'"$image:main"
+          if [[ "$branch_name" == release ]]; then
+            tags+=$'\n'"$image:release"
           fi
           echo 'tags<<IMAGE_TAGS' >> "$GITHUB_OUTPUT"
           printf '%s\n' "$tags" >> "$GITHUB_OUTPUT"
           echo 'IMAGE_TAGS' >> "$GITHUB_OUTPUT"
-          if [[ "${{ github.event.workflow_run.head_branch || github.ref_name }}" == main ]]; then
-            echo 'branch_tag=main' >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.event.workflow_run.head_branch || github.ref_name }}" == release ]]; then
+            echo 'branch_tag=release' >> "$GITHUB_OUTPUT"
           fi
       - uses: docker/build-push-action@v6
         with:
