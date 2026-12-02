@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { todayInToronto } from './appointment.time';
 import { z } from 'zod';
 import { appointmentSchema } from './appointment.schema';
 import i18n from '../../app/i18n';
@@ -19,8 +20,19 @@ vi.mock('./appointment.snapshot', async (importOriginal) => ({ ...await importOr
 const clientId = 'c18b0532-89cd-4df3-8c0a-172246f99101';
 const vehicleId = 'c18b0532-89cd-4df3-8c0a-172246f99102';
 let records: Appointment[];
+let nextWorkday: string;
+let followingWorkday: string;
+
 beforeEach(async () => {
   vi.resetAllMocks();
+  const currentDate = new Date(`${todayInToronto()}T12:00:00Z`);
+  while ([0, 6].includes(currentDate.getUTCDay())) currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  while ([0, 6].includes(currentDate.getUTCDay())) currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  nextWorkday = currentDate.toISOString().slice(0, 10);
+  currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  while ([0, 6].includes(currentDate.getUTCDay())) currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  followingWorkday = currentDate.toISOString().slice(0, 10);
   vi.stubGlobal('localStorage', createTestStorage());
   await i18n.changeLanguage('fr-CA');
   clearAppointmentSnapshot();
@@ -67,7 +79,7 @@ beforeEach(async () => {
     throw new Error(`Unexpected request: ${path}`);
   });
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 it('shows only opening-hour starts, reflects duration and break blocks, then clears a rejected-time error', async () => {
   const user = userEvent.setup();
@@ -93,7 +105,10 @@ it('shows only opening-hour starts, reflects duration and break blocks, then cle
   expect(screen.queryByText('Ce créneau chevauche la pause du garage.')).toBeNull();
   expect(screen.getByRole('group', { name: 'Créneaux disponibles et indisponibles' }).getAttribute('aria-invalid')).toBe('false');
 
-  fireEvent.change(within(appointmentDialog).getByLabelText(/^Date/), { target: { value: '2027-01-10' } });
+  const closedSunday = new Date(`${nextWorkday}T12:00:00Z`);
+  closedSunday.setUTCDate(closedSunday.getUTCDate() + 1);
+  while (closedSunday.getUTCDay() !== 0) closedSunday.setUTCDate(closedSunday.getUTCDate() + 1);
+  fireEvent.change(within(appointmentDialog).getByLabelText(/^Date/), { target: { value: closedSunday.toISOString().slice(0, 10) } });
   expect(await screen.findByText('Le garage est fermé ce jour-là. Aucun créneau n’est proposé.')).toBeTruthy();
   expect(screen.queryByRole('button', { name: '08:00' })).toBeNull();
 });
@@ -109,7 +124,7 @@ it('creates and cancels through the existing form, calendar and server repositor
   await user.click(await screen.findByRole('option', { name: /Mazda 3/ }));
   await user.type(within(dialog).getByRole('combobox', { name: /Type de service/ }), 'Oil');
   await user.click(await screen.findByRole('option', { name: "Changement d'huile moteur" }));
-  fireEvent.change(within(dialog).getByLabelText(/^Date/), { target: { value: '2027-01-12' } });
+  fireEvent.change(within(dialog).getByLabelText(/^Date/), { target: { value: followingWorkday } });
   await user.type(within(dialog).getByLabelText(/Description des travaux/), 'Persisted appointment');
   await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
   await screen.findByRole('button', { name: 'Annuler le rendez-vous' });
