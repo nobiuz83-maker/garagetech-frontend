@@ -397,3 +397,17 @@ Chaque compte rendu final doit préciser : correction effectuée, tests réussis
 ## 17. VALIDATION INDIVIDUELLE DES FORMULAIRES
 
 Tous les formulaires ViCarTech doivent afficher les erreurs sur les champs concernés avec les mécanismes natifs Material UI (`required`, `error` et `helperText`, ou les équivalents du composant). Afficher simultanément les erreurs après la soumission, garder les champs neutres à l’ouverture, conserver les valeurs saisies, et effacer l’erreur d’un champ dès que sa valeur est corrigée. Les champs obligatoires doivent être signalés dans leur libellé. À l’échec, faire défiler et placer le focus sur le premier champ invalide; ouvrir la section repliée qui le contient si nécessaire. Mapper les erreurs de validation serveur 400/422 à leurs champs et garder les erreurs de connexion, authentification, permission et serveur dans un message général. Tous les messages doivent passer par les traductions français/anglais. Toute modification doit avoir des tests ciblés couvrant ouverture, soumission invalide, correction, conservation des valeurs et soumission valide, puis respecter les étapes de build et de déploiement OFFICE ci-dessus.
+
+## 18. REQUIRED VICARTECH BRANCH AND RELEASE WORKFLOW
+
+Before each task, inspect `git status --short --branch`, the current branch, remotes, and unpushed commits in every affected repository. Preserve all existing work. Never run `git reset --hard`, `git clean`, or force-push.
+
+- Fetch `develop` and create new work on `feature_<description>` or `fix_<description>` from `develop`.
+- Never develop directly on `develop`, `test`, `release`, or `main`.
+- Push the topic branch, open a Pull Request to `develop`, pass required CI, receive a human approval, and resolve review comments before integration.
+- Promote only through Pull Requests: `develop` → `test` → `release` → `main`. Promote the same immutable build digest through environments.
+- Verify the actual deployed version; a GitHub branch tip is not proof of a server deployment.
+- Deploy TEST only from `test` after backup and identity verification with `vicartech-oracle-test`. Deploy Production only from `release` after explicit user authorization, backup, and identity verification with `vicartech-oracle`.
+- Never deploy a dirty worktree, expose secrets, or modify a server prohibited by the current request.
+
+Bootstrap status recorded 2026-12-02: frontend `develop` was initialized from CI-validated `main`, but that GitHub `main` does not match the Production frontend snapshot and TEST has no frontend source commit in its manifest. Do not promote frontend releases until both deployed builds can be reproduced from committed sources. See `docs/development/git-workflow.md` and `docs/deployment/environments.md`.
