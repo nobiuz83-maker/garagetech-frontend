@@ -18,5 +18,16 @@
   "vehicleRequired": "Ajoute au moins un véhicule avant d'enregistrer le client.",
   "noVehicles": "Aucun véhicule ajouté. Au moins un véhicule est obligatoire pour enregistrer le client.",
   "deleteConfirmation": "Voulez-vous vraiment supprimer {{name}} ?",
-  "withoutVehicles": "Ces clients n'ont pas encore de véhicule : {{names}}. Ajoutez-leur un véhicule depuis la page Véhicules."
+  "withoutVehicles": "Ces clients n'ont pas encore de véhicule : {{names}}. Ajoutez-leur un véhicule depuis la page Véhicules.",
+  "communicationPreferences": "Préférences de communication",
+  "communicationNone": "Aucune notification",
+  "communicationEmail": "Courriel",
+  "communicationSms": "SMS",
+  "communicationBoth": "Courriel et SMS",
+  "communicationOptionNone": "Aucune notification",
+  "communicationOptionEmail": "Notifications par courriel",
+  "communicationOptionSms": "Notifications par SMS",
+  "communicationOptionBoth": "Notifications par courriel et SMS",
+  "emailRequiredForNotifications": "Une adresse courriel est requise pour ce canal.",
+  "phoneRequiredForNotifications": "Un numéro valide au format international est requis pour les SMS."
 }

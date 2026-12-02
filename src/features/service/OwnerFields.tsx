@@ -13,10 +13,11 @@ import { getErrorKey } from "../../app/i18n/errors";
 interface OwnerFieldsProps {
   clientId: string;
   vehicleId: string;
+  fieldErrors?: Partial<Record<"clientId" | "vehicleId", string>>;
   onChange: (clientId: string, vehicleId: string) => void;
 }
 
-export default function OwnerFields({ clientId, vehicleId, onChange }: OwnerFieldsProps) {
+export default function OwnerFields({ clientId, vehicleId, fieldErrors = {}, onChange }: OwnerFieldsProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -52,7 +53,7 @@ export default function OwnerFields({ clientId, vehicleId, onChange }: OwnerFiel
       getOptionLabel={(client) => `${client.firstName} ${client.lastName}`}
       isOptionEqualToValue={(option, selectedClient) => option.id === selectedClient.id}
       onChange={(_, selectedClient) => onChange(selectedClient?.id ?? "", "")}
-      renderInput={(parameters) => <TextField {...parameters} required label={t("service:client")} />}
+      renderInput={(parameters) => <TextField {...parameters} required label={t("service:client")} error={Boolean(fieldErrors.clientId)} helperText={fieldErrors.clientId ? t(fieldErrors.clientId) : undefined} />}
     />
     <Button onClick={() => setOpen(true)}>{t("clients:add")}</Button>
     <Autocomplete
@@ -61,7 +62,7 @@ export default function OwnerFields({ clientId, vehicleId, onChange }: OwnerFiel
       getOptionLabel={(vehicle) => `${vehicle.make} ${vehicle.model} · ${vehicle.licensePlate}`}
       isOptionEqualToValue={(option, selectedVehicle) => option.id === selectedVehicle.id}
       onChange={(_, selectedVehicle) => onChange(clientId, selectedVehicle?.id ?? "")}
-      renderInput={(parameters) => <TextField {...parameters} required label={t("service:vehicle")} />}
+      renderInput={(parameters) => <TextField {...parameters} required label={t("service:vehicle")} error={Boolean(fieldErrors.vehicleId)} helperText={fieldErrors.vehicleId ? t(fieldErrors.vehicleId) : undefined} />}
     />
     {errorKey && <Alert severity="error">{t(errorKey)}</Alert>}
     <ClientForm open={open} saving={saving} client={null} onClose={() => setOpen(false)} onSave={handleCreateClient} />

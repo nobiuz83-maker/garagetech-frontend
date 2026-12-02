@@ -2,11 +2,14 @@ import { z } from 'zod';
 import { ApiError, requestApi } from '../../app/api/httpClient';
 import { toCents } from '../settings/money';
 import type { Intervention, InterventionInput } from '../service/service.types';
+import { companyHeaders } from '../../app/api/companyHeaders';
+import { addressSchema } from '../addresses/address.utils';
 
 export const isInterventionApiEnabled = import.meta.env.VITE_WORKFLOW_API === 'true';
 const companyId = import.meta.env.VITE_WORKFLOW_COMPANY_ID as string | undefined;
 const interventionSchema = z.object({
-  id: z.uuid(), clientId: z.uuid(), vehicleId: z.uuid(), appointmentId: z.null(),
+  id: z.uuid(), clientId: z.uuid(), vehicleId: z.uuid(), appointmentId: z.uuid().nullable(),
+  address: z.string(), addressDetails: addressSchema.nullable(),
   startDate: z.string(), endDate: z.null(), status: z.literal('planned'),
   description: z.string(), diagnosis: z.string(), notes: z.string(),
   laborRateCents: z.number().int().nonnegative().safe(), laborHours: z.string().regex(/^\d+\.\d{4}$/),
@@ -20,12 +23,13 @@ export interface ApiIntervention extends Intervention { version: number }
 
 export function workflowHeaders(idempotencyKey?: string) {
   if (import.meta.env.VITE_CLIENT_DATA_SOURCE !== 'api' || !companyId || !z.uuid().safeParse(companyId).success) throw new ApiError(0, 'api:unavailable');
-  return { 'X-Company-ID': companyId, ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) };
+  return { ...companyHeaders(), ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) };
 }
 
 function toIntervention(record: ServerIntervention): ApiIntervention {
   return {
-    id: record.id, clientId: record.clientId, vehicleId: record.vehicleId, appointmentId: '',
+    id: record.id, clientId: record.clientId, vehicleId: record.vehicleId, appointmentId: record.appointmentId ?? '',
+    address: record.address, addressDetails: record.addressDetails ?? undefined,
     startDate: record.startDate, endDate: '', description: record.description, diagnosis: record.diagnosis,
     notes: record.notes, status: record.status, parts: [], laborHours: Number(record.laborHours),
     hourlyRate: record.laborRateCents / 100, version: record.version, createdAt: record.createdAt, updatedAt: record.updatedAt,
@@ -61,9 +65,11 @@ export async function getApiIntervention(interventionId: string): Promise<ApiInt
 }
 
 export async function saveApiIntervention(input: InterventionInput, id: string, idempotencyKey: string, version?: number): Promise<void> {
-  if (input.appointmentId || input.endDate || input.parts.length || input.pricing || input.address || input.addressDetails || input.status !== 'planned') throw new Error('unsupportedApiFields');
+  if (input.endDate || input.parts.length || input.pricing || input.status !== 'planned') throw new Error('unsupportedApiFields');
   const response = z.object({ data: interventionSchema }).safeParse(await requestApi(version ? `/api/v1/interventions/${id}` : '/api/v1/interventions', version ? 'PUT' : 'POST', {
-    id, clientId: input.clientId, vehicleId: input.vehicleId, startDate: input.startDate,
+    id, clientId: input.clientId, vehicleId: input.vehicleId,
+    appointmentId: input.appointmentId || null, address: input.address ?? '', addressDetails: input.addressDetails ?? null,
+    startDate: input.startDate,
     description: input.description, diagnosis: input.diagnosis, notes: input.notes,
     laborRateCents: toCents(input.hourlyRate), laborHours: input.laborHours, ...(version ? { version } : {}),
   }, 'protected', workflowHeaders(idempotencyKey)));

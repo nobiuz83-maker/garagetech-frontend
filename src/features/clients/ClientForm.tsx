@@ -13,8 +13,12 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
+  FormControl,
+  FormControlLabel,
   IconButton,
   Paper,
+  Radio,
+  RadioGroup,
   Stack,
   Table,
   TableBody,
@@ -59,6 +63,7 @@ const emptyClient: ClientInput = {
   lastName: "",
   phone: "",
   email: "",
+  data: { schemaVersion: 1, preferences: { appointmentNotifications: 'none' } },
 };
 
 export default function ClientForm({
@@ -92,6 +97,7 @@ export default function ClientForm({
             phone: client.phone,
             email: client.email,
             address: client.address,
+            data: client.data ?? { schemaVersion: 1, preferences: { appointmentNotifications: 'none' } },
           }
         : { ...emptyClient }
     );
@@ -118,6 +124,16 @@ export default function ClientForm({
     setVehicleDialogOpen(false);
     setEditingVehicleId(null);
   }, [client, open]);
+
+  useEffect(() => {
+    if (!showErrors) return;
+    const firstInvalidField = document.querySelector<HTMLElement>(
+      '[aria-invalid="true"]'
+    );
+    if (!firstInvalidField) return;
+    firstInvalidField.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    firstInvalidField.focus({ preventScroll: true });
+  }, [showErrors]);
 
   function handleAddVehicle() {
     setEditingVehicleId(null);
@@ -181,6 +197,8 @@ export default function ClientForm({
   }
 
   const emailIsValid = !form.email.trim() || z.email().safeParse(form.email.trim()).success;
+  const appointmentNotifications = form.data?.preferences?.appointmentNotifications ?? 'none';
+  const phoneIsValid = /^\+[1-9]\d{7,14}$/.test(form.phone.replace(/[\s().-]/g, ''));
 
   function handleSaveClient() {
     setShowErrors(true);
@@ -196,7 +214,9 @@ export default function ClientForm({
       !form.firstName.trim() ||
       !form.lastName.trim() ||
       vehicles.length === 0 ||
-      !emailIsValid
+      !emailIsValid ||
+      ((appointmentNotifications === 'email' || appointmentNotifications === 'both') && !form.email.trim()) ||
+      ((appointmentNotifications === 'sms' || appointmentNotifications === 'both') && !phoneIsValid)
     ) {
       return;
     }
@@ -208,6 +228,7 @@ export default function ClientForm({
         lastName: form.lastName.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
+        data: { schemaVersion: 1, ...(form.data ?? {}), preferences: { ...(form.data?.preferences ?? {}), appointmentNotifications } },
       },
       vehicles
     );
@@ -231,6 +252,12 @@ export default function ClientForm({
             <Typography variant="h6">
               {t("clients:details")}
             </Typography>
+            <Typography variant="h6">{t('clients:communicationPreferences')}</Typography>
+            <FormControl>
+              <RadioGroup value={appointmentNotifications} onChange={(event) => setForm({ ...form, data: { schemaVersion: 1, ...(form.data ?? {}), preferences: { ...(form.data?.preferences ?? {}), appointmentNotifications: event.target.value as 'none' | 'email' | 'sms' | 'both' } } })}>
+                {(['none', 'email', 'sms', 'both'] as const).map((method) => <FormControlLabel key={method} value={method} control={<Radio />} label={t(`clients:communicationOption${method[0].toUpperCase()}${method.slice(1)}`)} />)}
+              </RadioGroup>
+            </FormControl>
 
             <Box
               sx={{
@@ -273,6 +300,8 @@ export default function ClientForm({
                 fullWidth
                 slotProps={{ htmlInput: { maxLength: 255 } }}
                 value={form.phone}
+                error={showErrors && (appointmentNotifications === 'sms' || appointmentNotifications === 'both') && !phoneIsValid}
+                helperText={showErrors && (appointmentNotifications === 'sms' || appointmentNotifications === 'both') && !phoneIsValid ? t('clients:phoneRequiredForNotifications') : undefined}
                 onChange={(event) =>
                   setForm({ ...form, phone: event.target.value })
                 }
@@ -285,7 +314,7 @@ export default function ClientForm({
                 slotProps={{ htmlInput: { maxLength: 255 } }}
                 value={form.email}
                 error={showErrors && !emailIsValid}
-                helperText={showErrors && !emailIsValid ? t("validation:email") : undefined}
+                helperText={showErrors && !emailIsValid ? t("validation:email") : showErrors && (appointmentNotifications === 'email' || appointmentNotifications === 'both') && !form.email.trim() ? t('clients:emailRequiredForNotifications') : undefined}
                 onChange={(event) =>
                   setForm({ ...form, email: event.target.value })
                 }

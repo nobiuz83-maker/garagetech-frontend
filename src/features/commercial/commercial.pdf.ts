@@ -36,12 +36,13 @@ export async function buildDocumentPdf(document: CommercialDocument, language: s
 
   let logoY = 26;
 
-  if (/^data:image\/(png|jpeg|webp);base64,/.test(g.logo)) {
-    const info = pdf.getImageProperties(g.logo);
+  const logoData = await imageAsDataUrl(g.logo);
+  if (logoData) {
+    const info = pdf.getImageProperties(logoData);
 
     const h = Math.min(20, 40 * info.height / info.width);
 
-    pdf.addImage(g.logo, '', 16, 26, h * info.width / info.height, h);
+    pdf.addImage(logoData, '', 16, 26, h * info.width / info.height, h);
 
     logoY += h + 3;
   }
@@ -86,6 +87,20 @@ export async function buildDocumentPdf(document: CommercialDocument, language: s
 
   return pdf;
 }
+
+async function imageAsDataUrl(imageSource: string): Promise<string | null> {
+  if (/^data:image\/(png|jpeg|webp);base64,/.test(imageSource)) return imageSource;
+  if (!imageSource.startsWith('/api/v1/company-logo/')) return null;
+  const response = await fetch(imageSource, { credentials: 'include' });
+  if (!response.ok) return null;
+  const imageBlob = await response.blob();
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(imageBlob);
+  });
+}
 export async function downloadDocumentPdf(d: CommercialDocument, language: string, title?: string) {
   const pdf = await buildDocumentPdf(d, language, title);
 
@@ -113,6 +128,7 @@ export async function buildServerInvoicePdf(invoice: ServerInvoiceDetail | Serve
   const present = (value: string | null | undefined): value is string => clean(value).length > 0;
   const quantity = (value: number) => new Intl.NumberFormat(language, { maximumFractionDigits: 3 }).format(value);
   const lastTableY = () => (pdf as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+  const sellerLogo = details?.sellerLogo ? await imageAsDataUrl(details.sellerLogo) : null;
 
   pdf.setProperties({ title: isDraft ? t('pdf.draftTitle') : `${t('invoice')} ${invoiceNumber}`, author: snapshot.sellerName });
 
@@ -121,11 +137,11 @@ export async function buildServerInvoicePdf(invoice: ServerInvoiceDetail | Serve
     pdf.setDrawColor(...line);
     pdf.setLineWidth(0.25);
     pdf.rect(margin, 12, 26, 22);
-    if (details?.sellerLogo && /^data:image\/(png|jpeg|webp);base64,/.test(details.sellerLogo)) {
+    if (sellerLogo) {
       try {
-        const image = pdf.getImageProperties(details.sellerLogo);
+        const image = pdf.getImageProperties(sellerLogo);
         const height = Math.min(19, 23 * image.height / image.width);
-        pdf.addImage(details.sellerLogo, '', margin + (26 - height * image.width / image.height) / 2, 13, height * image.width / image.height, height);
+        pdf.addImage(sellerLogo, '', margin + (26 - height * image.width / image.height) / 2, 13, height * image.width / image.height, height);
       } catch { pdf.text('VC', margin + 13, 25, { align: 'center' }); }
     } else {
       pdf.text('VC', margin + 13, 25, { align: 'center' });

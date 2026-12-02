@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import i18n from '../../app/i18n';
 import { createTestStorage } from '../../test/storage';
@@ -28,6 +29,7 @@ it('creates, edits, cancels and deletes through the appointment UI', async () =>
   await user.click(screen.getByRole('button', { name: 'Ajouter un rendez-vous' }));
   const dialog = screen.getByRole('dialog');
   await selectOwner(user, dialog);
+  fireEvent.change(within(dialog).getByLabelText(/^Date/), { target: { value: '2027-01-12' } });
   await user.type(within(dialog).getByRole('combobox', { name: /Type de service/ }), 'Oil');
   await user.click(await screen.findByRole('option', { name: "Changement d'huile moteur" }));
   await user.type(within(dialog).getByLabelText(/Description des travaux/), 'Change filter');
@@ -46,7 +48,7 @@ it('creates, edits, cancels and deletes through the appointment UI', async () =>
   expect(getAppointments()).toEqual([]);
 });
 it('creates an intervention, calculates costs and displays vehicle history', async () => {
-  const user = userEvent.setup(); const view = render(<InterventionsPage />);
+  const user = userEvent.setup(); const view = render(<MemoryRouter><InterventionsPage /></MemoryRouter>);
   await user.click(screen.getByRole('button', { name: 'Ajouter une intervention' }));
   const dialog = screen.getByRole('dialog'); await selectOwner(user, dialog);
   await user.type(within(dialog).getByLabelText(/Description des travaux/), 'Repair brakes');
@@ -57,6 +59,78 @@ it('creates an intervention, calculates costs and displays vehicle history', asy
   view.unmount(); render(<VehicleHistory vehicleId={getVehicles()[0].id} />);
   expect(screen.getByText('Repair brakes')).toBeTruthy();
   expect(screen.getByText(/160/)).toBeTruthy();
+});
+it('copies an appointment address into a new intervention and preserves a manual address through save and reload', async () => {
+  const user = userEvent.setup();
+  const vehicle = getVehicles()[0];
+  const appointmentAddress = {
+    formatted: '123 Main Street, Québec, Québec, G1A 1A1, Canada', houseNumber: '123', street: 'Main Street',
+    city: 'Québec', province: 'Québec', postalCode: 'G1A 1A1', country: 'Canada', countryCode: 'CA', provinceCode: 'QC',
+    source: 'geoapify' as const, manualConfirmed: true,
+  };
+  saveAppointment({
+    clientId: vehicle.clientId, vehicleId: vehicle.id, date: '2026-11-25', startTime: '09:00', endTime: '10:00',
+    serviceId: 'ENGINE_OIL_CHANGE', serviceType: 'Oil', description: 'Electrical check', address: appointmentAddress.formatted, addressDetails: appointmentAddress,
+    notes: '', status: 'confirmed',
+  });
+  const secondAppointment = saveAppointment({
+    clientId: vehicle.clientId, vehicleId: vehicle.id, date: '2026-11-26', startTime: '09:00', endTime: '10:00',
+    serviceId: 'ENGINE_OIL_CHANGE', serviceType: 'Oil', description: 'Second appointment', address: '789 Pine Road',
+    notes: '', status: 'confirmed',
+  });
+  render(<MemoryRouter><InterventionsPage /></MemoryRouter>);
+  await user.click(screen.getByRole('button', { name: 'Ajouter une intervention' }));
+  const editor = screen.getByRole('dialog');
+  await selectOwner(user, editor);
+  await user.click(within(editor).getByRole('combobox', { name: 'Rendez-vous associé' }));
+  await user.click(await screen.findByRole('option', { name: /2026-11-25/ }));
+
+  const addressField = within(editor).getByRole('combobox', { name: 'Adresse de l’intervention' });
+  expect((addressField as HTMLInputElement).value).toBe(appointmentAddress.formatted);
+  expect((within(editor).getByRole('textbox', { name: 'Numéro civique' }) as HTMLInputElement).value).toBe('123');
+  expect((within(editor).getByRole('textbox', { name: 'Rue' }) as HTMLInputElement).value).toBe('Main Street');
+  expect((within(editor).getByRole('combobox', { name: 'Ville' }) as HTMLInputElement).value).toBe('Québec');
+  expect((within(editor).getByRole('combobox', { name: 'Province ou État' }) as HTMLInputElement).value).toBe('Québec');
+  expect((within(editor).getByRole('textbox', { name: 'Code postal' }) as HTMLInputElement).value).toBe('G1A 1A1');
+  expect((within(editor).getByRole('combobox', { name: 'Pays' }) as HTMLInputElement).value).toBe('Canada');
+
+  await user.clear(addressField);
+  await user.type(addressField, '456 Oak Avenue, Lévis, Québec, G6V 1A1, Canada');
+  await user.click(within(editor).getByRole('combobox', { name: 'Rendez-vous associé' }));
+  await user.click(await screen.findByRole('option', { name: /2026-11-26/ }));
+  expect((addressField as HTMLInputElement).value).toBe('456 Oak Avenue, Lévis, Québec, G6V 1A1, Canada');
+  await user.type(within(editor).getByLabelText(/Description des travaux/), 'Replace wiring');
+  await user.click(within(editor).getByRole('button', { name: 'Enregistrer' }));
+  await user.click(within(editor).getByRole('button', { name: 'Vérifier et confirmer' }));
+  await user.click(within(screen.getByRole('dialog', { name: 'Confirmer cette adresse' })).getByRole('button', { name: 'Confirmer l’adresse' }));
+  await user.click(await screen.findByRole('button', { name: 'Enregistrer' }));
+
+  const savedIntervention = getInterventions().find(record => record.appointmentId === secondAppointment.id);
+  expect(savedIntervention?.address).toBe('456 Oak Avenue, Lévis, Québec, G6V 1A1, Canada');
+  expect(savedIntervention?.addressDetails?.houseNumber).toBe('');
+  await user.click(await screen.findByRole('button', { name: 'Modifier' }));
+  const editDialog = screen.getByRole('dialog');
+  const savedAddressField = within(editDialog).getByRole('combobox', { name: 'Adresse de l’intervention' });
+  expect((savedAddressField as HTMLInputElement).value)
+    .toBe('456 Oak Avenue, Lévis, Québec, G6V 1A1, Canada');
+  await user.click(within(editDialog).getByRole('combobox', { name: 'Rendez-vous associé' }));
+  await user.click(await screen.findByRole('option', { name: /2026-11-25/ }));
+  expect((savedAddressField as HTMLInputElement).value).toBe('456 Oak Avenue, Lévis, Québec, G6V 1A1, Canada');
+});
+it('keeps the current address when a selected appointment has no address', async () => {
+  const user = userEvent.setup();
+  const vehicle = getVehicles()[0];
+  saveAppointment({
+    clientId: vehicle.clientId, vehicleId: vehicle.id, date: '2026-11-25', startTime: '09:00', endTime: '10:00',
+    serviceId: 'ENGINE_OIL_CHANGE', serviceType: 'Oil', description: 'No address', address: '', notes: '', status: 'confirmed',
+  });
+  render(<MemoryRouter><InterventionsPage /></MemoryRouter>);
+  await user.click(screen.getByRole('button', { name: 'Ajouter une intervention' }));
+  const editor = screen.getByRole('dialog');
+  await selectOwner(user, editor);
+  await user.click(within(editor).getByRole('combobox', { name: 'Rendez-vous associé' }));
+  await user.click(await screen.findByRole('option', { name: /2026-11-25/ }));
+  expect((within(editor).getByRole('combobox', { name: 'Adresse de l’intervention' }) as HTMLInputElement).value).toBe('');
 });
 it('switches calendar views and translates the open UI without reloading', async () => {
   const user = userEvent.setup();

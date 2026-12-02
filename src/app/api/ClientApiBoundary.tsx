@@ -3,6 +3,7 @@ import { clearAppointmentSnapshot, isAppointmentApiEnabled } from '../../feature
 import { ClientApiToolbarContext } from "./clientApiToolbarContext";
 import { getErrorKey } from "../i18n/errors";
 import { saveAndDownloadLocalBackup } from "./localClientVehicleBackup";
+import { focusFirstInvalidField, mapApiValidationErrors } from "../forms/fieldValidation";
 import type { ClientVehicleImportReport } from "../../features/clients/client.repository";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -28,6 +29,12 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const [importReport, setImportReport] = useState<ClientVehicleImportReport | null>(null);
+  const [loginSubmitted, setLoginSubmitted] = useState(false);
+  const [loginFieldErrors, setLoginFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (loginSubmitted && Object.keys(loginFieldErrors).length) focusFirstInvalidField();
+  }, [loginSubmitted, loginFieldErrors]);
 
   useEffect(() => {
     let active = true;
@@ -66,7 +73,9 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
     try {
       await operation();
     } catch (error) {
-      setErrorKey(getErrorKey(error, "api:requestFailed"));
+      const mappedLoginErrors = status === "login" ? mapApiValidationErrors(error, ["email", "password"]) : {};
+      setLoginFieldErrors(mappedLoginErrors);
+      setErrorKey(Object.keys(mappedLoginErrors).length ? "" : getErrorKey(error, "api:requestFailed"));
       if (error instanceof ApiError && error.status === 401) {
         authenticatedSession.current = false;
         clearAppointmentSnapshot();
@@ -82,6 +91,16 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
 
   function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setLoginSubmitted(true);
+    const localErrors = {
+      email: !email.trim() ? "validation:required" : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? undefined : "validation:email",
+      password: password ? undefined : "validation:required",
+    };
+    const errors = Object.fromEntries(Object.entries(localErrors).filter((entry): entry is [string, string] => Boolean(entry[1])));
+    if (Object.keys(errors).length) {
+      setLoginFieldErrors(errors);
+      return;
+    }
     void runOperation(async () => {
       await login(email, password);
       authenticatedSession.current = true;
@@ -98,11 +117,11 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
       {errorKey && <Alert severity="error">{t(errorKey)}</Alert>}
       {noticeKey && <Alert severity="success">{t(noticeKey)}</Alert>}
       {importReport && <Alert severity="info">{t("api:importReport", { ...importReport })}</Alert>}
-      {status === "login" ? <Box component="form" onSubmit={handleLogin} sx={{ maxWidth: 420, mx: "auto" }}>
+      {status === "login" ? <Box component="form" noValidate onSubmit={handleLogin} sx={{ maxWidth: 420, mx: "auto" }}>
         <Stack spacing={2}>
           <Typography variant="h5">{t("api:loginTitle")}</Typography>
-          <TextField label={t("clients:email")} type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
-          <TextField label={t("api:password")} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+          <TextField label={t("clients:email")} type="email" autoComplete="username" required error={loginSubmitted && !!loginFieldErrors.email} helperText={loginSubmitted && loginFieldErrors.email ? t(loginFieldErrors.email) : undefined} value={email} onChange={(event) => { setEmail(event.target.value); setLoginFieldErrors(current => ({ ...current, email: "" })); }} />
+          <TextField label={t("api:password")} type="password" autoComplete="current-password" required error={loginSubmitted && !!loginFieldErrors.password} helperText={loginSubmitted && loginFieldErrors.password ? t(loginFieldErrors.password) : undefined} value={password} onChange={(event) => { setPassword(event.target.value); setLoginFieldErrors(current => ({ ...current, password: "" })); }} />
           <Button type="submit" variant="contained" disabled={busy}>{t("api:login")}</Button>
         </Stack>
       </Box> : <Stack direction={{ xs: "column", sm: "row" }} spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>

@@ -27,7 +27,7 @@ describe("Controlled local client import", () => {
     localStorage.setItem("garagetech.clients", originalClients);
     vi.mocked(requestApi).mockResolvedValueOnce({ data: { createdClients: 1, createdVehicles: 0, skippedClients: 0, skippedVehicles: 0 } }).mockResolvedValueOnce({ data: [] });
     await importLocalClientsAndVehicles();
-    expect(requestApi).toHaveBeenNthCalledWith(1, "/api/v1/clients/import", "POST", { clients, vehicles: [] });
+    expect(requestApi).toHaveBeenNthCalledWith(1, "/api/v1/clients/import", "POST", { clients, vehicles: [] }, "protected", expect.objectContaining({ "X-Company-ID": expect.any(String), "Idempotency-Key": expect.any(String) }));
     expect(localStorage.getItem("garagetech.clients")).toBe(originalClients);
     const backupKey = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).find((storageKey) => storageKey?.startsWith("garagetech.clientVehicleBackup."));
     if (!backupKey) throw new Error("Expected a dated client and vehicle backup.");

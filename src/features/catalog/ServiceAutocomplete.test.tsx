@@ -80,7 +80,8 @@ it('shows a translated error for duplicate names without selecting or persisting
   const dialog = screen.getByRole('dialog');
   fireEvent.change(within(dialog).getByLabelText('Nom français'), { target: { value: '  NETTOYAGE SPÉCIAL  ' } });
   await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
-  expect(within(dialog).getByRole('alert').textContent).toContain('existe déjà');
+  expect(within(dialog).getByText(i18n.t('catalog:duplicate')).textContent).toContain('existe déjà');
+  expect(within(dialog).queryByRole('alert')).toBeNull();
   expect(getAllServices().filter(s => s.custom)).toHaveLength(1);
   expect(screen.getByTestId('selected').textContent).toBe('');
 });

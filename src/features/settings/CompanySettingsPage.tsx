@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, FormControlLabel, MenuItem, Stack, Switch, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, FormControlLabel, MenuItem, Stack, Switch, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../app/api/httpClient';
-import { getSettings } from './settings.storage';
+import { getSettings, saveSettings } from './settings.storage';
 import { loadCompanySettings, saveCompanySettings, type CompanySettings } from './companySettings.repository';
+import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
 
 type CompanyField = keyof CompanySettings;
 
@@ -18,13 +19,34 @@ export default function CompanySettingsPage() {
   const [editing, setEditing] = useState<CompanySettings | null>(null);
   const [tab, setTab] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [errors, setErrors] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
+    const invalidFields = Object.keys(errors).filter(fieldName => fieldName !== 'logo');
+    if (!invalidFields.length) return;
+    const firstInvalidField = invalidFields[0].split('.').at(-1) ?? invalidFields[0];
+    const errorTab = identityFields.includes(firstInvalidField as CompanyField) ? 0
+      : contactFields.includes(firstInvalidField as CompanyField) ? 1
+        : ['gstNumber', 'qstNumber', 'gstRate', 'qstRate', 'taxEffectiveDate'].includes(firstInvalidField) ? 2
+          : billingFields.includes(firstInvalidField as CompanyField) || firstInvalidField === 'defaultLanguage' ? 3 : tab;
+    const focusTimeout = window.setTimeout(() => {
+      setTab(errorTab);
+      focusFirstInvalidField();
+    }, 0);
+    return () => window.clearTimeout(focusTimeout);
+  }, [errors]);
+
+  useEffect(() => {
     let active = true;
     loadCompanySettings().then(settings => {
-      if (active) { setSaved(settings); setEditing(settings); }
+      if (active) {
+        syncLogoWithLocalDocuments(settings.logo);
+        setSaved(settings);
+        setEditing(settings);
+      }
     }).catch(() => { if (active) setNotice(t('companyLoadFailed')); });
     return () => { active = false; };
   }, []);
@@ -35,6 +57,16 @@ export default function CompanySettingsPage() {
     setEditing(current => current ? { ...current, [field]: value } : current);
     setErrors(current => ({ ...current, [field]: [] }));
     setNotice('');
+  }
+
+  function syncLogoWithLocalDocuments(logo: string | null): boolean {
+    try {
+      const localSettings = getSettings();
+      saveSettings({ ...localSettings, garage: { ...localSettings.garage, logo: logo ?? '' } });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function field(name: CompanyField, required = false) {
@@ -63,6 +95,28 @@ export default function CompanySettingsPage() {
     } finally { setBusy(false); }
   }
 
+  async function persistLogo(logo: string | null): Promise<void> {
+    if (!saved) return;
+    setLogoBusy(true);
+    setNotice('');
+    setErrors({});
+    try {
+      const updatedSettings = await saveCompanySettings({ ...saved, logo });
+      setSaved(updatedSettings);
+      setEditing(current => current ? { ...current, version: updatedSettings.version, logo: updatedSettings.logo } : current);
+      setLogoPreview(null);
+      const localLogoSynced = syncLogoWithLocalDocuments(updatedSettings.logo);
+      setNotice(t(logo === null ? 'companyLogoDeleted'
+        : localLogoSynced ? 'companyLogoSaved' : 'companyLogoSavedLocalSyncFailed'));
+    } catch (cause) {
+      if (cause instanceof ApiError) setErrors(cause.validationErrors);
+      setLogoPreview(null);
+      setNotice(t(logo === null ? 'companyLogoDeleteFailed' : 'companyLogoUploadFailed'));
+    } finally {
+      setLogoBusy(false);
+    }
+  }
+
   function importBrowserSettings(): void {
     try {
       const local = getSettings();
@@ -81,14 +135,37 @@ export default function CompanySettingsPage() {
     } catch { setNotice(t('storage')); }
   }
 
-  async function loadLogo(file: File): Promise<void> {
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 500000) {
-      setErrors(current => ({ ...current, logo: [t('logoInvalid')] }));
+  function loadLogo(file: File): void {
+    if (file.size > 500000) {
+      setErrors(current => ({ ...current, logo: ['companyLogoTooLarge'] }));
+      setNotice(t('companyLogoTooLarge'));
       return;
     }
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setErrors(current => ({ ...current, logo: ['companyLogoFormatInvalid'] }));
+      setNotice(t('companyLogoFormatInvalid'));
+      return;
+    }
+    if (!saved || logoBusy) return;
+    setLogoBusy(true);
+    setNotice('');
+    setErrors({});
     const reader = new FileReader();
-    reader.onload = () => { if (typeof reader.result === 'string') update('logo', reader.result); };
-    reader.onerror = () => setErrors(current => ({ ...current, logo: [t('logoInvalid')] }));
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setLogoBusy(false);
+        setErrors({ logo: ['companyLogoReadFailed'] });
+        setNotice(t('companyLogoReadFailed'));
+        return;
+      }
+      setLogoPreview(reader.result);
+      void persistLogo(reader.result);
+    };
+    reader.onerror = () => {
+      setLogoBusy(false);
+      setErrors({ logo: ['companyLogoReadFailed'] });
+      setNotice(t('companyLogoReadFailed'));
+    };
     reader.readAsDataURL(file);
   }
 
@@ -126,18 +203,27 @@ export default function CompanySettingsPage() {
         </TextField>
       </>}
       {tab === 4 && <Stack spacing={2}>
-        <Button component="label" variant="outlined">{t('uploadLogo')}<input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
-          const file = event.target.files?.[0]; if (file) void loadLogo(file);
-        }} /></Button>
-        {errors.logo?.length ? <Alert severity="error">{t('logoInvalid')}</Alert> : null}
-        {editing.logo && <Box component="img" alt={t('logo')} src={editing.logo} sx={{ maxWidth: 240, maxHeight: 160, objectFit: 'contain' }} />}
-        {editing.logo && <Button onClick={() => update('logo', null)}>{t('removeLogo')}</Button>}
+        <Typography variant="h6">{t('companyLogoTitle')}</Typography>
+        {(logoPreview || editing.logo) && <Box component="img" alt={t('logo')} src={logoPreview ?? editing.logo ?? undefined} sx={{ maxWidth: 240, maxHeight: 160, objectFit: 'contain' }} />}
+        {errors.logo?.length ? <Alert severity="error">{t(errors.logo[0])}</Alert> : null}
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+          <Button component="label" variant="outlined" disabled={busy || logoBusy}>
+            {t(editing.logo ? 'companyLogoReplace' : 'companyLogoAdd')}
+            <input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
+              const selectedFile = event.target.files?.[0];
+              event.target.value = '';
+              if (selectedFile) loadLogo(selectedFile);
+            }} />
+          </Button>
+          {editing.logo && <Button color="error" disabled={busy || logoBusy} onClick={() => void persistLogo(null)}>{t('companyLogoDelete')}</Button>}
+          {logoBusy && <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><CircularProgress size={20} /><Typography>{t('companyLogoUploading')}</Typography></Stack>}
+        </Stack>
       </Stack>}
     </Box>
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
       <Button onClick={importBrowserSettings}>{t('companyImportLocal')}</Button>
-      <Button onClick={() => { setEditing(saved); setErrors({}); setNotice(''); }} disabled={!saved || busy}>{t('companyCancel')}</Button>
-      <Button variant="contained" onClick={() => void save()} disabled={busy}>{t('saveSettings')}</Button>
+      <Button onClick={() => { setEditing(saved); setErrors({}); setNotice(''); }} disabled={!saved || busy || logoBusy}>{t('companyCancel')}</Button>
+      <Button variant="contained" onClick={() => void save()} disabled={busy || logoBusy}>{t('saveSettings')}</Button>
     </Stack>
   </Stack>;
 }

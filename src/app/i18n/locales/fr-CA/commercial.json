@@ -71,6 +71,8 @@
   "actions": "Actions",
   "revision": "Version",
   "required": "Ce champ est obligatoire.",
+  "invalidField": "Vérifiez la valeur de ce champ.",
+  "linesRequired": "Ajoutez au moins une prestation ou une pièce.",
   "payment": "Enregistrer un paiement",
   "refund": "Enregistrer un remboursement",
   "credit": "Créer une note de crédit",

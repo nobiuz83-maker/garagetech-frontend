@@ -8,9 +8,10 @@ import ProvinceAutocomplete from './ProvinceAutocomplete';
 import { formatAddress, hasAddress, incompleteAddress, inferCountryCode, isCanada, manualEdit, needsConfirmation, normalizeAddress, normalizePostalCode, validCanadianPostalCode } from './address.utils';
 import type { Address, AddressProvider } from './address.types';
 export default function AddressFields({ value, onChange, provider, label, confirmReplacement = false, fieldValidation }: { value: Address; onChange: (address: Address) => void; provider?: AddressProvider; label?: string; confirmReplacement?: boolean; fieldValidation?: {error:(key:string)=>string|undefined;hasError:(key:string)=>boolean;onBlur:(key:string)=>void} }) {
-  const { t } = useTranslation(); const [confirm, setConfirm] = useState(false);
+  const { t } = useTranslation(); const [confirm, setConfirm] = useState(false); const [advancedExpanded, setAdvancedExpanded] = useState(false);
   const approved=useRef<Address|null>(null);
   useEffect(()=>{if(value.source==='geoapify'||value.manualConfirmed)approved.current=value;},[value]);
+  const countryCodeHasError = fieldValidation?.hasError('countryCode') ?? false;
   const [replacement,setReplacement]=useState<Address|null>(null);
   const [postalTouched,setPostalTouched]=useState(false);
   const externalField=(key:string)=>fieldValidation?{id:`setting-garage-addressDetails-${key}`,error:fieldValidation.hasError(key),helperText:fieldValidation.error(key),onBlur:()=>fieldValidation.onBlur(key)}:undefined;
@@ -35,7 +36,7 @@ export default function AddressFields({ value, onChange, provider, label, confir
       <ProvinceAutocomplete fieldProps={externalField('province')} value={value.province} code={value.provinceCode} countryCode={countryCode} provider={provider} onChange={(province, provinceCode) => edit({ province, provinceCode })} />
       <TextField label={t('addresses:postalCode')} value={value.postalCode} id={fieldValidation?'setting-garage-addressDetails-postalCode':undefined} error={fieldValidation?fieldValidation.hasError('postalCode'):invalidPostal&&postalTouched} helperText={fieldValidation?.error('postalCode')??(invalidPostal&&postalTouched?t('addresses:postalInvalid'):t('addresses:postalHint'))} onChange={e => edit({ postalCode: e.target.value })} onBlur={() => { setPostalTouched(true);fieldValidation?.onBlur('postalCode');if (isCanada(value) && value.postalCode) onChange({ ...value, postalCode: normalizePostalCode(value.postalCode) }); }} />
     </Box>
-    <Accordion disableGutters elevation={0} sx={{ border: 1, borderColor: 'divider' }}>
+    <Accordion expanded={advancedExpanded || countryCodeHasError} onChange={(_, expanded) => setAdvancedExpanded(expanded)} disableGutters elevation={0} sx={{ border: 1, borderColor: 'divider' }}>
       <AccordionSummary expandIcon={<span aria-hidden="true">⌄</span>}>
         <Typography>{t('addresses:advanced')}</Typography>
       </AccordionSummary>

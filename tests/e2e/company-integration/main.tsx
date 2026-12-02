@@ -8,7 +8,7 @@ import { login, logout } from '../../../src/app/api/httpClient';
 i18n.addResourceBundle('fr-CA', 'integration', { title: 'Validation synthétique du socle', email: 'Courriel', password: 'Mot de passe', login: 'Se connecter', logout: 'Se déconnecter', company: 'Entreprise UUID', read: 'Vérifier les accès', status: 'Résultat', service: 'Microservice' });
 i18n.addResourceBundle('en-CA', 'integration', { title: 'Synthetic foundation validation', email: 'Email', password: 'Password', login: 'Sign in', logout: 'Sign out', company: 'Company UUID', read: 'Check access', status: 'Result', service: 'Microservice' });
 
-function IntegrationApplication() {
+export function IntegrationApplication() {
   const { t } = useTranslation('integration');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

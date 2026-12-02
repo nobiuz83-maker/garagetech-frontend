@@ -18,6 +18,7 @@ import {
   getClients,
 } from "./client.storage";
 import VehiclesPage from "../vehicles/VehiclesPage";
+import VehicleForm from "../vehicles/VehicleForm";
 import {
   addVehicle,
   getVehicles,
@@ -62,6 +63,22 @@ function getCardContaining(text: string): HTMLElement {
 }
 
 describe("client and vehicle CRUD", () => {
+  it("shows independent vehicle field errors together and focuses the first invalid field", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<VehicleForm open vehicle={null} onClose={vi.fn()} onSave={onSave} />);
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    const makeField = await screen.findByLabelText(/Marque/);
+    expect(makeField.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText(/Modèle/).getAttribute("aria-invalid")).toBe("true");
+    expect(makeField).toBe(document.activeElement);
+    await user.type(makeField, "Toyota");
+    expect(makeField.getAttribute("aria-invalid")).toBe("false");
+    await user.type(screen.getByLabelText(/Modèle/), "Corolla");
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ make: "Toyota", model: "Corolla" }));
+  });
+
   it("protects each client's last vehicle even when another client owns vehicles", () => {
     const vehicleInput = { make: "Toyota", model: "Corolla", year: 2020, vin: "", licensePlate: "" };
     const firstClient = addClient({ firstName: "Marie", lastName: "Roy", phone: "", email: "" }, vehicleInput);

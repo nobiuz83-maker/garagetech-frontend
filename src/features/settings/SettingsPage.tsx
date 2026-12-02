@@ -6,7 +6,7 @@ import DecimalField from './DecimalField';
 import AddressFields from '../addresses/AddressFields';
 import { emptyAddress, inferCountryCode } from '../addresses/address.utils';
 import { useState } from 'react';
-import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Snackbar, Stack, Switch, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, CircularProgress, FormControlLabel, MenuItem, Snackbar, Stack, Switch, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { getSettings, saveSettings } from './settings.storage';
 import type { GarageSettings, ServicePricing } from './settings.types';
@@ -16,6 +16,8 @@ import ServiceAutocomplete from '../catalog/ServiceAutocomplete';
 import PricingEditor from './PricingEditor';
 import CompanySettingsPage from './CompanySettingsPage';
 import { getServicePricing, saveServicePricing } from './settings.storage';
+import { loadCompanySettings, saveCompanySettings } from './companySettings.repository';
+import AppointmentNotificationSettingsPage from './AppointmentNotificationSettingsPage';
 function PricingSettings() {
   const [pricingSubmitted, setPricingSubmitted] = useState(false);
   const { t } = useTranslation();
@@ -65,6 +67,8 @@ export default function SettingsPage() {
   const [tab, setTab] = useState(0);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoNotice, setLogoNotice] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [touched, setTouched] = useState<string[]>([]);
   const value = loaded.value;
@@ -124,7 +128,7 @@ export default function SettingsPage() {
   return <Stack spacing={3}>
     <Typography variant="h5">{t('settings:title')}</Typography>
     <Tabs value={tab} onChange={(_, next: number) => setTab(next)} variant="scrollable" scrollButtons="auto" aria-label={t('settings:title')}>
-      {['garage', 'catalog', 'pricing', 'appointments', 'taxes', 'preferences', 'companyServerTitle'].map((key, index) => <Tab key={key} id={`settings-tab-${index}`} aria-controls={`settings-panel-${index}`} label={t(`settings:${key}`)} />)}
+      {['garage', 'catalog', 'pricing', 'appointments', 'taxes', 'preferences', 'companyServerTitle', 'notificationsTitle'].map((key, index) => <Tab key={key} id={`settings-tab-${index}`} aria-controls={`settings-panel-${index}`} label={t(`settings:${key}`)} />)}
     </Tabs>
     {error && <Alert severity="error" closeText={t('common:close')} onClose={() => setError('')}>{t(error.includes(':') ? error : `settings:${error}`)}</Alert>}
     {submitted && issues.length > 0 && <Alert severity="error">
@@ -135,6 +139,7 @@ export default function SettingsPage() {
     </Alert>}
     <Box role="tabpanel" id={panelId} aria-labelledby={`settings-tab-${tab}`}>
       {tab === 6 && <CompanySettingsPage />}
+      {tab === 7 && <AppointmentNotificationSettingsPage />}
       {tab === 0 && <Stack spacing={2}>
         {import.meta.env.VITE_WORKFLOW_API === 'true' && <Alert severity="info">{t('settings:companyLocalWarning')}</Alert>}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
@@ -144,24 +149,39 @@ export default function SettingsPage() {
         <Box data-settings-field="garage.addressDetails" tabIndex={-1}>
           <AddressFields confirmReplacement fieldValidation={{ error: key => inputProps(`garage.addressDetails${key ? '.' + key : ''}`).helperText, hasError: key => inputProps(`garage.addressDetails${key ? '.' + key : ''}`).error, onBlur: key => touch(`garage.addressDetails${key ? '.' + key : ''}`) }} value={value.garage.addressDetails ?? { ...emptyAddress(value.garage.street), street: value.garage.street, city: value.garage.city, province: value.garage.province, postalCode: value.garage.postalCode, country: value.garage.country, countryCode: inferCountryCode(value.garage.country) }} onChange={address => setValue({ ...value, garage: { ...value.garage, addressDetails: address, street: address.formatted, city: address.city, province: address.province, postalCode: address.postalCode, country: address.country } })} />{(submitted || touched.includes('garage.addressDetails')) && issues.filter(i => i.path === 'garage.addressDetails').map(i => <Typography color="error" key={i.key}>{issueText(i)}</Typography>)}
         </Box>
+        <Typography variant="h6">{t('settings:companyLogoTitle')}</Typography>
+        {value.garage.logo && <Box component="img" src={value.garage.logo} alt={t('settings:logo')} sx={{ maxHeight: 160, maxWidth: 240, objectFit: 'contain', alignSelf: 'flex-start' }} />}
         <Button component="label" variant="outlined">
-          {t('settings:uploadLogo')}
+          {t(value.garage.logo ? 'settings:companyLogoReplace' : 'settings:companyLogoAdd')}
           <input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e => {
             const file = e.target.files?.[0];
+            e.target.value = '';
             if (!file) return;
-            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 500000) {
-              setError('logoInvalid');
+            if (file.size > 500000) {
+              setError('companyLogoTooLarge');
               return;
             }
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+              setError('companyLogoFormatInvalid');
+              return;
+            }
+            if (logoBusy) return;
+            setLogoBusy(true);
+            setLogoNotice('');
             const reader = new FileReader();
             reader.onload = () => {
-              if (typeof reader.result === 'string') setLoaded(previous => previous.value ? { value: { ...previous.value, garage: { ...previous.value.garage, logo: String(reader.result) } } } : previous);
+              if (typeof reader.result !== 'string') { setError('companyLogoReadFailed'); setLogoBusy(false); return; }
+              setLoaded(previous => previous.value ? { value: { ...previous.value, garage: { ...previous.value.garage, logo: reader.result as string } } } : previous);
+              setError('');
+              void (async () => { try { const companySettings = await loadCompanySettings(); const savedCompany = await saveCompanySettings({ ...companySettings, logo: reader.result as string }); setLoaded(previous => previous.value ? { value: { ...previous.value, garage: { ...previous.value.garage, logo: savedCompany.logo ?? '' } } } : previous); setLogoNotice('companyLogoSaved'); } catch { setError('companyLogoUploadFailed'); } finally { setLogoBusy(false); } })();
             };
-            reader.onerror = () => setError('logoInvalid');
+            reader.onerror = () => { setError('companyLogoReadFailed'); setLogoBusy(false); };
             reader.readAsDataURL(file);
           }} />
         </Button>
-        {value.garage.logo && <><Box component="img" src={value.garage.logo} alt={t('settings:logo')} sx={{ maxHeight: 160, maxWidth: '100%', objectFit: 'contain', alignSelf: 'flex-start' }} /><Button onClick={() => setValue({ ...value, garage: { ...value.garage, logo: '' } })}>{t('settings:removeLogo')}</Button></>}
+        {logoNotice && <Alert severity="success">{t(`settings:${logoNotice}`)}</Alert>}
+        {logoBusy && <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><CircularProgress size={20} /><Typography>{t('settings:companyLogoUploading')}</Typography></Stack>}
+        {value.garage.logo && <Button color="error" disabled={logoBusy} onClick={() => { setLogoBusy(true); void (async () => { try { const companySettings = await loadCompanySettings(); await saveCompanySettings({ ...companySettings, logo: null }); setLoaded(previous => previous.value ? { value: { ...previous.value, garage: { ...previous.value.garage, logo: '' } } } : previous); setError(''); setLogoNotice('companyLogoDeleted'); } catch { setError('companyLogoDeleteFailed'); } finally { setLogoBusy(false); } })(); }}>{t('settings:companyLogoDelete')}</Button>}
       </Stack>}
       {tab === 1 && <CatalogSettings />}
       {tab === 2 && <Stack spacing={3}>
@@ -197,7 +217,7 @@ export default function SettingsPage() {
         <TextField {...inputProps('preferences.dateFormat')} select label={t('settings:dateFormat')} value={value.preferences.dateFormat} onChange={e => setValue({ ...value, preferences: { dateFormat: e.target.value as 'short' | 'long' } })}>{['short', 'long'].map(format => <MenuItem value={format} key={format}>{t(`settings:${format}`)}</MenuItem>)}</TextField>
       </Stack>}
     </Box>
-    {tab !== 1 && tab !== 6 && <Button variant="contained" onClick={save}>{t('settings:saveSettings')}</Button>}
+    {tab !== 1 && tab !== 6 && tab !== 7 && <Button variant="contained" onClick={save}>{t('settings:saveSettings')}</Button>}
     <Snackbar open={notice} autoHideDuration={3000} onClose={() => setNotice(false)} message={t('service:saved')} />
   </Stack>;
 }

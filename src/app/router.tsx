@@ -12,8 +12,10 @@ import DashboardPage from "../features/dashboard/DashboardPage";
 import ClientsPage from "../features/clients/ClientsPage";
 import VehiclesPage from "../features/vehicles/VehiclesPage";
 import InterventionsPage from "../features/interventions/InterventionsPage";
+import PublicAppointmentCancellationPage from "../features/appointments/PublicAppointmentCancellationPage";
 
 export const router = createBrowserRouter([
+  { path: "/cancel-appointment/:token", element: <PublicAppointmentCancellationPage /> },
   {
     path: "/",
     element: <AppLayout />,

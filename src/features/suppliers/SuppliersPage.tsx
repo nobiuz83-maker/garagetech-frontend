@@ -1,16 +1,18 @@
 import { useCommerceData } from '../inventory/commerce.hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import AddressFields from '../addresses/AddressFields';
 import { emptyAddress } from '../addresses/address.utils';
-import { getSuppliers, saveSupplier } from './supplier.storage';
+import { validateAddress } from '../addresses/address.utils';
+import { getSuppliers, saveSupplier, supplierInputSchema } from './supplier.storage';
 import type { Supplier, SupplierInput } from './supplier.types';
 import { getProducts } from '../products/product.storage';
 import { getInventory } from '../inventory/inventory.storage';
 import { CommerceTable, CommerceNotice, ConfirmAction } from '../inventory/CommerceUI';
 import { purchaseTotals } from '../purchases/purchase.service';
 import { formatCurrency } from '../../app/i18n/formatters';
+import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
 const read = () => ({ suppliers: getSuppliers(), products: getProducts(), inventory: getInventory() });
 const blank = (): SupplierInput => ({ tradeName: '', legalName: '', accountNumber: '', contact: '', phone: '', email: '', website: '', paymentTerms: '', currency: 'CAD', notes: '', active: true });
 export default function SuppliersPage() {
@@ -21,6 +23,25 @@ export default function SuppliersPage() {
   const [editing, setEditing] = useState<string>();
   const [detail, setDetail] = useState<Supplier | null>(null);
   const [disable, setDisable] = useState<Supplier | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [validationAttempt, setValidationAttempt] = useState(0);
+  const [addressError, setAddressError] = useState('');
+  const validation = draft ? supplierInputSchema.safeParse(draft) : null;
+  const fieldError = (fieldName: string) => submitted && validation && !validation.success && validation.error.issues.some(issue => issue.path.join('.') === fieldName);
+  const fieldHelperText = (fieldName: string) => fieldError(fieldName) ? t('validation:serverField') : undefined;
+  const addressIssues = validation && !validation.success ? validation.error.issues.filter(issue => issue.path[0] === 'address') : [];
+  const addressFieldValidation = {
+    hasError: (fieldName: string) => addressError === 'postalInvalid' && fieldName === 'postalCode'
+      || addressError === 'addressInvalid' && fieldName === ''
+      || submitted && addressIssues.some(issue => issue.path.at(-1) === fieldName),
+    error: (fieldName: string) => addressError === 'postalInvalid' && fieldName === 'postalCode'
+      ? t('addresses:postalInvalid')
+      : addressError === 'addressInvalid' && fieldName === ''
+        ? t('addresses:addressInvalid')
+        : submitted && addressIssues.some(issue => issue.path.at(-1) === fieldName) ? t('validation:serverField') : undefined,
+    onBlur: () => undefined,
+  };
+  useEffect(() => { if (validationAttempt > 0 && validation && !validation.success) focusFirstInvalidField(); }, [validationAttempt]);
   const filtered = (store.data?.suppliers ?? []).filter(s => [s.tradeName, s.legalName, s.phone, s.email, s.accountNumber].join(' ').toLowerCase().includes(search.toLowerCase()));
   return <Stack spacing={2}>
     <Typography variant="h5">{t('commerce:suppliers')}</Typography>
@@ -28,25 +49,47 @@ export default function SuppliersPage() {
     <Button variant="contained" onClick={() => {
       setDraft(blank());
       setEditing(undefined);
+      setSubmitted(false);
+      setAddressError('');
     }}>{t('commerce:addSupplier')}</Button>
     <TextField label={t('commerce:search')} value={search} onChange={e => setSearch(e.target.value)} />
     <CommerceTable rows={filtered} columns={(['tradeName', 'contact', 'phone', 'email', 'currency', 'paymentTerms'] as const).map(key => ({ key: String(key), label: `commerce:${key}`, value: (s: Supplier) => s[key] })).concat([{ key: 'status', label: 'commerce:status', value: (s: Supplier) => t(`commerce:${s.active ? 'active' : 'inactive'}`) }])} actions={s => <><Button onClick={() => setDetail(s)}>{t('service:details')}</Button><Button onClick={() => {
       setDraft(s);
       setEditing(s.id);
+      setSubmitted(false);
+      setAddressError('');
     }}>{t('service:edit')}</Button><Button onClick={() => setDisable(s)}>{t(`commerce:${s.active ? 'deactivate' : 'activate'}`)}</Button></>} />
     <Dialog open={!!draft} onClose={() => setDraft(null)} fullWidth maxWidth="md">
       <DialogTitle>{t(editing ? 'commerce:editSupplier' : 'commerce:addSupplier')}</DialogTitle>
       <DialogContent dividers>{draft && <Stack spacing={2}>
-        <CommerceNotice {...store} onClose={store.clear} />{(['tradeName', 'legalName', 'accountNumber', 'contact', 'phone', 'email', 'website', 'paymentTerms', 'currency', 'notes'] as const).map(key => <TextField key={key} required={key === 'tradeName'} label={t(`commerce:${key}`)} value={draft[key]} onChange={e => setDraft({ ...draft, [key]: key === 'currency' ? e.target.value.toUpperCase() : e.target.value })} />)}
-        <AddressFields value={draft.address ?? emptyAddress()} onChange={address => setDraft({ ...draft, address })} />
+        <CommerceNotice {...store} onClose={store.clear} />{(['tradeName', 'legalName', 'accountNumber', 'contact', 'phone', 'email', 'website', 'paymentTerms', 'currency', 'notes'] as const).map(key => <TextField key={key} required={key === 'tradeName'} label={t(`commerce:${key}`)} value={draft[key]} error={Boolean(fieldError(key))} helperText={fieldHelperText(key)} onChange={e => setDraft({ ...draft, [key]: key === 'currency' ? e.target.value.toUpperCase() : e.target.value })} />)}
+        <AddressFields fieldValidation={addressFieldValidation} value={draft.address ?? emptyAddress()} onChange={address => { setDraft({ ...draft, address }); setAddressError(''); }} />
         <FormControlLabel label={t('commerce:active')} control={<Checkbox checked={draft.active} onChange={(_, active) => setDraft({ ...draft, active })} />} />
       </Stack>}</DialogContent>
       <DialogActions>
         <Button onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
-        <Button onClick={() => draft && store.run(() => {
+        <Button onClick={() => {
+          if (!draft) return;
+          setSubmitted(true);
+          setValidationAttempt(attempt => attempt + 1);
+          if (!supplierInputSchema.safeParse(draft).success) return;
+          try {
+            validateAddress(draft.address);
+            setAddressError('');
+          } catch (cause) {
+            const issueCode = cause instanceof Error ? cause.message : 'addressInvalid';
+            if (['postalInvalid', 'addressInvalid', 'addressConfirmation'].includes(issueCode)) {
+              setAddressError(issueCode);
+              if (issueCode !== 'addressConfirmation') focusFirstInvalidField();
+              return;
+            }
+            throw cause;
+          }
+          store.run(() => {
           saveSupplier(draft, editing);
           setDraft(null);
-        })}>{t('common:save')}</Button>
+          });
+        }}>{t('common:save')}</Button>
       </DialogActions>
     </Dialog>
     <Dialog open={!!detail} onClose={() => setDetail(null)} fullWidth maxWidth="md">

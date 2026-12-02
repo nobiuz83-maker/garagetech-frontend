@@ -15,6 +15,12 @@ describe("Cookie-authenticated HTTP requests", () => {
       method: "POST", credentials: "include",
       headers: expect.objectContaining({ "X-XSRF-TOKEN": "encoded=token" }),
     }));
+    const csrfRequestHeaders = vi.mocked(fetch).mock.calls[0][1]?.headers as Record<string, string>;
+    const loginRequestHeaders = vi.mocked(fetch).mock.calls[1][1]?.headers as Record<string, string>;
+    for (const requestHeaders of [csrfRequestHeaders, loginRequestHeaders]) {
+      expect(requestHeaders["X-Request-ID"]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    }
+    expect(loginRequestHeaders["X-Request-ID"]).not.toBe(csrfRequestHeaders["X-Request-ID"]);
   });
 
   it("aborts an unresponsive request and reports a translated timeout", async () => {

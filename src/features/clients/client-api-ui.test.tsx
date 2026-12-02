@@ -44,6 +44,22 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("Client forms connected to the API", () => {
+  it("shows all client field errors and focuses the first invalid field", async () => {
+    vi.mocked(requestApi).mockResolvedValue({ data: [] });
+    const user = userEvent.setup();
+    render(<ClientApiBoundary><ClientsPage /></ClientApiBoundary>);
+    await user.click(await screen.findByRole("button", { name: "Ajouter un client" }));
+    const firstNameField = await screen.findByLabelText(/Prénom/);
+    await user.click(screen.getByRole("button", { name: "Enregistrer le client" }));
+    expect(firstNameField.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText(/^Nom/).getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getAllByText("Ce champ est obligatoire.")).toHaveLength(2);
+    expect(firstNameField).toBe(document.activeElement);
+    expect(screen.getAllByRole("alert").some((alert) => alert.textContent?.includes("véhicule"))).toBe(true);
+    await user.type(firstNameField, "Marie");
+    expect(firstNameField.getAttribute("aria-invalid")).toBe("false");
+  });
+
   it("submits the client and first vehicle together and reloads persisted records", async () => {
     let records: unknown[] = [];
     vi.mocked(requestApi).mockImplementation(async (path, method, body) => {
@@ -73,6 +89,9 @@ describe("Client forms connected to the API", () => {
     expect(await screen.findByText("Marie Roy")).toBeTruthy();
     expect(requestApi).toHaveBeenCalledWith("/api/v1/clients", "POST", expect.objectContaining({
       firstName: "Marie", vehicles: [expect.objectContaining({ make: "Toyota", model: "Corolla" })],
+    }), "protected", expect.objectContaining({
+      "X-Company-ID": "eabbb423-cfb5-4b79-a186-9fa4c60a1cb1",
+      "Idempotency-Key": expect.any(String),
     }));
     expect(localStorage.getItem("garagetech.clients")).toBe("original local backup");
     firstView.unmount();

@@ -60,7 +60,8 @@ describe("Authentication interface", () => {
     renderApplication();
     await screen.findByRole("button", { name: "Se connecter" });
     await submitLogin();
-    expect((await screen.findByRole("alert")).textContent).toBe(i18n.t("api:invalidCredentials"));
+    expect(await screen.findByText(i18n.t("validation:serverField"))).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("opens the protected interface after a successful login", async () => {

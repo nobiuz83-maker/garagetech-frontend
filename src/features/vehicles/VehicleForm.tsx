@@ -60,6 +60,16 @@ export default function VehicleForm({
     setShowErrors(false);
   }, [vehicle, open]);
 
+  useEffect(() => {
+    if (!showErrors) return;
+    const firstInvalidField = document.querySelector<HTMLElement>(
+      '[aria-invalid="true"]'
+    );
+    if (!firstInvalidField) return;
+    firstInvalidField.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    firstInvalidField.focus({ preventScroll: true });
+  }, [showErrors]);
+
   function handleSave() {
     setShowErrors(true);
 

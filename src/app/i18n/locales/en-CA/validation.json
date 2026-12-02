@@ -1,5 +1,7 @@
 {
   "required": "This field is required.",
+  "serverField": "Check the value entered for this field.",
+  "amount": "Enter a valid amount.",
   "year": "Enter a year between {{min}} and {{max}}.",
   "email": "Enter a valid email address."
 }

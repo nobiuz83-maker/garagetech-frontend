@@ -1,6 +1,6 @@
 import { getInventory } from '../inventory/inventory.storage';
 import { useCommerceData } from '../inventory/commerce.hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { getProducts, getProductCategories, generateProductSku, saveProduct, saveProductCategory, setProductActive } from './product.storage';
@@ -13,6 +13,8 @@ import { formatCurrency, formatNumber } from '../../app/i18n/formatters';
 import MoneyField from '../settings/MoneyField';
 import { isInterventionApiEnabled } from '../interventions/intervention.repository';
 import ServerProductsPage from './ServerProductsPage';
+import { productInputSchema } from './product.validation';
+import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
 const read = () => ({ products: getProducts(), categories: getProductCategories(), suppliers: getSuppliers(), inventory: getInventory() });
 function empty(): ProductInput {
   return { sku: generateProductSku(), name: '', description: '', categoryId: getProductCategories().find(c => c.active && !c.parentId)?.id ?? '', subcategoryId: '', brand: '', manufacturerPartNumber: '', oemReference: '', alternativeReferences: [], barcode: '', primarySupplierId: '', unit: 'unit', kind: 'stocked', purchasePriceCents: 0, salePriceCents: 0, currency: 'CAD', minimumQuantity: 0, location: '', photo: '', notes: '', active: true, locksmith: { transponderType: '', radioFrequency: '', bladeType: '', fccId: '', icReference: '', buttonCount: null, remoteType: '', manufacturerCompatibility: '', compatibleYears: '', xhorseReference: '', autelReference: '' }, compatibilities: [] };
@@ -32,6 +34,7 @@ function LocalProductsPage() {
   const [detail, setDetail] = useState<Product | null>(null);
   const [disable, setDisable] = useState<Product | null>(null);
   const [categoryDraft, setCategoryDraft] = useState<ProductCategory | null>(null);
+  const [categorySubmitted, setCategorySubmitted] = useState(false);
   const [tab, setTab] = useState(0);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -39,8 +42,17 @@ function LocalProductsPage() {
   const [supplier, setSupplier] = useState('');
   const [availability, setAvailability] = useState('all');
   const [formTab, setFormTab] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [validationAttempt, setValidationAttempt] = useState(0);
   const [saleRevision, setSaleRevision] = useState(0);
   const data = store.data;
+  const productValidation = draft ? productInputSchema.safeParse(draft) : null;
+  const fieldError = (fieldPath: string) => submitted && productValidation && !productValidation.success
+    && productValidation.error.issues.some(issue => issue.path.join('.') === fieldPath);
+  const fieldHelperText = (fieldPath: string) => fieldError(fieldPath) ? t('validation:serverField') : undefined;
+  useEffect(() => {
+    if (validationAttempt > 0 && productValidation && !productValidation.success) focusFirstInvalidField();
+  }, [validationAttempt]);
   const categoryName = (id: string) => {
     const c = data?.categories.find(c => c.id === id);
     return c ? (english ? c.nameEn || c.nameFr : c.nameFr || c.nameEn) : '';
@@ -51,6 +63,7 @@ function LocalProductsPage() {
       setDraft(product ?? empty());
       setEditing(product?.id);
       setFormTab(0);
+      setSubmitted(false);
     }, false);
   }
   return <Stack spacing={2}>
@@ -92,17 +105,17 @@ function LocalProductsPage() {
       <DialogContent dividers>{draft && <Stack spacing={2}>
         <CommerceNotice {...store} onClose={store.clear} />
         <Tabs value={formTab} onChange={(_, v: number) => setFormTab(v)} variant="scrollable">{['general', 'locksmith', 'compatibilities'].map(k => <Tab key={k} label={t(`commerce:${k}`)} />)}</Tabs>
-        {formTab === 0 && <>{(['sku', 'name', 'description', 'brand', 'manufacturerPartNumber', 'oemReference', 'barcode', 'unit', 'location', 'notes'] as const).map(key => <TextField key={key} label={t(`commerce:${key}`)} value={draft[key]} required={['sku', 'name', 'unit'].includes(key)} onChange={e => setDraft({ ...draft, [key]: e.target.value })} />)}
+        {formTab === 0 && <>{(['sku', 'name', 'description', 'brand', 'manufacturerPartNumber', 'oemReference', 'barcode', 'unit', 'location', 'notes'] as const).map(key => <TextField key={key} label={t(`commerce:${key}`)} value={draft[key]} required={['sku', 'name', 'unit'].includes(key)} error={Boolean(fieldError(key))} helperText={fieldHelperText(key)} onChange={e => setDraft({ ...draft, [key]: e.target.value })} />)}
           <TextField label={t('commerce:alternativeReferences')} value={draft.alternativeReferences.join(',')} onChange={e => setDraft({ ...draft, alternativeReferences: e.target.value.split(',') })} />
-          <TextField select label={t('commerce:categoryId')} value={draft.categoryId} onChange={e => setDraft({ ...draft, categoryId: e.target.value, subcategoryId: '' })}>{data?.categories.filter(c => !c.parentId && (c.active || c.id === draft.categoryId)).map(c => <MenuItem key={c.id} value={c.id}>{categoryName(c.id)}</MenuItem>)}</TextField>
-          <TextField select label={t('commerce:subcategoryId')} value={draft.subcategoryId} onChange={e => setDraft({ ...draft, subcategoryId: e.target.value })}>
+          <TextField required select label={t('commerce:categoryId')} value={draft.categoryId} error={Boolean(fieldError('categoryId'))} helperText={fieldHelperText('categoryId')} onChange={e => setDraft({ ...draft, categoryId: e.target.value, subcategoryId: '' })}>{data?.categories.filter(c => !c.parentId && (c.active || c.id === draft.categoryId)).map(c => <MenuItem key={c.id} value={c.id}>{categoryName(c.id)}</MenuItem>)}</TextField>
+          <TextField select label={t('commerce:subcategoryId')} value={draft.subcategoryId} error={Boolean(fieldError('subcategoryId'))} helperText={fieldHelperText('subcategoryId')} onChange={e => setDraft({ ...draft, subcategoryId: e.target.value })}>
             <MenuItem value="">{t('commerce:none')}</MenuItem>{data?.categories.filter(c => c.parentId === draft.categoryId && (c.active || c.id === draft.subcategoryId)).map(c => <MenuItem key={c.id} value={c.id}>{categoryName(c.id)}</MenuItem>)}
           </TextField>
           <TextField select label={t('commerce:primarySupplierId')} value={draft.primarySupplierId} onChange={e => setDraft({ ...draft, primarySupplierId: e.target.value })}>
             <MenuItem value="">{t('commerce:none')}</MenuItem>{data?.suppliers.filter(s => s.active || s.id === draft.primarySupplierId).map(s => <MenuItem key={s.id} value={s.id}>{s.tradeName}</MenuItem>)}
           </TextField>
           <TextField select label={t('commerce:kind')} value={draft.kind} onChange={e => setDraft({ ...draft, kind: e.target.value as ProductInput['kind'] })}>{['stocked', 'consumable', 'nonStocked'].map(k => <MenuItem key={k} value={k}>{t(`commerce:${k}`)}</MenuItem>)}</TextField>
-          <MoneyField label={t('commerce:purchasePriceCents')} value={draft.purchasePriceCents} onChange={v => setDraft({ ...draft, purchasePriceCents: v ?? NaN })} /><MoneyField key={`sale-${saleRevision}`} label={t('commerce:salePriceCents')} value={draft.salePriceCents} onChange={v => setDraft({ ...draft, salePriceCents: v ?? NaN })} />
+          <MoneyField label={t('commerce:purchasePriceCents')} value={draft.purchasePriceCents} error={Boolean(fieldError('purchasePriceCents'))} helperText={fieldHelperText('purchasePriceCents')} onChange={v => setDraft({ ...draft, purchasePriceCents: v ?? NaN })} /><MoneyField key={`sale-${saleRevision}`} label={t('commerce:salePriceCents')} value={draft.salePriceCents} error={Boolean(fieldError('salePriceCents'))} helperText={fieldHelperText('salePriceCents')} onChange={v => setDraft({ ...draft, salePriceCents: v ?? NaN })} />
           <TextField label={t('commerce:markup')} type="number" defaultValue="" helperText={t('commerce:markupHint')} onBlur={e => {
             if (e.target.value) store.run(() => {
               setDraft({ ...draft, salePriceCents: saleFromMarkup(draft.purchasePriceCents, Number(e.target.value)) });
@@ -125,19 +138,30 @@ function LocalProductsPage() {
             }} />
           </Button>{draft.photo && <><Box component="img" src={draft.photo} alt={draft.name} sx={{ maxHeight: 140, objectFit: 'contain' }} /><Button onClick={() => setDraft({ ...draft, photo: '' })}>{t('commerce:removePhoto')}</Button></>}
           <FormControlLabel label={t('commerce:active')} control={<Checkbox checked={draft.active} onChange={(_, active) => setDraft({ ...draft, active })} />} /></>}
-        {formTab === 1 && <>{(Object.keys(draft.locksmith) as (keyof ProductInput['locksmith'])[]).map(key => <TextField key={key} label={t(`commerce:${key}`)} type={key === 'buttonCount' ? 'number' : 'text'} value={draft.locksmith[key] ?? ''} onChange={e => setDraft({ ...draft, locksmith: { ...draft.locksmith, [key]: key === 'buttonCount' ? e.target.value === '' ? null : Number(e.target.value) : e.target.value } })} />)}</>}
+        {formTab === 1 && <>{(Object.keys(draft.locksmith) as (keyof ProductInput['locksmith'])[]).map(key => <TextField key={key} label={t(`commerce:${key}`)} type={key === 'buttonCount' ? 'number' : 'text'} value={draft.locksmith[key] ?? ''} error={Boolean(fieldError(`locksmith.${key}`))} helperText={fieldHelperText(`locksmith.${key}`)} onChange={e => setDraft({ ...draft, locksmith: { ...draft.locksmith, [key]: key === 'buttonCount' ? e.target.value === '' ? null : Number(e.target.value) : e.target.value } })} />)}</>}
         {formTab === 2 && <><Alert severity="info">{t('commerce:compatibilityHint')}</Alert>{draft.compatibilities.map((entry, index) => <Stack spacing={1} key={entry.id}>
-          {(['make', 'model', 'generation', 'yearFrom', 'yearTo', 'engine', 'notes', 'source'] as const).map(key => <TextField key={key} label={t(`commerce:${key}`)} type={key.startsWith('year') ? 'number' : 'text'} value={entry[key]} onChange={e => setDraft({ ...draft, compatibilities: draft.compatibilities.map((c, j) => j === index ? { ...c, [key]: key.startsWith('year') ? Number(e.target.value) : e.target.value } : c) })} />)}
+          {(['make', 'model', 'generation', 'yearFrom', 'yearTo', 'engine', 'notes', 'source'] as const).map(key => { const fieldPath = `compatibilities.${index}.${key}`; return <TextField key={key} required={['make', 'model', 'yearFrom', 'yearTo'].includes(key)} label={t(`commerce:${key}`)} type={key.startsWith('year') ? 'number' : 'text'} value={entry[key]} error={Boolean(fieldError(fieldPath))} helperText={fieldHelperText(fieldPath)} onChange={e => setDraft({ ...draft, compatibilities: draft.compatibilities.map((c, j) => j === index ? { ...c, [key]: key.startsWith('year') ? Number(e.target.value) : e.target.value } : c) })} />; })}
           <FormControlLabel label={t('commerce:verified')} control={<Checkbox checked={entry.verified} onChange={(_, verified) => setDraft({ ...draft, compatibilities: draft.compatibilities.map((c, j) => j === index ? { ...c, verified } : c) })} />} />
           <Button onClick={() => setDraft({ ...draft, compatibilities: draft.compatibilities.filter(c => c.id !== entry.id) })}>{t('common:delete')}</Button>
         </Stack>)}<Button onClick={() => setDraft({ ...draft, compatibilities: [...draft.compatibilities, { id: crypto.randomUUID(), make: '', model: '', generation: '', yearFrom: new Date().getFullYear(), yearTo: new Date().getFullYear(), engine: '', notes: '', source: '', verified: false }] })}>{t('commerce:addCompatibility')}</Button></>}
       </Stack>}</DialogContent>
       <DialogActions>
         <Button onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
-        <Button onClick={() => draft && store.run(() => {
-          saveProduct(draft, editing);
-          setDraft(null);
-        })}>{t('common:save')}</Button>
+        <Button onClick={() => {
+          if (!draft) return;
+          setSubmitted(true);
+          setValidationAttempt(attempt => attempt + 1);
+          const validation = productInputSchema.safeParse(draft);
+          if (!validation.success) {
+            const firstInvalidPath = validation.error.issues[0]?.path[0];
+            setFormTab(firstInvalidPath === 'locksmith' ? 1 : firstInvalidPath === 'compatibilities' ? 2 : 0);
+            return;
+          }
+          store.run(() => {
+            saveProduct(draft, editing);
+            setDraft(null);
+          });
+        }}>{t('common:save')}</Button>
       </DialogActions>
     </Dialog>
     <Dialog open={!!detail} onClose={() => setDetail(null)} fullWidth maxWidth="md">
@@ -158,17 +182,26 @@ function LocalProductsPage() {
     <Dialog open={!!categoryDraft} onClose={() => setCategoryDraft(null)} fullWidth>
       <DialogTitle>{t('commerce:categories')}</DialogTitle>
       <DialogContent>{categoryDraft && <Stack spacing={2} sx={{ mt: 1 }}>
-        <CommerceNotice {...store} onClose={store.clear} />{(['nameFr', 'nameEn'] as const).map(k => <TextField key={k} label={t(`catalog:${k}`)} value={categoryDraft[k]} onChange={e => setCategoryDraft({ ...categoryDraft, [k]: e.target.value })} />)}{!categoryDraft.id && <TextField select label={t('commerce:parentCategory')} value={categoryDraft.parentId ?? ''} onChange={e => setCategoryDraft({ ...categoryDraft, parentId: e.target.value || null })}>
+        <CommerceNotice {...store} onClose={store.clear} />{(['nameFr', 'nameEn'] as const).map(k => { const missingNames = categorySubmitted && !categoryDraft.nameFr.trim() && !categoryDraft.nameEn.trim(); return <TextField key={k} label={t(`catalog:${k}`)} error={missingNames} helperText={missingNames ? t('validation:required') : undefined} value={categoryDraft[k]} onChange={e => setCategoryDraft({ ...categoryDraft, [k]: e.target.value })} />; })}{!categoryDraft.id && <TextField select label={t('commerce:parentCategory')} value={categoryDraft.parentId ?? ''} onChange={e => setCategoryDraft({ ...categoryDraft, parentId: e.target.value || null })}>
           <MenuItem value="">{t('commerce:none')}</MenuItem>{data?.categories.filter(c => !c.parentId).map(c => <MenuItem key={c.id} value={c.id}>{categoryName(c.id)}</MenuItem>)}
         </TextField>}
         <FormControlLabel label={t('commerce:active')} control={<Checkbox checked={categoryDraft.active} onChange={(_, active) => setCategoryDraft({ ...categoryDraft, active })} />} />
       </Stack>}</DialogContent>
       <DialogActions>
         <Button onClick={() => setCategoryDraft(null)}>{t('common:cancel')}</Button>
-        <Button onClick={() => categoryDraft && store.run(() => {
-          saveProductCategory(categoryDraft, categoryDraft.id || undefined);
-          setCategoryDraft(null);
-        })}>{t('common:save')}</Button>
+        <Button onClick={() => {
+          if (!categoryDraft) return;
+          setCategorySubmitted(true);
+          if (!categoryDraft.nameFr.trim() && !categoryDraft.nameEn.trim()) {
+            focusFirstInvalidField();
+            return;
+          }
+          store.run(() => {
+            saveProductCategory(categoryDraft, categoryDraft.id || undefined);
+            setCategoryDraft(null);
+            setCategorySubmitted(false);
+          });
+        }}>{t('common:save')}</Button>
       </DialogActions>
     </Dialog>
     <ConfirmAction error={store.message} open={!!disable} onClose={() => setDisable(null)} onConfirm={() => disable && store.run(() => {

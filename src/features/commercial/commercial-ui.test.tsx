@@ -58,9 +58,15 @@ it('validates an empty document without writing and offers dynamic lines', () =>
 
   const dialog = screen.getByRole('dialog');
 
+  fireEvent.change(within(dialog).getByLabelText(/Date/), { target: { value: '' } });
+
   fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
 
-  expect(within(dialog).getByText(/Vérifiez le client/).textContent).toContain('Vérifiez le client');
+  expect(within(dialog).getByLabelText(/Client/).getAttribute('aria-invalid')).toBe('true');
+  expect(within(dialog).getByLabelText(/Véhicule/).getAttribute('aria-invalid')).toBe('true');
+  expect(within(dialog).getByLabelText(/Date/).getAttribute('aria-invalid')).toBe('true');
+  expect(within(dialog).getByRole('button', { name: 'Ajouter une ligne' }).getAttribute('aria-invalid')).toBe('true');
+  expect(within(dialog).getByLabelText(/Client/)).toBe(document.activeElement);
 
   expect(commercialRepository.read().documents).toHaveLength(0);
 

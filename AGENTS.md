@@ -379,3 +379,21 @@ Tous les futurs modules ViCarTech doivent suivre l’architecture hybride MariaD
 - **Sécurité des migrations et tests** : privilégier les migrations additives ; ne pas exécuter `migrate:fresh`, `db:wipe`, `truncate` ou de suppressions destructrices sur les données existantes. Tester sur une base isolée les colonnes SQL, les documents JSON, leur validation et évolution, les mises à jour imbriquées, les relations et les reprises d’import. Vérifier la compatibilité MariaDB avant déploiement.
 
 Référence détaillée : `docs/hybrid-data-architecture.md` dans le dépôt `garagetech-frontend` (accessible depuis le backend par `../garagetech-frontend/docs/hybrid-data-architecture.md`).
+
+## 16. RÈGLE OBLIGATOIRE — BUILD, DÉPLOIEMENT ET VÉRIFICATION OFFICE
+
+Après chaque correction, modification ou ajout ViCarTech, terminer les étapes pertinentes jusqu’à la vérification dans l’application déployée. Ne pas déclarer une correction terminée sur la seule base des tests locaux.
+
+- Exécuter les tests ciblés et corriger les échecs.
+- Pour toute modification React, exécuter `npm run build` depuis ce dépôt.
+- Déployer le build React OFFICE dans `/home/vitalie/Projects/garagetech-backend/.private/office/frontend/` après compilation réussie. Cette source est montée en lecture seule par la Gateway; confirmer le mode de service dans le Compose OFFICE avant d’agir.
+- Pour toute modification backend, reconstruire et redémarrer uniquement les services concernés, sans supprimer de volumes ni réinitialiser de données.
+- Vérifier la Gateway, les services concernés, la version réellement servie sur `https://localhost:8443` et le parcours fonctionnel réel lorsque l’accès le permet.
+- Préserver les données existantes. Ne jamais utiliser `docker compose down -v`, ni modifier HOME, A ou B sans demande explicite. Ne pas créer de commit ou push automatiquement.
+- Si une permission, une configuration ou un outil manque, ne pas simuler l’étape. Indiquer clairement l’état de chaque étape et fournir la commande exacte nécessaire pour lever le blocage.
+
+Chaque compte rendu final doit préciser : correction effectuée, tests réussis, compilation réussie, déploiement Docker effectué, fonctionnalité vérifiée dans l’application déployée et préservation des données existantes, chacun avec OUI/NON et la raison en cas de NON.
+
+## 17. VALIDATION INDIVIDUELLE DES FORMULAIRES
+
+Tous les formulaires ViCarTech doivent afficher les erreurs sur les champs concernés avec les mécanismes natifs Material UI (`required`, `error` et `helperText`, ou les équivalents du composant). Afficher simultanément les erreurs après la soumission, garder les champs neutres à l’ouverture, conserver les valeurs saisies, et effacer l’erreur d’un champ dès que sa valeur est corrigée. Les champs obligatoires doivent être signalés dans leur libellé. À l’échec, faire défiler et placer le focus sur le premier champ invalide; ouvrir la section repliée qui le contient si nécessaire. Mapper les erreurs de validation serveur 400/422 à leurs champs et garder les erreurs de connexion, authentification, permission et serveur dans un message général. Tous les messages doivent passer par les traductions français/anglais. Toute modification doit avoir des tests ciblés couvrant ouverture, soumission invalide, correction, conservation des valeurs et soumission valide, puis respecter les étapes de build et de déploiement OFFICE ci-dessus.

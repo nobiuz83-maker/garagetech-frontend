@@ -1,5 +1,7 @@
 {
   "required": "Ce champ est obligatoire.",
+  "serverField": "Vérifiez la valeur saisie pour ce champ.",
+  "amount": "Saisissez un montant valide.",
   "year": "Saisissez une année entre {{min}} et {{max}}.",
   "email": "Saisissez une adresse courriel valide."
 }

@@ -17,10 +17,11 @@ const fixtures = vi.hoisted(() => ({
   },
   getInvoice: vi.fn(), downloadPdf: vi.fn(), issueInvoice: vi.fn(), recordPayment: vi.fn(),
   previewInvoice: vi.fn(), buildPdf: vi.fn(),
+  loadInterventions: vi.fn(),
 }));
 
 vi.mock('react-i18next', async (importOriginal) => ({ ...await importOriginal<typeof import('react-i18next')>(), useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en-CA' } }) }));
-vi.mock('../interventions/intervention.repository', () => ({ loadApiInterventions: vi.fn().mockResolvedValue([{
+vi.mock('../interventions/intervention.repository', () => ({ loadApiInterventions: fixtures.loadInterventions.mockImplementation(async () => [{
   id: fixtures.invoice.interventionId, clientId: 'client', vehicleId: 'vehicle', startDate: '2026-11-17', description: 'Inspection',
 }]) }));
 vi.mock('../clients/client.storage', () => ({ getClients: () => [{ id: 'client', firstName: 'Ada', lastName: 'Test' }] }));
@@ -51,7 +52,7 @@ function InterventionRouteProbe() {
 it('opens the selected intervention edit route without issuing an invoice', async () => {
   fixtures.previewInvoice.mockResolvedValue({ ...fixtures.invoice, previewHash: 'a'.repeat(64) });
   fixtures.buildPdf.mockResolvedValue({ output: () => new Blob(['%PDF-']) });
-  vi.stubGlobal('URL', { ...URL, createObjectURL: () => 'blob:invoice-test', revokeObjectURL: vi.fn() });
+  vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: () => 'blob:invoice-test', revokeObjectURL: vi.fn() }));
   const user = userEvent.setup();
   render(<MemoryRouter initialEntries={['/invoices']}><Routes>
     <Route path="/invoices" element={<ServerBillingPage kind="invoice" />} />
@@ -75,6 +76,27 @@ it('restores the intervention by UUID after returning to invoices', async () => 
   expect(selectedIntervention.textContent).toContain('Inspection');
 });
 
+it('reloads the selected intervention from the server after returning from editing', async () => {
+  const user = userEvent.setup();
+  render(<MemoryRouter initialEntries={['/invoices?interventionId=' + fixtures.invoice.interventionId]}><Routes>
+    <Route path="/invoices" element={<ServerBillingPage kind="invoice" />} />
+    <Route path="/interventions/:interventionId/edit" element={<InterventionRouteProbe />} />
+  </Routes></MemoryRouter>);
+  const loadedIntervention = {
+    id: fixtures.invoice.interventionId, clientId: 'client', vehicleId: 'vehicle', startDate: '2026-11-17', description: 'Corrected inspection',
+  };
+  fixtures.loadInterventions
+    .mockResolvedValueOnce([{ ...loadedIntervention, description: 'Inspection' }])
+    .mockResolvedValueOnce([loadedIntervention]);
+  const selectedIntervention = await screen.findByRole('combobox', { name: 'interventionId' });
+  await user.click(selectedIntervention);
+  await user.click(await screen.findByRole('option', { name: /Inspection/ }));
+  await user.click(screen.getByRole('button', { name: 'preview' }));
+  const draftDialog = await screen.findByRole('dialog', { name: 'pdf.draftTitle' });
+  await user.click(within(draftDialog).getByRole('button', { name: 'returnToIntervention' }));
+  expect(await screen.findByText(`Editing ${fixtures.invoice.interventionId}`)).toBeTruthy();
+});
+
 it('reads the issued invoice from the server before downloading its PDF', async () => {
   fixtures.getInvoice.mockResolvedValue(fixtures.invoice);
   const user = userEvent.setup();
@@ -92,7 +114,7 @@ it('previews without issuing, then requires confirmation before creating an invo
   fixtures.getInvoice.mockResolvedValue(fixtures.invoice);
   fixtures.previewInvoice.mockResolvedValue({ ...fixtures.invoice, previewHash: 'a'.repeat(64) });
   fixtures.buildPdf.mockResolvedValue({ output: () => new Blob(['%PDF-']) });
-  vi.stubGlobal('URL', { ...URL, createObjectURL: () => 'blob:invoice-test', revokeObjectURL: vi.fn() });
+  vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: () => 'blob:invoice-test', revokeObjectURL: vi.fn() }));
   const user = userEvent.setup();
   renderBillingPage('invoice');
   await user.click(await screen.findByRole('combobox', { name: 'interventionId' }));

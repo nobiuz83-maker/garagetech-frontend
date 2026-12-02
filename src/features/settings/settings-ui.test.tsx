@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import i18n from '../../app/i18n';
 import { createTestStorage } from '../../test/storage';
@@ -22,7 +23,8 @@ async function selectOwner(user: ReturnType<typeof userEvent.setup>, dialog: HTM
 }
 it('renders all six tabs, saves garage and independent tax settings, and switches language immediately', async () => {
   const user = userEvent.setup(); const view = render(<SettingsPage />);
-  expect(screen.getAllByRole('tab')).toHaveLength(7);
+  expect(screen.getAllByRole('tab')).toHaveLength(8);
+  expect(screen.getByRole('tab', { name: 'Notifications' })).toBeTruthy();
   expect((screen.getByLabelText(/Nom commercial/) as HTMLInputElement).value).toBe('ViCarTech');
   await user.type(screen.getByLabelText(/Nom légal/), 'ViCarTech Inc.');
   await user.click(screen.getByRole('button', { name: 'Enregistrer les paramètres' }));
@@ -82,7 +84,7 @@ it('suggests end times from service duration and requires confirmation before re
 it('loads rates into an intervention, accepts actual minutes and preserves its charges after pricing changes', async () => {
   owner(); const settings = getSettings(); settings.garage.legalName='Ada Test'; settings.generalHourlyRateCents = 12000; saveSettings(settings);
   saveServicePricing({ ...getServicePricing(serviceId), estimatedMinutes: 45 });
-  const user = userEvent.setup(); const view = render(<InterventionsPage />);
+  const user = userEvent.setup(); const view = render(<MemoryRouter><InterventionsPage /></MemoryRouter>);
   await user.click(screen.getByRole('button', { name: 'Ajouter une intervention' })); const dialog = screen.getByRole('dialog'); await selectOwner(user, dialog);
   await user.type(within(dialog).getByRole('combobox', { name: /Type de service/ }), 'Engine oil change');
   await user.click(await screen.findByRole('option', { name: "Changement d'huile moteur" }));
@@ -93,7 +95,7 @@ it('loads rates into an intervention, accepts actual minutes and preserves its c
   await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
   expect(calculateCosts(getInterventions()[0]).laborCost).toBe(50);
   saveServicePricing({ ...getServicePricing(serviceId), hourlyRateCents: 30000 });
-  view.unmount(); render(<InterventionsPage />);
+  view.unmount(); render(<MemoryRouter><InterventionsPage /></MemoryRouter>);
   await user.click(screen.getByRole('button', { name: 'Modifier' }));
   expect((within(screen.getByRole('dialog')).getByLabelText('Tarif horaire appliqué (CAD/h)') as HTMLInputElement).value).toBe('100.00');
   expect(calculateCosts(getInterventions()[0]).laborCost).toBe(50);

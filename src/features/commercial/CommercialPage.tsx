@@ -16,6 +16,7 @@ import DocumentEditor from './DocumentEditor';
 import { workOrderStock, workOrderReservedUnits as reservationUnits, workOrderConsumedUnits as consumedUnits } from './commercial.stock';
 import { printCommercialDocument, printPaymentReceipt, printCreditNote, creditNoteDocument, paymentReceiptDocument } from './commercial.print';
 import { isInterventionApiEnabled } from '../interventions/intervention.repository';
+import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
 import ServerBillingPage from './ServerBillingPage';
 export default function CommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
   if (isInterventionApiEnabled && (kind === 'invoice' || kind === 'payments')) return <ServerBillingPage kind={kind} />;
@@ -64,8 +65,18 @@ function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
   const [progress, setProgress] = useState({ diagnosis: '', performedWork: '', actualMinutes: 0, recommendations: '', technician: '', internalNotes: '' });
 
   const [creditQuantities, setCreditQuantities] = useState<Record<string, number>>({});
+  const [submittedAction, setSubmittedAction] = useState(false);
 
   const [confirmation, setConfirmation] = useState<{ label: string; run: () => void } | null>(null);
+
+  const actionFieldErrors = {
+    invoiceId: ['payment', 'refund'].includes(action) && !invoiceId,
+    paymentId: action === 'refund' && !paymentId,
+    amount: ['payment', 'refund'].includes(action) && (!Number.isSafeInteger(amount) || (amount ?? 0) <= 0),
+    date: ['payment', 'refund'].includes(action) && !date,
+    name: action === 'approve' && !name.trim(),
+    comment: ['revise', 'credit', 'progress', 'refund'].includes(action) && !comment.trim(),
+  };
 
   useEffect(() => {
     const update = () => refresh(n => n + 1);
@@ -81,6 +92,10 @@ function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (submittedAction && Object.values(actionFieldErrors).some(Boolean)) focusFirstInvalidField();
+  }, [submittedAction, action, invoiceId, paymentId, amount, date, name, comment]);
+
   void tick;
 
   let state;
@@ -92,7 +107,6 @@ function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
   }
 
   const detail = state.documents.find(d => d.id === detailId);
-
   const run = async (fn: () => unknown) => {
     try {
       await fn();
@@ -399,7 +413,7 @@ function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
 
     </Dialog>
 
-    <Dialog open={!!action} fullWidth maxWidth="sm">
+    <Dialog open={!!action} fullWidth maxWidth="sm" onClose={() => { setAction(''); setSubmittedAction(false); }}>
 
       <DialogTitle>{t(action)}</DialogTitle>
 
@@ -407,7 +421,7 @@ function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
         {error && <Alert severity="error">{t(`errors.${error}`, { defaultValue: t('errors.operationFailed') })}</Alert>}
 
         <Stack spacing={2} sx={{ pt: 1 }}>
-          {action === 'approve' && <><Alert severity="info">{t('approvalHint')}</Alert><TextField required label={t('approver')} value={name} onChange={e => setName(e.target.value)} /><TextField select label={t('method')} value={method} onChange={e => setMethod(e.target.value)}>{approvalMethods.map(m => <MenuItem key={m} value={m}>{t(`approvalMethods.${m}`)}</MenuItem>)}</TextField><TextField label={t('proof')} value={proof} onChange={e => setProof(e.target.value)} /></>}
+          {action === 'approve' && <><Alert severity="info">{t('approvalHint')}</Alert><TextField required label={t('approver')} error={submittedAction && actionFieldErrors.name} helperText={submittedAction && actionFieldErrors.name ? t('validation:required') : undefined} value={name} onChange={e => setName(e.target.value)} /><TextField select label={t('method')} value={method} onChange={e => setMethod(e.target.value)}>{approvalMethods.map(m => <MenuItem key={m} value={m}>{t(`approvalMethods.${m}`)}</MenuItem>)}</TextField><TextField label={t('proof')} value={proof} onChange={e => setProof(e.target.value)} /></>}
           {['payment', 'refund'].includes(action) && <>
             <Autocomplete openText={t('open')} closeText={t('close')} clearText={t('clear')} noOptionsText={t('empty')} options={state.documents.filter(d => d.kind === 'invoice' && d.status !== 'draft')} value={state.documents.find(d => d.id === invoiceId) ?? null} getOptionLabel={d => d.number} onChange={(_, d) => {
               setInvoiceId(d?.id ?? '');
@@ -415,14 +429,14 @@ function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
               setPaymentId('');
 
               setCreditId('');
-            }} renderInput={p => <TextField {...p} label={t('invoice')} />} />
-            {action === 'refund' && <><TextField select label={t('originalPayment')} value={paymentId} onChange={e => setPaymentId(e.target.value)}>{state.payments.filter(p => p.invoiceId === invoiceId).map(p => <MenuItem key={p.id} value={p.id}>{p.date} · {formatCurrency(p.amountCents / 100)} · {p.reference}</MenuItem>)}</TextField><TextField select label={t('credit')} value={creditId} onChange={e => setCreditId(e.target.value)}>{state.creditNotes.filter(c => c.invoiceId === invoiceId).map(c => <MenuItem key={c.id} value={c.id}>{c.number}</MenuItem>)}</TextField></>}
-            <MoneyField label={t('amount')} value={amount} onChange={setAmount} /><TextField type="date" label={t('date')} slotProps={{ inputLabel: { shrink: true } }} value={date} onChange={e => setDate(e.target.value)} /><TextField select label={t('method')} value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}>{paymentMethods.map(m => <MenuItem key={m} value={m}>{t(`methods.${m}`)}</MenuItem>)}</TextField><TextField label={t('reference')} value={reference} onChange={e => setReference(e.target.value)} /><TextField label={t('actor')} value={actor} onChange={e => setActor(e.target.value)} />
+            }} renderInput={p => <TextField {...p} required error={submittedAction && actionFieldErrors.invoiceId} helperText={submittedAction && actionFieldErrors.invoiceId ? t('validation:required') : undefined} label={t('invoice')} />} />
+            {action === 'refund' && <><TextField required select error={submittedAction && actionFieldErrors.paymentId} helperText={submittedAction && actionFieldErrors.paymentId ? t('validation:required') : undefined} label={t('originalPayment')} value={paymentId} onChange={e => setPaymentId(e.target.value)}>{state.payments.filter(p => p.invoiceId === invoiceId).map(p => <MenuItem key={p.id} value={p.id}>{p.date} · {formatCurrency(p.amountCents / 100)} · {p.reference}</MenuItem>)}</TextField><TextField select label={t('credit')} value={creditId} onChange={e => setCreditId(e.target.value)}>{state.creditNotes.filter(c => c.invoiceId === invoiceId).map(c => <MenuItem key={c.id} value={c.id}>{c.number}</MenuItem>)}</TextField></>}
+            <MoneyField required error={submittedAction && actionFieldErrors.amount} helperText={submittedAction && actionFieldErrors.amount ? t('validation:amount') : undefined} label={t('amount')} value={amount} onChange={setAmount} /><TextField required error={submittedAction && actionFieldErrors.date} helperText={submittedAction && actionFieldErrors.date ? t('validation:required') : undefined} type="date" label={t('date')} slotProps={{ inputLabel: { shrink: true } }} value={date} onChange={e => setDate(e.target.value)} /><TextField select label={t('method')} value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}>{paymentMethods.map(m => <MenuItem key={m} value={m}>{t(`methods.${m}`)}</MenuItem>)}</TextField><TextField label={t('reference')} value={reference} onChange={e => setReference(e.target.value)} /><TextField label={t('actor')} value={actor} onChange={e => setActor(e.target.value)} />
           </>}
           {action === 'credit' && <><Alert severity="info">{t('fullCreditHint')}</Alert>{detail?.lines.map(l => <TextField key={l.id} label={l.description} type="number" value={creditQuantities[l.id] ?? 0} onChange={e => setCreditQuantities({ ...creditQuantities, [l.id]: Number(e.target.value) })} />)}</>}
           {action === 'progress' && (['diagnosis', 'performedWork', 'actualMinutes', 'recommendations', 'technician', 'internalNotes'] as const).map(k => <TextField key={k} label={t(k)} type={k === 'actualMinutes' ? 'number' : 'text'} multiline={k !== 'actualMinutes'} value={progress[k]} onChange={e => setProgress({ ...progress, [k]: k === 'actualMinutes' ? Number(e.target.value) : e.target.value })} />)}
 
-          <TextField label={t('commentReason')} required={action !== 'payment' && action !== 'approve'} value={comment} onChange={e => setComment(e.target.value)} />
+          <TextField label={t('commentReason')} required={action !== 'payment' && action !== 'approve'} error={submittedAction && actionFieldErrors.comment} helperText={submittedAction && actionFieldErrors.comment ? t('validation:required') : undefined} value={comment} onChange={e => setComment(e.target.value)} />
 
         </Stack>
 
@@ -432,11 +446,16 @@ function LocalCommercialPage({ kind }: { kind: DocumentKind | 'payments' }) {
 
         <Button onClick={() => setAction('')}>{t('close')}</Button>
 
-        <Button onClick={() => confirm(t(action), () => {
+        <Button onClick={() => {
+          setSubmittedAction(true);
+          if (Object.values(actionFieldErrors).some(Boolean)) return;
+          confirm(t(action), () => {
           if (action === 'approve' && detail) commercialService.approve(detail.id, { name, method: method as typeof approvalMethods[number], comment, proof }); else if (action === 'revise' && detail) commercialService.revise(detail.id, comment); else if (action === 'credit' && detail) commercialService.credit(detail.id, detail.lines.filter(l => (creditQuantities[l.id] ?? 0) > 0).map(l => ({ ...l, quantity: creditQuantities[l.id] })), comment); else if (action === 'progress' && detail) commercialService.updateProgress(detail.id, progress); else if (action === 'payment') commercialService.recordPayment({ invoiceId, date, amountCents: amount ?? 0, method: paymentMethod as typeof paymentMethods[number], reference, notes: comment, actor }); else if (action === 'refund') commercialService.refund({ paymentId, creditNoteId: creditId, date, amountCents: amount ?? 0, method: paymentMethod as typeof paymentMethods[number], reference, notes: comment, actor, reason: comment });
 
           setAction('');
-        })}>{t('confirm')}</Button>
+          setSubmittedAction(false);
+          });
+        }}>{t('confirm')}</Button>
 
       </DialogActions>
 

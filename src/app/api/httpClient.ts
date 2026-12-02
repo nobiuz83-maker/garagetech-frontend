@@ -24,7 +24,7 @@ export function subscribeToSessionExpiration(listener: () => void): () => void {
   return () => { sessionExpirationListeners.delete(listener); };
 }
 
-type AuthenticationContext = "protected" | "session-check" | "login" | "logout";
+type AuthenticationContext = "protected" | "session-check" | "login" | "logout" | "public";
 
 async function responseError(response: Response, authenticationContext: AuthenticationContext): Promise<ApiError> {
   const payload = errorSchema.safeParse(await response.json().catch(() => null));
@@ -66,6 +66,7 @@ export async function requestApi(path: string, method = "GET", body?: unknown, a
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
   try {
+    const requestId = globalThis.crypto.randomUUID();
     const csrfCookie = document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="));
     const response = await fetch(`${backendUrl}${path}`, {
       method,
@@ -75,6 +76,7 @@ export async function requestApi(path: string, method = "GET", body?: unknown, a
         Accept: "application/json",
         "Accept-Language": i18n.resolvedLanguage ?? "fr-CA",
         "X-Requested-With": "XMLHttpRequest",
+        "X-Request-ID": requestId,
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(csrfCookie ? { "X-XSRF-TOKEN": decodeURIComponent(csrfCookie.slice("XSRF-TOKEN=".length)) } : {}),
         ...additionalHeaders,

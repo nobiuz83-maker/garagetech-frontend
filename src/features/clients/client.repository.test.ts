@@ -8,6 +8,10 @@ vi.mock("../../app/api/httpClient", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../app/api/httpClient")>(),
   requestApi: vi.fn(),
 }));
+vi.mock("../../app/api/companyHeaders", () => ({
+  companyHeaders: () => ({ "X-Company-ID": "b0f13a88-8631-4ef2-a7b4-e48c97719101" }),
+  companyWriteHeaders: () => ({ "X-Company-ID": "b0f13a88-8631-4ef2-a7b4-e48c97719101", "Idempotency-Key": "test-operation" }),
+}));
 
 const firstClient = {
   id: "b0f13a88-8631-4ef2-a7b4-e48c97719101",
@@ -27,7 +31,7 @@ describe("API client and vehicle snapshot", () => {
       .mockResolvedValueOnce({ data: [firstClient], meta: { current_page: 1, last_page: 2, total: 2 } })
       .mockResolvedValueOnce({ data: [secondClient], meta: { current_page: 2, last_page: 2, total: 2 } });
     await refreshClientVehicleSnapshot();
-    expect(requestApi).toHaveBeenNthCalledWith(2, "/api/v1/clients?page=2");
+    expect(requestApi).toHaveBeenNthCalledWith(2, "/api/v1/clients?page=2", "GET", undefined, "protected", { "X-Company-ID": expect.any(String) });
     expect(getClientVehicleSnapshot().clients.map((client) => client.id)).toEqual([firstClient.id, secondClient.id]);
   });
 
@@ -60,13 +64,13 @@ describe("API client and vehicle snapshot", () => {
     }, []);
     expect(requestApi).toHaveBeenNthCalledWith(1, `/api/v1/clients/${firstClient.id}`, "PUT", expect.objectContaining({
       data: { schemaVersion: 1, preferences: { language: "fr" } },
-    }));
+    }), "protected", expect.objectContaining({ "X-Company-ID": expect.any(String), "Idempotency-Key": expect.any(String) }));
     await saveApiVehicle(undefined, firstClient.id, {
       make: "Toyota", model: "Corolla", year: 2020, vin: "", licensePlate: "",
       data: { schemaVersion: 1, engine: { engineCode: "ABC" }, legacyProperties: { archived: true } },
     });
     expect(requestApi).toHaveBeenCalledWith("/api/v1/vehicles", "POST", expect.objectContaining({
       data: { schemaVersion: 1, engine: { engineCode: "ABC" } },
-    }));
+    }), "protected", expect.objectContaining({ "X-Company-ID": expect.any(String), "Idempotency-Key": expect.any(String) }));
   });
 });

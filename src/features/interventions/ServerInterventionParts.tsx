@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../app/api/httpClient';
 import { completeWorkflowOperation, prepareWorkflowOperation } from '../../app/api/pendingWorkflowOperation';
 import { getErrorKey } from '../../app/i18n/errors';
+import { focusFirstInvalidField, mapApiValidationErrors } from '../../app/forms/fieldValidation';
 import { formatCurrency } from '../../app/i18n/formatters';
 import { units } from '../inventory/inventory.math';
 import { sumCents } from '../settings/money';
@@ -20,6 +21,15 @@ export default function ServerInterventionParts({ interventionId, laborCents }: 
   const [confirmation, setConfirmation] = useState<'consume' | string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const productFieldError = !productId ? 'validation:required' : fieldErrors.productId;
+  const quantityFieldError = !units(quantity) ? 'validation:required' : fieldErrors.quantity;
+  const reasonFieldError = !reason.trim() ? 'validation:required' : fieldErrors.reason;
+
+  useEffect(() => {
+    if (submitted) focusFirstInvalidField();
+  }, [submitted, productFieldError, quantityFieldError, reasonFieldError]);
 
   useEffect(() => {
     let active = true;
@@ -42,12 +52,14 @@ export default function ServerInterventionParts({ interventionId, laborCents }: 
     try {
       if (confirmation === 'consume') {
         const quantityUnits = units(quantity);
-        if (!productId || !quantityUnits) throw new Error('Invalid quantity.');
+        setSubmitted(true);
+        if (productFieldError || quantityFieldError) return;
         operation = 'inventory.consume';
         const pending = await prepareWorkflowOperation(operation, JSON.stringify({ interventionId, productId, quantityUnits }));
         await consumeServerPart(interventionId, pending.id, pending.key, productId, quantityUnits, pending.key);
       } else {
-        if (!reason.trim()) throw new Error('A reason is required.');
+        setSubmitted(true);
+        if (reasonFieldError) return;
         operation = 'inventory.reverse';
         const pending = await prepareWorkflowOperation(operation, JSON.stringify({ interventionId, lineId: confirmation, reason: reason.trim() }));
         await reverseServerPart(interventionId, confirmation, pending.id, reason.trim(), pending.key);
@@ -56,6 +68,8 @@ export default function ServerInterventionParts({ interventionId, laborCents }: 
       await refresh(); completeWorkflowOperation(operation);
       setQuantity(''); setReason(''); setConfirmation(null);
     } catch (cause) {
+      const mappedErrors = mapApiValidationErrors(cause, ['productId', 'quantity', 'reason']);
+      if (Object.keys(mappedErrors).length) setFieldErrors(mappedErrors);
       if (!saved && operation && cause instanceof ApiError && cause.status >= 400 && cause.status < 500 && cause.status !== 409) completeWorkflowOperation(operation);
       const message = cause instanceof Error ? cause.message : '';
       setError(message === 'pendingOperation' ? 'commercial:pendingOperation' : getErrorKey(cause, 'api:requestFailed'));
@@ -70,15 +84,15 @@ export default function ServerInterventionParts({ interventionId, laborCents }: 
       {!line.reversedAt && <Button disabled={busy} onClick={() => { setReason(''); setConfirmation(line.id); }}>{t('commerce:serverReverse')}</Button>}
     </Stack>)}
     <Typography>{t('service:partsCost')}: {formatCurrency(sumCents(lines.filter(line => !line.reversedAt).map(line => line.totalCents)) / 100)} · {t('service:subtotal')}: {formatCurrency(sumCents([laborCents, ...lines.filter(line => !line.reversedAt).map(line => line.totalCents)]) / 100)}</Typography>
-    <TextField select label={t('commerce:product')} value={productId} onChange={event => setProductId(event.target.value)}>
+    <TextField required select label={t('commerce:product')} value={productId} error={submitted && !!productFieldError} helperText={submitted && productFieldError ? t(productFieldError) : undefined} onChange={event => { setProductId(event.target.value); setFieldErrors(current => ({ ...current, productId: '' })); }}>
       {products.map(product => <MenuItem key={product.id} value={product.id}>{product.sku} · {product.nameFr} · {t('commerce:available')}: {product.availableUnits / 1000}</MenuItem>)}
     </TextField>
-    <TextField label={t('commerce:quantity')} value={quantity} onChange={event => setQuantity(event.target.value)} />
-    <Button disabled={busy || !productId || !quantity} onClick={() => setConfirmation('consume')}>{t('commerce:serverConsume')}</Button>
+    <TextField required label={t('commerce:quantity')} value={quantity} error={submitted && !!quantityFieldError} helperText={submitted && quantityFieldError ? t(quantityFieldError) : undefined} onChange={event => { setQuantity(event.target.value); setFieldErrors(current => ({ ...current, quantity: '' })); }} />
+    <Button disabled={busy} onClick={() => { setSubmitted(true); if (productFieldError || quantityFieldError) return; setConfirmation('consume'); }}>{t('commerce:serverConsume')}</Button>
     <Dialog open={!!confirmation} onClose={() => setConfirmation(null)}>
       <DialogTitle>{t(confirmation === 'consume' ? 'commerce:serverConfirmConsume' : 'commerce:serverConfirmReverse')}</DialogTitle>
-      {confirmation !== 'consume' && <DialogContent><TextField label={t('commerce:reason')} value={reason} onChange={event => setReason(event.target.value)} /></DialogContent>}
-      <DialogActions><Button onClick={() => setConfirmation(null)}>{t('common:cancel')}</Button><Button disabled={busy || (confirmation !== 'consume' && !reason.trim())} onClick={() => void confirmOperation()}>{t('commercial:confirm')}</Button></DialogActions>
+      {confirmation !== 'consume' && <DialogContent><TextField required label={t('commerce:reason')} value={reason} error={submitted && !!reasonFieldError} helperText={submitted && reasonFieldError ? t(reasonFieldError) : undefined} onChange={event => { setReason(event.target.value); setFieldErrors(current => ({ ...current, reason: '' })); }} /></DialogContent>}
+      <DialogActions><Button onClick={() => { setConfirmation(null); setSubmitted(false); }}>{t('common:cancel')}</Button><Button disabled={busy} onClick={() => void confirmOperation()}>{t('commercial:confirm')}</Button></DialogActions>
     </Dialog>
   </Stack>;
 }

@@ -9,6 +9,7 @@ import { getInterventions } from '../service/service.storage';
 import { getAppointmentSnapshot, replaceAppointmentSnapshot } from './appointment.snapshot';
 import { appointmentSchema, appointmentScheduleSchema } from './appointment.schema';
 import { validateAppointmentInput } from './appointment.validation';
+import { companyHeaders, companyWriteHeaders } from '../../app/api/companyHeaders';
 
 const apiAppointmentSchema = appointmentSchema.safeExtend({ version: z.number().int().positive() });
 const collectionSchema = z.object({ data: z.array(apiAppointmentSchema), meta: z.object({
@@ -22,7 +23,7 @@ export async function refreshAppointmentSnapshot(): Promise<void> {
   let lastPage = 1;
   let expectedTotal: number | undefined;
   do {
-    const response = collectionSchema.safeParse(await requestApi(`/api/v1/appointments?page=${page}`));
+    const response = collectionSchema.safeParse(await requestApi(`/api/v1/appointments?page=${page}`, 'GET', undefined, 'protected', companyHeaders()));
     if (!response.success) throw new ApiError(200, 'api:invalidResponse');
     const { data, meta } = response.data;
     if (meta.current_page !== page || (expectedTotal !== undefined && (meta.total !== expectedTotal || meta.last_page !== lastPage))) throw new ApiError(200, 'api:invalidResponse');
@@ -32,7 +33,7 @@ export async function refreshAppointmentSnapshot(): Promise<void> {
     page += 1;
   } while (page <= lastPage);
   if (records.length !== expectedTotal || new Set(records.map((appointment) => appointment.id)).size !== records.length) throw new ApiError(200, 'api:invalidResponse');
-  const schedule = scheduleResponseSchema.safeParse(await requestApi('/api/v1/appointment-schedule'));
+  const schedule = scheduleResponseSchema.safeParse(await requestApi('/api/v1/appointment-schedule', 'GET', undefined, 'protected', companyHeaders()));
   if (!schedule.success) throw new ApiError(200, 'api:invalidResponse');
   replaceAppointmentSnapshot(records, schedule.data.data?.schedule ?? null);
 }
@@ -43,20 +44,20 @@ export async function saveApiAppointment(input: AppointmentInput, identifier?: s
   const { clientId, vehicleId, date, startTime, endTime, status, serviceType, serviceId, description, notes, address, addressDetails } = normalized;
   await requestApi(identifier ? `/api/v1/appointments/${identifier}` : '/api/v1/appointments', identifier ? 'PUT' : 'POST', {
     clientId, vehicleId, date, startTime, endTime, status, serviceType, serviceId: serviceId ?? null,
-    description, notes, address, addressDetails: addressDetails ?? null, ...(existing ? { version: existing.version } : {}),
-  });
+    description, notes, address, addressDetails: addressDetails ?? null, ...(normalized.notificationDetails ? { notificationDetails: normalized.notificationDetails } : {}), ...(existing ? { version: existing.version } : {}),
+  }, 'protected', companyWriteHeaders());
   await refreshAppointmentSnapshot();
 }
 
 export async function cancelApiAppointment(identifier: string): Promise<void> {
-  await requestApi(`/api/v1/appointments/${identifier}/cancel`, 'POST', { version: appointmentVersion(identifier) });
+  await requestApi(`/api/v1/appointments/${identifier}/cancel`, 'POST', { version: appointmentVersion(identifier) }, 'protected', companyWriteHeaders());
   await refreshAppointmentSnapshot();
 }
 
 export async function archiveApiAppointment(identifier: string): Promise<void> {
   if (getInterventions().some((intervention) => intervention.appointmentId === identifier)) throw new Error('linked');
   assertAppointmentHasNoLocalReferences(identifier);
-  await requestApi(`/api/v1/appointments/${identifier}`, 'DELETE', { version: appointmentVersion(identifier) });
+  await requestApi(`/api/v1/appointments/${identifier}`, 'DELETE', { version: appointmentVersion(identifier) }, 'protected', companyWriteHeaders());
   await refreshAppointmentSnapshot();
 }
 
@@ -67,7 +68,7 @@ function appointmentVersion(identifier: string): number {
 }
 
 export async function saveApiAppointmentSchedule(schedule: GarageSettings['appointments']): Promise<void> {
-  const response = await requestApi('/api/v1/appointment-schedule', 'PUT', { schemaVersion: 1, schedule });
+  const response = await requestApi('/api/v1/appointment-schedule', 'PUT', { schemaVersion: 1, schedule }, 'protected', companyWriteHeaders());
   const parsed = scheduleResponseSchema.safeParse(response);
   if (!parsed.success) throw new ApiError(200, 'api:invalidResponse');
   replaceAppointmentSnapshot(getAppointmentSnapshot(), parsed.data.data?.schedule ?? null);
@@ -121,7 +122,7 @@ export async function importLocalAppointments(): Promise<AppointmentImportReport
   const vehicles = new Map(getVehicles().map((vehicle) => [vehicle.id, vehicle.clientId]));
   if (records.data.some((appointment) => !clientIds.has(appointment.clientId) || vehicles.get(appointment.vehicleId) !== appointment.clientId)) throw new ApiError(0, 'api:unresolvedReferences');
   const backupFileName = saveAppointmentBackup(originals);
-  const response = await requestApi('/api/v1/appointments/import', 'POST', { appointments: originals });
+  const response = await requestApi('/api/v1/appointments/import', 'POST', { appointments: originals }, 'protected', companyWriteHeaders());
   const report = z.object({ data: z.object({ createdAppointments: z.number().int().nonnegative(), skippedAppointments: z.number().int().nonnegative() }) }).safeParse(response);
   if (!report.success) throw new ApiError(200, 'api:invalidResponse');
   await refreshAppointmentSnapshot();

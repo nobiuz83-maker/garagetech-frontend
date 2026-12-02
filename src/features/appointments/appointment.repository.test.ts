@@ -9,6 +9,10 @@ import { clearAppointmentSnapshot, getAppointmentSnapshot, replaceAppointmentSna
 import { importLocalAppointments, refreshAppointmentSnapshot, saveApiAppointment } from './appointment.repository';
 
 vi.mock('../../app/api/httpClient', async (importOriginal) => ({ ...await importOriginal<typeof import('../../app/api/httpClient')>(), requestApi: vi.fn() }));
+vi.mock('../../app/api/companyHeaders', () => ({
+  companyHeaders: () => ({ 'X-Company-ID': 'c18b0532-89cd-4df3-8c0a-172246f99101' }),
+  companyWriteHeaders: () => ({ 'X-Company-ID': 'c18b0532-89cd-4df3-8c0a-172246f99101', 'Idempotency-Key': 'test-operation' }),
+}));
 vi.mock('../../app/api/clientVehicleSnapshot', async (importOriginal) => ({ ...await importOriginal<typeof import('../../app/api/clientVehicleSnapshot')>(), isClientApiEnabled: true }));
 vi.mock('./appointment.snapshot', async (importOriginal) => ({ ...await importOriginal<typeof import('./appointment.snapshot')>(), isAppointmentApiEnabled: true }));
 
@@ -42,7 +46,7 @@ describe('Appointment API repository', () => {
       .mockResolvedValueOnce(collection([{ ...appointment, description: 'Updated', version: 2 }]))
       .mockResolvedValueOnce({ data: null });
     await saveApiAppointment({ ...appointment, description: 'Updated' }, appointment.id);
-    expect(requestApi).toHaveBeenNthCalledWith(1, `/api/v1/appointments/${appointment.id}`, 'PUT', expect.objectContaining({ version: 1, description: 'Updated' }));
+    expect(requestApi).toHaveBeenNthCalledWith(1, `/api/v1/appointments/${appointment.id}`, 'PUT', expect.objectContaining({ version: 1, description: 'Updated' }), 'protected', expect.objectContaining({ 'X-Company-ID': expect.any(String), 'Idempotency-Key': expect.any(String) }));
     expect(getAppointmentSnapshot()[0].description).toBe('Updated');
     expect(getAppointmentSnapshot()[0].version).toBe(2);
     expect(localStorage.getItem('garagetech.appointments')).toBeNull();
@@ -54,7 +58,7 @@ describe('Appointment API repository', () => {
     vi.mocked(requestApi).mockResolvedValueOnce({ data: remoteAppointment })
       .mockResolvedValueOnce(collection([remoteAppointment])).mockResolvedValueOnce({ data: null });
     await saveApiAppointment({ ...remoteAppointment, notes: 'Updated' }, remoteAppointment.id);
-    expect(requestApi).toHaveBeenNthCalledWith(1, `/api/v1/appointments/${remoteAppointment.id}`, 'PUT', expect.objectContaining({ serviceId: 'CUSTOM_FROM_ANOTHER_BROWSER', serviceType: 'Custom work' }));
+    expect(requestApi).toHaveBeenNthCalledWith(1, `/api/v1/appointments/${remoteAppointment.id}`, 'PUT', expect.objectContaining({ serviceId: 'CUSTOM_FROM_ANOTHER_BROWSER', serviceType: 'Custom work' }), 'protected', expect.objectContaining({ 'X-Company-ID': expect.any(String), 'Idempotency-Key': expect.any(String) }));
   });
 
   it('refuses invalid associations and times before sending a request', async () => {
@@ -86,7 +90,7 @@ describe('Appointment API repository', () => {
     const report = await importLocalAppointments();
     expect(report.createdAppointments).toBe(1);
     expect(report.backupFileName).toMatch(/^vicartech-appointments-/);
-    expect(requestApi).toHaveBeenNthCalledWith(1, '/api/v1/appointments/import', 'POST', { appointments: JSON.parse(original) });
+    expect(requestApi).toHaveBeenNthCalledWith(1, '/api/v1/appointments/import', 'POST', { appointments: JSON.parse(original) }, 'protected', expect.objectContaining({ 'X-Company-ID': expect.any(String), 'Idempotency-Key': expect.any(String) }));
     expect(localStorage.getItem('garagetech.appointments')).toBe(original);
     expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledOnce();
   });

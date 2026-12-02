@@ -17,6 +17,7 @@ import { getServerInvoice, issueServerInvoice, listServerInvoices, previewServer
 import type { IssueInvoiceInput, ServerInvoice, ServerInvoiceDetail, ServerInvoicePreview } from './billing.repository';
 import { buildServerInvoicePdf, downloadServerInvoicePdf } from './commercial.pdf';
 import { paymentMethods } from './commercial.types';
+import { focusFirstInvalidField, mapApiValidationErrors } from '../../app/forms/fieldValidation';
 
 export default function ServerBillingPage({ kind }: { kind: 'invoice' | 'payments' }) {
   const { t, i18n } = useTranslation('commercial');
@@ -33,10 +34,15 @@ export default function ServerBillingPage({ kind }: { kind: 'invoice' | 'payment
   const [documentLanguage, setDocumentLanguage] = useState<'fr-CA' | 'en-CA'>(i18n.resolvedLanguage?.startsWith('en') ? 'en-CA' : 'fr-CA');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<{ invoice: ServerInvoicePreview; input: Omit<IssueInvoiceInput, 'id' | 'previewHash'> } | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [previewDifference, setPreviewDifference] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (Object.keys(fieldErrors).length) focusFirstInvalidField();
+  }, [fieldErrors]);
 
   useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
 
@@ -59,19 +65,37 @@ export default function ServerBillingPage({ kind }: { kind: 'invoice' | 'payment
     return () => { active = false; };
   }, [returningInterventionId]);
 
+  useEffect(() => {
+    if (!returningInterventionId) return;
+    const resetTimeout = window.setTimeout(() => {
+      setInterventionId('');
+      setPreview(null);
+      setPreviewDifference(null);
+      setPdfUrl(currentPdfUrl => {
+        if (currentPdfUrl) URL.revokeObjectURL(currentPdfUrl);
+        return null;
+      });
+    }, 0);
+    return () => window.clearTimeout(resetTimeout);
+  }, [returningInterventionId]);
+
   async function run(operation: () => Promise<void>) {
     if (busy) return;
     setBusy(true); setError('');
     try { await operation(); } catch (cause) {
       const message = cause instanceof Error ? cause.message : '';
       const validationCode = cause instanceof ApiError ? Object.values(cause.validationErrors).flat()[0] : undefined;
+      const serverFieldErrors = mapApiValidationErrors(cause,
+        ['interventionId', 'paymentTerms', 'amount', 'method'],
+        { intervention_id: 'interventionId', payment_terms: 'paymentTerms', amount_cents: 'amount', payment_method: 'method' });
+      if (Object.keys(serverFieldErrors).length) setFieldErrors(serverFieldErrors);
       const validationMessages: Record<string, string> = {
         SELLER_ADDRESS_REQUIRED: 'commercial:missingSellerAddress',
         PAYMENT_TERMS_REQUIRED: 'commercial:missingPaymentTerms',
         GST_NUMBER_REQUIRED: 'commercial:missingGstNumber',
         QST_NUMBER_REQUIRED: 'commercial:missingQstNumber',
       };
-      setError(validationCode && validationMessages[validationCode] ? validationMessages[validationCode]
+      setError(Object.keys(serverFieldErrors).length ? '' : validationCode && validationMessages[validationCode] ? validationMessages[validationCode]
         : ['pendingOperation', 'missingTaxNumber', 'missingPaymentTerms', 'missingSellerAddress', 'missingGstNumber', 'missingQstNumber'].includes(message) ? `commercial:${message}`
           : getErrorKey(cause, 'api:requestFailed'));
     }
@@ -246,10 +270,10 @@ export default function ServerBillingPage({ kind }: { kind: 'invoice' | 'payment
       <MenuItem value="fr-CA">Français</MenuItem><MenuItem value="en-CA">English</MenuItem>
     </TextField>
     {kind === 'invoice' && <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: { md: 'stretch' } }}>
-      <TextField select label={t('interventionId')} value={interventionId} onChange={event => setInterventionId(event.target.value)} sx={{ width: { xs: '100%', md: 'auto' }, flex: { md: 1 }, minWidth: 0 }}>
+      <TextField required select label={t('interventionId')} value={interventionId} error={Boolean(fieldErrors.interventionId)} helperText={fieldErrors.interventionId ? t(fieldErrors.interventionId) : undefined} onChange={event => { setInterventionId(event.target.value); setFieldErrors(previousErrors => Object.fromEntries(Object.entries(previousErrors).filter(([fieldName]) => fieldName !== 'interventionId'))); }} sx={{ width: { xs: '100%', md: 'auto' }, flex: { md: 1 }, minWidth: 0 }}>
         {interventions.map(intervention => <MenuItem key={intervention.id} value={intervention.id}>{intervention.startDate} · {intervention.description}</MenuItem>)}
       </TextField>
-      <TextField label={t('terms')} value={paymentTerms} onChange={event => setPaymentTerms(event.target.value)} sx={{ width: { xs: '100%', md: 'auto' }, flex: { md: 1 }, minWidth: 0 }} />
+      <TextField label={t('terms')} value={paymentTerms} error={Boolean(fieldErrors.paymentTerms)} helperText={fieldErrors.paymentTerms ? t(fieldErrors.paymentTerms) : undefined} onChange={event => { setPaymentTerms(event.target.value); setFieldErrors(previousErrors => Object.fromEntries(Object.entries(previousErrors).filter(([fieldName]) => fieldName !== 'paymentTerms'))); }} sx={{ width: { xs: '100%', md: 'auto' }, flex: { md: 1 }, minWidth: 0 }} />
       <Button variant="contained" disabled={busy || !interventionId} onClick={() => void run(previewInvoice)} sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 2 }}>{t('preview')}</Button>
       <Button variant="outlined" disabled={busy || !interventionId} onClick={() => void run(previewInvoice)} sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 2 }}>{t('issue')}</Button>
     </Stack>}
@@ -268,9 +292,9 @@ export default function ServerBillingPage({ kind }: { kind: 'invoice' | 'payment
       </Stack>
       {detail.payments.map(payment => <Typography key={payment.id}>{payment.paidAt} · {formatCurrency(payment.amountCents / 100)} · {t(`methods.${payment.method}`)}</Typography>)}
       {detail.balanceCents > 0 && <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-        <MoneyField key={`${detail.id}-${detail.paidCents}`} label={t('total')} value={amount} onChange={setAmount} />
-        <TextField select label={t('method')} value={method} onChange={event => setMethod(event.target.value)}>{paymentMethods.map(paymentMethod => <MenuItem key={paymentMethod} value={paymentMethod}>{t(`methods.${paymentMethod}`)}</MenuItem>)}</TextField>
-        <Button disabled={busy || !amount} onClick={() => void run(recordPayment)}>{t('payment')}</Button>
+        <MoneyField key={`${detail.id}-${detail.paidCents}`} required label={t('total')} value={amount} error={Boolean(fieldErrors.amount)} helperText={fieldErrors.amount ? t(fieldErrors.amount) : undefined} onChange={nextAmount => { setAmount(nextAmount); if (nextAmount && nextAmount > 0) setFieldErrors(previousErrors => Object.fromEntries(Object.entries(previousErrors).filter(([fieldName]) => fieldName !== 'amount'))); }} />
+        <TextField required select label={t('method')} value={method} error={Boolean(fieldErrors.method)} helperText={fieldErrors.method ? t(fieldErrors.method) : undefined} onChange={event => { setMethod(event.target.value); setFieldErrors(previousErrors => Object.fromEntries(Object.entries(previousErrors).filter(([fieldName]) => fieldName !== 'method'))); }}>{paymentMethods.map(paymentMethod => <MenuItem key={paymentMethod} value={paymentMethod}>{t(`methods.${paymentMethod}`)}</MenuItem>)}</TextField>
+        <Button disabled={busy} onClick={() => { if (amount === null || !Number.isSafeInteger(amount) || amount <= 0) { setFieldErrors(previousErrors => ({ ...previousErrors, amount: 'validation:required' })); return; } void run(recordPayment); }}>{t('payment')}</Button>
       </Stack>}
     </Stack>}
     <Dialog open={pdfUrl !== null} onClose={() => { setPdfUrl(null); setPreview(null); setPreviewDifference(null); }} fullWidth maxWidth="lg">

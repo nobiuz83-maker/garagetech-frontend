@@ -5,6 +5,7 @@ export const clientDocumentSchema = z.object({
   preferences: z.object({
     language: z.enum(["fr", "en"]).optional(),
     preferredContactMethod: z.enum(["sms", "email", "phone"]).optional(),
+    appointmentNotifications: z.enum(["none", "email", "sms", "both"]).optional(),
   }).optional(),
   additionalInformation: z.object({ notes: z.string().nullable().optional() }).optional(),
   legacyProperties: z.record(z.string(), z.json()).optional(),

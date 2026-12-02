@@ -8,6 +8,7 @@ import type { Client, ClientInput } from "./client.types";
 import type { VehicleInput } from "../vehicles/vehicle.types";
 import { ApiError, requestApi } from "../../app/api/httpClient";
 import { replaceClientVehicleSnapshot } from "../../app/api/clientVehicleSnapshot";
+import { companyHeaders, companyWriteHeaders } from "../../app/api/companyHeaders";
 
 const vehicleSchema = z.object({
   data: vehicleDocumentSchema.optional(),
@@ -56,7 +57,7 @@ export async function refreshClientVehicleSnapshot(): Promise<void> {
 
   do {
     const path = page === 1 ? "/api/v1/clients" : `/api/v1/clients?page=${page}`;
-    const parsed = clientCollectionSchema.safeParse(await requestApi(path));
+    const parsed = clientCollectionSchema.safeParse(await requestApi(path, 'GET', undefined, 'protected', companyHeaders()));
     if (!parsed.success) throw new ApiError(200, "api:invalidResponse");
     const { data: pageClients, meta } = parsed.data;
     if (meta) {
@@ -100,7 +101,7 @@ export async function saveApiClient(clientId: string | undefined, input: ClientI
     ...input,
     data: writableDocument(input.data),
     vehicles: vehicles.map(({ isNew, id, ...vehicle }) => ({ ...vehicle, data: writableDocument(vehicle.data), ...(!isNew ? { id } : {}) })),
-  });
+  }, 'protected', companyWriteHeaders());
   const parsed = z.object({ data: clientSchema }).safeParse(response);
   if (!parsed.success) throw new ApiError(200, "api:invalidResponse");
   await refreshClientVehicleSnapshot();
@@ -109,12 +110,12 @@ export async function saveApiClient(clientId: string | undefined, input: ClientI
 
 export async function archiveApiClient(clientId: string): Promise<void> {
   assertClientHasNoLocalReferences(clientId, getClientVehicleSnapshot().vehicles.filter((vehicle) => vehicle.clientId === clientId).map((vehicle) => vehicle.id));
-  await requestApi(`/api/v1/clients/${clientId}`, "DELETE");
+  await requestApi(`/api/v1/clients/${clientId}`, "DELETE", undefined, 'protected', companyWriteHeaders());
   await refreshClientVehicleSnapshot();
 }
 
 export async function saveApiVehicle(vehicleId: string | undefined, clientId: string, input: VehicleInput): Promise<void> {
-  await requestApi(vehicleId ? `/api/v1/vehicles/${vehicleId}` : "/api/v1/vehicles", vehicleId ? "PUT" : "POST", { ...input, data: writableDocument(input.data), clientId });
+  await requestApi(vehicleId ? `/api/v1/vehicles/${vehicleId}` : "/api/v1/vehicles", vehicleId ? "PUT" : "POST", { ...input, data: writableDocument(input.data), clientId }, 'protected', companyWriteHeaders());
   await refreshClientVehicleSnapshot();
 }
 
@@ -125,7 +126,7 @@ export async function archiveApiVehicle(vehicleId: string): Promise<void> {
     throw new Error("LAST_VEHICLE_REQUIRED");
   }
   assertVehicleHasNoLocalReferences(vehicleId);
-  await requestApi(`/api/v1/vehicles/${vehicleId}`, "DELETE");
+  await requestApi(`/api/v1/vehicles/${vehicleId}`, "DELETE", undefined, 'protected', companyWriteHeaders());
   await refreshClientVehicleSnapshot();
 }
 
@@ -163,7 +164,7 @@ export async function importLocalClientsAndVehicles(): Promise<ClientVehicleImpo
   }
   const backupFileName = saveAndDownloadLocalBackup(backup);
   // Send the originals: controlled import archives unknown properties without stripping them.
-  const response = await requestApi("/api/v1/clients/import", "POST", { clients: localClients, vehicles: localVehicles });
+  const response = await requestApi("/api/v1/clients/import", "POST", { clients: localClients, vehicles: localVehicles }, 'protected', companyWriteHeaders());
   const reportSchema = z.object({ data: z.object({
     createdClients: z.number().int().nonnegative(),
     createdVehicles: z.number().int().nonnegative(),

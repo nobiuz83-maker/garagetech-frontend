@@ -2,7 +2,7 @@ import { isClientApiEnabled } from "../../app/api/clientVehicleSnapshot";
 import { archiveApiVehicle, saveApiVehicle } from "../clients/client.repository";
 import { getErrorKey } from "../../app/i18n/errors";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Alert,
@@ -44,6 +44,7 @@ export default function VehiclesPage() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedClientId, setSelectedClientId] = useState("");
+  const [showOwnerError, setShowOwnerError] = useState(false);
 
   const [ownerDialogOpen, setOwnerDialogOpen] = useState(false);
   const [vehicleFormOpen, setVehicleFormOpen] = useState(false);
@@ -54,6 +55,16 @@ export default function VehiclesPage() {
     useState<Vehicle | null>(null);
 
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!showOwnerError) return;
+    const invalidOwnerField = document.querySelector<HTMLElement>(
+      '[aria-invalid="true"]'
+    );
+    if (!invalidOwnerField) return;
+    invalidOwnerField.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    invalidOwnerField.focus({ preventScroll: true });
+  }, [showOwnerError]);
 
   const filteredVehicles = vehicles.filter((vehicle) => {
     const owner = clients.find(
@@ -81,6 +92,7 @@ export default function VehiclesPage() {
     setError("");
     setSelectedVehicle(null);
     setSelectedClientId("");
+    setShowOwnerError(false);
     setOwnerDialogOpen(true);
   }
 
@@ -211,7 +223,12 @@ export default function VehiclesPage() {
             fullWidth
             required
             value={selectedClientId}
-            onChange={(event) => setSelectedClientId(event.target.value)}
+            error={showOwnerError && !selectedClientId}
+            helperText={showOwnerError && !selectedClientId ? t("validation:required") : undefined}
+            onChange={(event) => {
+              setSelectedClientId(event.target.value);
+              setShowOwnerError(false);
+            }}
             sx={{ mt: 1 }}
           >
             {clients.map((client) => (
@@ -230,10 +247,13 @@ export default function VehiclesPage() {
           <Button
             variant="contained"
             onClick={() => {
+              if (!selectedClientId) {
+                setShowOwnerError(true);
+                return;
+              }
               setOwnerDialogOpen(false);
               setVehicleFormOpen(true);
             }}
-            disabled={!selectedClientId}
           >
             {t("common:continue")}
           </Button>

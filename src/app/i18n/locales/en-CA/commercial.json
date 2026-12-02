@@ -71,6 +71,8 @@
   "actions": "Actions",
   "revision": "Revision",
   "required": "This field is required.",
+  "invalidField": "Check the value in this field.",
+  "linesRequired": "Add at least one service or part.",
   "payment": "Record payment",
   "refund": "Record refund",
   "credit": "Create credit note",

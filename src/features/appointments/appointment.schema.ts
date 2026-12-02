@@ -9,7 +9,7 @@ export const appointmentSchema = z.object({
   status: z.enum(appointmentStatuses), serviceId: z.string().optional(), serviceType: z.string().min(1),
   description: z.string().min(1), notes: z.string(), address: z.string(), addressDetails: addressSchema.optional(),
   createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), version: z.number().int().positive().optional(),
-  data: z.object({ schemaVersion: z.literal(1), legacyProperties: z.record(z.string(), z.unknown()).optional() }).strict().optional(),
+  data: z.object({ schemaVersion: z.literal(1), legacyProperties: z.record(z.string(), z.unknown()).optional(), notificationDetails: z.unknown().optional(), cancellationOrigin: z.enum(['client', 'garage']).optional() }).strict().optional(),
 }).refine((appointment) => appointment.endTime > appointment.startTime, { path: ['endTime'] });
 
 export const appointmentScheduleSchema = z.object({

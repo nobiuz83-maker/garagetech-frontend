@@ -32,3 +32,11 @@ export async function loadCompanySettings(): Promise<CompanySettings> {
 export async function saveCompanySettings(settings: CompanySettings): Promise<CompanySettings> {
   return parseSettings(await requestApi('/api/v1/invoices/company-settings', 'PUT', settings, 'protected', workflowHeaders(crypto.randomUUID())));
 }
+
+export async function uploadCompanyLogo(file: File, logo: string): Promise<CompanySettings> {
+  if (file.size > 500000 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    throw new ApiError(422, 'api:validation', { logo: ['LOGO_INVALID'] });
+  }
+  const current = await loadCompanySettings();
+  return saveCompanySettings({ ...current, logo });
+}

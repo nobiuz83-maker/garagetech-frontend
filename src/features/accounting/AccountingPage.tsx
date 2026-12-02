@@ -6,6 +6,7 @@ import { Alert, Box, Button, MenuItem, Paper, Stack, Table, TableBody, TableCell
 import { useTranslation } from 'react-i18next';
 import { accountingRepository, closePeriod, postEntry, reverseEntry, trialBalance } from './accounting';
 import type { AccountingState } from './accounting';
+import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
 
 export default function AccountingPage() {
   const { t, i18n } = useTranslation('accounting');
@@ -16,6 +17,16 @@ export default function AccountingPage() {
   const [date, setDate] = useState(''); const [reference, setReference] = useState('');
   const [description, setDescription] = useState(''); const [amount, setAmount] = useState('');
   const [debit, setDebit] = useState('bank'); const [credit, setCredit] = useState('capital');
+  const [journalSubmitted, setJournalSubmitted] = useState(false);
+  const journalFieldErrors = {
+    date: !date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)),
+    reference: !reference.trim(),
+    description: !description.trim(),
+    amount: !/^\d+$/.test(amount) || !Number.isSafeInteger(Number(amount)) || Number(amount) <= 0,
+    debit: debit === credit,
+    credit: debit === credit,
+  };
+  useEffect(() => { if (journalSubmitted && Object.values(journalFieldErrors).some(Boolean)) focusFirstInvalidField(); }, [journalSubmitted, date, reference, description, amount, debit, credit]);
   useEffect(() => {
     const load = () => { try { setState(accountingRepository.read()); setError(false); } catch { setError(true); } };
     load(); window.addEventListener('accounting-change', load); window.addEventListener('storage', load);
@@ -33,17 +44,17 @@ export default function AccountingPage() {
     {financeTabs.includes(tab as FinanceTab) ? <FinanceWorkspace key={tab} tab={tab as FinanceTab} /> : state && <>
       <Stack direction="row" sx={{ flexWrap: "wrap", gap: 2 }}>{fieldDate('start', start, setStart)}{fieldDate('end', end, setEnd)}</Stack>
       {tab === 'journal' && <>
-        <Box component="form" onSubmit={e => { e.preventDefault(); run(() => {
+        <Box component="form" noValidate onSubmit={e => { e.preventDefault(); setJournalSubmitted(true); if (Object.values(journalFieldErrors).some(Boolean)) return; run(() => {
           if (!/^\d+$/.test(amount) || !Number.isSafeInteger(Number(amount)) || Number(amount) <= 0 || debit === credit) throw new Error('invalid');
           postEntry({ date, reference, description, source: 'manual', actor: '', lines: [{ accountId: debit, debitCents: Number(amount), creditCents: 0 }, { accountId: credit, debitCents: 0, creditCents: Number(amount) }] });
           setReference(''); setDescription(''); setAmount('');
         }); }}>
           <Stack spacing={2}>
-            {fieldDate('date', date, setDate)}
-            <TextField required label={t('reference')} value={reference} onChange={e => setReference(e.target.value)} />
-            <TextField required label={t('description')} value={description} onChange={e => setDescription(e.target.value)} />
-            <TextField required label={t('cents')} value={amount} onChange={e => setAmount(e.target.value)} slotProps={{ htmlInput: { inputMode: 'numeric' } }} />
-            {([{ label: 'debit', value: debit, change: setDebit }, { label: 'credit', value: credit, change: setCredit }]).map(f => <TextField key={f.label} select label={t(f.label)} value={f.value} onChange={e => f.change(e.target.value)}>{state.accounts.filter(a => a.active).map(a => <MenuItem key={a.id} value={a.id}>{a.number} — {name(a.id)}</MenuItem>)}</TextField>)}
+            <TextField required type="date" label={t('date')} error={journalSubmitted && journalFieldErrors.date} helperText={journalSubmitted && journalFieldErrors.date ? t('validation:required') : undefined} value={date} onChange={e => setDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
+            <TextField required label={t('reference')} error={journalSubmitted && journalFieldErrors.reference} helperText={journalSubmitted && journalFieldErrors.reference ? t('validation:required') : undefined} value={reference} onChange={e => setReference(e.target.value)} />
+            <TextField required label={t('description')} error={journalSubmitted && journalFieldErrors.description} helperText={journalSubmitted && journalFieldErrors.description ? t('validation:required') : undefined} value={description} onChange={e => setDescription(e.target.value)} />
+            <TextField required label={t('cents')} error={journalSubmitted && journalFieldErrors.amount} helperText={journalSubmitted && journalFieldErrors.amount ? t('validation:amount') : undefined} value={amount} onChange={e => setAmount(e.target.value)} slotProps={{ htmlInput: { inputMode: 'numeric' } }} />
+            {([{ label: 'debit', value: debit, change: setDebit }, { label: 'credit', value: credit, change: setCredit }]).map(f => <TextField key={f.label} select label={t(f.label)} error={journalSubmitted && journalFieldErrors[f.label as 'debit' | 'credit']} helperText={journalSubmitted && journalFieldErrors[f.label as 'debit' | 'credit'] ? t('validation:serverField') : undefined} value={f.value} onChange={e => f.change(e.target.value)}>{state.accounts.filter(a => a.active).map(a => <MenuItem key={a.id} value={a.id}>{a.number} — {name(a.id)}</MenuItem>)}</TextField>)}
             <Button type="submit" variant="contained">{t('post')}</Button>
           </Stack>
         </Box>

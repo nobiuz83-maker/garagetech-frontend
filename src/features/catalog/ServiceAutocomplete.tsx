@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { addCustomService, getActiveServices, getServiceById, normalizeSearch, searchServices, serviceCategories, serviceName } from './catalog.storage';
+import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
+import { addCustomService, getActiveServices, getCustomServiceIssues, getServiceById, normalizeSearch, searchServices, serviceCategories, serviceName } from './catalog.storage';
 import type { CustomServiceInput, GarageService } from './catalog.types';
 
 interface Props {
@@ -9,18 +10,23 @@ interface Props {
   legacyName?: string;
   onChange: (service: GarageService | null) => void;
   error?: boolean;
+  helperText?: string;
   required?: boolean;
 }
 type Option = { kind: 'service'; service: GarageService } | { kind: 'create'; name: string } | { kind: 'legacy'; name: string };
 
-export default function ServiceAutocomplete({ serviceId, legacyName = '', onChange, error = false, required = true }: Props) {
+export default function ServiceAutocomplete({ serviceId, legacyName = '', onChange, error = false, helperText, required = true }: Props) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'fr-CA';
   const [categoryId, setCategoryId] = useState('');
   const [custom, setCustom] = useState<CustomServiceInput | null>(null);
   const [dialogError, setDialogError] = useState('');
+  const [customSubmitted, setCustomSubmitted] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [, setRevision] = useState(0);
+  useEffect(() => {
+    if (customSubmitted) focusFirstInvalidField();
+  }, [customSubmitted, custom?.nameFr, custom?.nameEn, custom?.categoryId]);
   let services: GarageService[] = [];
   let current: GarageService | undefined;
   let failed = false;
@@ -76,19 +82,23 @@ export default function ServiceAutocomplete({ serviceId, legacyName = '', onChan
         if (option?.kind === 'create') {
           setCustom({ categoryId: categoryId || 'other', nameFr: language.startsWith('fr') ? option.name : '', nameEn: language.startsWith('en') ? option.name : '' });
           setDialogError('');
+          setCustomSubmitted(false);
         } else if (option?.kind === 'service') onChange(option.service);
         else if (!option) onChange(null);
       }}
-      renderInput={params => <TextField {...params} required={required} label={t('service:serviceType')} placeholder={t('catalog:search')} error={error && !selected} helperText={error && !selected ? t('catalog:required') : selected?.kind === 'legacy' ? t('catalog:legacyHint') : undefined} />}
+      renderInput={params => <TextField {...params} required={required} label={t('service:serviceType')} placeholder={t('catalog:search')} error={error && !selected} helperText={error && !selected ? helperText ?? t('catalog:required') : selected?.kind === 'legacy' ? t('catalog:legacyHint') : undefined} />}
     />
     <Dialog open={!!custom} onClose={() => setCustom(null)} fullWidth maxWidth="sm">
       <DialogTitle>{t('catalog:add')}</DialogTitle>
       <DialogContent dividers>
         {custom && <Stack spacing={2}>
           {dialogError && <Alert severity="error">{t(`catalog:${dialogError}`)}</Alert>}
-          <TextField label={t('catalog:nameFr')} value={custom.nameFr} onChange={e => setCustom({ ...custom, nameFr: e.target.value })} />
-          <TextField label={t('catalog:nameEn')} value={custom.nameEn} onChange={e => setCustom({ ...custom, nameEn: e.target.value })} />
-          <TextField select required label={t('catalog:category')} value={custom.categoryId} onChange={e => setCustom({ ...custom, categoryId: e.target.value })}>
+          {(['nameFr', 'nameEn'] as const).map(field => {
+            const fieldIssues = customSubmitted ? getCustomServiceIssues(custom, services).filter(issue => issue.field === field) : [];
+            const helperText = fieldIssues[0]?.code;
+            return <TextField key={field} label={t(`catalog:${field}`)} error={fieldIssues.length > 0} helperText={helperText ? t(`catalog:${helperText}`) : undefined} value={custom[field]} onChange={event => { setCustom({ ...custom, [field]: event.target.value }); setDialogError(''); }} />;
+          })}
+          <TextField select required label={t('catalog:category')} value={custom.categoryId} error={customSubmitted && !serviceCategories.some(category => category.id === custom.categoryId)} helperText={customSubmitted && !serviceCategories.some(category => category.id === custom.categoryId) ? t('catalog:categoryRequired') : undefined} onChange={e => setCustom({ ...custom, categoryId: e.target.value })}>
             {serviceCategories.map(category => <MenuItem key={category.id} value={category.id}>{serviceName(category, language)}</MenuItem>)}
           </TextField>
         </Stack>}
@@ -97,6 +107,12 @@ export default function ServiceAutocomplete({ serviceId, legacyName = '', onChan
         <Button onClick={() => setCustom(null)}>{t('common:cancel')}</Button>
         <Button onClick={() => {
           if (!custom) return;
+          setCustomSubmitted(true);
+          const customServiceIssues = getCustomServiceIssues(custom, services);
+          if (customServiceIssues.length) {
+            setDialogError('');
+            return;
+          }
           try {
             const service = addCustomService(custom);
             setRevision(value => value + 1);
