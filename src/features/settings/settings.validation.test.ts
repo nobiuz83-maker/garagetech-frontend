@@ -32,7 +32,7 @@ describe('shared settings validation',()=>{
 });
 
 it('enforces a configured booking lead time for newly scheduled times without changing existing appointments',()=>{
- vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-11T08:00:00'));
+ vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-11T13:00:00.000Z'));
  const s=valid();s.appointments.bookingLeadMinutes=60;
  expect(()=>validateAppointmentSchedule({date:'2026-11-11',startTime:'08:30',endTime:'09:30'},s)).toThrow('bookingLead');
  expect(()=>validateAppointmentSchedule({date:'2026-11-11',startTime:'09:00',endTime:'10:00'},s)).not.toThrow();
