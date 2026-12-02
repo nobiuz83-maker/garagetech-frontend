@@ -422,3 +422,21 @@ Before each task, inspect `git status --short --branch`, the current branch, rem
 - Never deploy a dirty worktree, expose secrets, or modify a server prohibited by the current request.
 
 Bootstrap status recorded 2026-12-02: frontend `develop` was initialized from CI-validated `main`, but that GitHub `main` does not match the Production frontend snapshot and TEST has no frontend source commit in its manifest. Do not promote frontend releases until both deployed builds can be reproduced from committed sources. See `docs/development/git-workflow.md` and `docs/deployment/environments.md`.
+
+## 20. OBLIGATIONS PERMANENTES DE NON-RÉGRESSION ET DE LIVRAISON
+
+Avant une modification, décrire l’état fonctionnel de départ et analyser son impact sur React, ses routes, les contrats d’API, AuthService, les services consommateurs, Nginx/Gateway, les configurations et les données persistantes. Reproduire le défaut avec un test automatisé lorsque possible, limiter le correctif à la cause démontrée et ajouter un test de non-régression. Ne jamais désactiver un test, remplacer une erreur par une réponse artificielle ou affirmer qu’un contrôle non exécuté a réussi.
+
+Avant fusion, exécuter les tests ciblés et exiger les contrôles CI de la branche cible. Interpréter chaque job ignoré à partir de sa condition déclarée; un job ignoré n’est pas un succès de test. Ne pas fusionner tant qu’un contrôle requis échoue ou reste en attente.
+
+Pour chaque build, vérifier que le véritable `dist/index.html` existe, que la racine React est présente et que tous les fichiers JS/CSS référencés existent et sont servis. Vérifier les routes SPA en navigation directe et après actualisation. Lorsqu’un navigateur et un environnement synthétique isolé sont disponibles, exécuter les tests e2e Playwright existants et détecter les erreurs JavaScript empêchant le démarrage.
+
+Une release frontend ne doit jamais remplacer, arrêter ni modifier le backend. Les versions frontend/backend et leurs artefacts doivent rester identifiables séparément; toute modification coordonnée doit rester compatible durant la transition. Aucun build n’est promu vers TEST ou PRODUCTION tant que sa source déployée n’est pas reproductible et reliée à un SHA validé.
+
+Avant un déploiement TEST, vérifier l’état HTTP initial, les SHAs frontend/backend actifs, le certificat HTTPS, Nginx, Gateway, services, montages/volumes, migrations, sauvegarde chiffrée et rollback. Si une condition obligatoire échoue, interrompre avant toute mutation. Après bascule, refaire les contrôles frontend, les routes SPA, les endpoints backend pertinents, les cookies, les fonctionnalités métier visées et les permissions. Un health check backend seul ne valide pas l’application.
+
+En cas d’échec critique après bascule, rétablir automatiquement les artefacts applicatifs précédents et vérifier leur fonctionnement. Préserver les bases, volumes et transactions; aucune restauration automatique de base ne doit accompagner un rollback de code. Si le rollback sûr échoue ou si les migrations empêchent le retour, bloquer les changements et demander une intervention humaine.
+
+Les protections GitHub doivent imposer PR et CI stricte, bloquer les push directs, force-push, suppressions et contournements sur chaque branche permanente existante. Respecter le Git Flow `feature/fix → develop → test → release → main`. Les branches frontend `test` et `release` ne doivent être créées qu’après reconstruction vérifiable des artefacts actuellement déployés. Mettre à jour les fichiers CI/CD et rollback existants avec chaque changement de contrôles.
+
+Le compte rendu doit distinguer développé, tests locaux, CI, fusion, déploiement TEST, validation navigateur et rollback disponible; indiquer les SHAs, les contrôles ignorés et toute limitation sans masquer les échecs.

@@ -1,27 +1,23 @@
 # CI/CD controls
 
-## Required validation
+## Frontend continuous integration
 
-Frontend CI must run reproducible dependency installation, TypeScript (`npm run build` includes `tsc -b`), Vitest, ESLint, and a production build for pull requests into each permanent branch and topic branch pushes.
+`.github/workflows/ci.yml` pins its GitHub Actions and runs `npm ci --no-audit --no-fund`, Vitest, ESLint, and the TypeScript/production build for pull requests to permanent branches and pushes to the configured permanent and `feature_*`/`fix_*` branches. It installs Chromium and runs `npm run test:e2e:build` against the production preview. This Playwright test executes the real built React application, checks JavaScript errors, verifies referenced assets, and directly visits and refreshes `/`, `/clients`, and `/appointments`. Failure traces are retained as a short-lived CI artifact. A release candidate must pass every required check; skipped jobs are not successful tests and must be justified by their declared conditions.
 
-Backend CI must run Composer validation and isolated Laravel suites for the root application and all seven services, plus Gitleaks. TEST promotions add MariaDB integration/migration and security suites. Release/main promotions add native PRODUCTION-LITE and artifact validation. Record skipped conditional jobs; a green job is not proof that a skipped test ran.
+The production build must contain the real React root document and all referenced JavaScript/CSS files. The CI smoke test verifies startup and route fallback, but does not authenticate or validate business writes. Run the existing broader Playwright scenarios with isolated synthetic data and credentials when their private test runtime is available. Never point E2E writes at a developer database or a live customer account. Report unrun account, authorization, and business-module scenarios explicitly.
 
-## Deployment boundaries
+## Backend compatibility and deployment
 
-- CI validates code and publishes immutable artifacts; it does not deploy Production.
-- TEST deployment must be initiated only from `test`, verify `vicartech-test`, back up first, deploy an already-tested immutable artifact, and run functional checks with rollback on failure.
-- Production deployment must be initiated from `release`, require an explicit human approval/environment gate, verify `vicartech-oracle`, and use the same artifact digest that passed TEST.
-- Backend image publication is a manually confirmed `workflow_dispatch` on `release` (`publish_images=yes`). Backend Production deployment is a separate manually confirmed `workflow_dispatch` on `release` (`deploy_production=yes`) and uses the `production` environment. Neither workflow runs on `main` or deploys automatically from a push.
-- Frontend `build-images.yml` publishes an immutable ARM64 image after successful CI on `release`; this is an image publication, not a server deployment. The same SHA-tagged image is supplied to the backend Production workflow after TEST acceptance.
+The backend repository owns Oracle TEST deployment through its protected `test` branch and GitHub Environment. Backend deployment must preserve the independently released frontend artifact and verify the real index, referenced assets, and SPA fallback after switching. A backend health endpoint alone is insufficient. A frontend change must not restart or replace backend services or data volumes.
 
-## Current workflow gaps
+The current frontend GitHub repository has protected `develop` and `main` branches, but no `test` or `release` branch. The existing Oracle TEST frontend is a separately retained static artifact without a reproducible source SHA. Do not create or promote frontend environment branches or replace that artifact until its source and build configuration are recovered and validated.
 
-Backend CI already covers eight Composer manifests and eight Laravel suites; security and MariaDB suites are conditional on promotion targets. The native deployment artifact validation is conditional on `release`/`main`. There is no automated Oracle TEST deploy workflow yet.
+## Branch protections observed on 2026-12-02
 
-Frontend CI now runs on PRs to the permanent branches and pushes to those branches plus underscore-named `feature_*` and `fix_*` topic branches. Frontend CI does not currently upload a standalone build artifact; GHCR publication runs after successful `release` CI. No workflow deploys the frontend to TEST.
+GitHub API inspection confirmed that frontend `develop` and `main` require pull requests and strict CI, enforce rules for administrators, disallow force pushes and deletions, and require zero independent approvals. Backend permanent branches have the same protection model with their additional destination-specific test suites. Frontend `test` and `release` do not currently exist, so no protection setting can be attached to those absent refs.
 
-Before adding deploy workflows, configure GitHub Environments and scoped TEST/Production secrets, pin all third-party actions to reviewed immutable SHAs, verify SSH host keys, create backups, use artifacts addressed by digest, and implement post-deploy health checks plus rollback. Never print secrets or rely on mutable tags for a release.
+Recheck settings after repository-rule changes. Required checks must match the workflow job name. Keep branch bypass actors empty; never loosen protection to get a merge through.
 
-The backend workflow declares `environment: production`, but GitHub currently returns 404 for a configured `production` Environment. Until a reviewer-protected Environment and its scoped secrets are configured, the existing `deploy_production=yes` dispatch input and required human pull-request approval are the only configured human gates. Do not treat the YAML declaration alone as an environment approval rule.
+## Current incident status
 
-Both repositories currently have one collaborator. All four backend permanent branches and frontend `main`/`develop` require one PR approval. The PR author cannot approve their own GitHub PR, so merge is intentionally blocked until an independent authorized reviewer is added. Do not remove the approval rule to work around this limitation.
+Backend PR #16 introduced release-link preservation and real React HTTP smoke checks; it was promoted by PR #17 to backend TEST SHA `d9d012997812e028c0420efec2b858eaac063be4`. Its automatic deployment stopped before mutation because the installed TEST receiver has not yet been upgraded to accept its new preflight command. Oracle TEST's existing frontend build remains retained but its Nginx root currently returns 404. No production or frontend artifact was modified. Do not claim browser functionality is restored until the validated backend receiver deploy passes and the application is exercised in Firefox/Playwright.
