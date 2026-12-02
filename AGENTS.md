@@ -402,7 +402,7 @@ Tous les formulaires ViCarTech doivent afficher les erreurs sur les champs conce
 
 - Les seuls dépôts permanents de développement ViCarTech sont `~/Projects/garagetech-backend` et `~/Projects/garagetech-frontend`. Toujours vérifier `pwd`, `git status` et `git branch --show-current` avant de modifier un fichier.
 - Ne pas créer de copie permanente du backend ou du frontend. Pour un travail isolé, utiliser un worktree temporaire basé sur `origin/develop`, avec une branche `feature_xxx` ou `fix_xxx`; le retirer après validation et conserver uniquement les commits nécessaires.
-- Ne jamais développer directement dans `develop`, `test`, `release` ou `main`. Publier les changements par pull request avec les vérifications CI exigées par la protection de branche.
+- Ne jamais développer directement dans `develop`, `test`, `release` ou `main`. Publier tout changement par Pull Request avec la CI obligatoire. Exiger zéro approbation indépendante; résoudre toutes les conversations avant intégration.
 - Ne pas intégrer aveuglément des historiques Git indépendants, supprimer des fichiers distants ou écraser des modifications locales. Examiner chaque différence et préserver les fichiers non suivis de l’utilisateur.
 - Ne jamais déployer une version qui n’est pas commitée et poussée sur la branche GitHub attendue. Tout déploiement PRODUCTION exige une autorisation explicite distincte.
 - Conserver les paramètres de HOME, OFFICE, TEST et PRODUCTION séparés dans les fichiers d’exemple et les configurations versionnées. Garder les secrets, certificats privés, sauvegardes, bases et données clients hors Git.
@@ -415,10 +415,10 @@ Before each task, inspect `git status --short --branch`, the current branch, rem
 
 - Fetch `develop` and create new work on `feature_<description>` or `fix_<description>` from `develop`.
 - Never develop directly on `develop`, `test`, `release`, or `main`.
-- Push the topic branch, open a Pull Request to `develop`, pass required CI, receive a human approval, and resolve review comments before integration.
+- Push the topic branch, open a Pull Request to `develop`, pass required CI, and resolve all conversations before integration. Human approvals are optional; no independent approval is required.
 - Promote only through Pull Requests: `develop` → `test` → `release` → `main`. Promote the same immutable build digest through environments.
 - Verify the actual deployed version; a GitHub branch tip is not proof of a server deployment.
-- Deploy TEST only from `test` after backup and identity verification with `vicartech-oracle-test`. Deploy Production only from `release` after explicit user authorization, backup, and identity verification with `vicartech-oracle`.
+- Deploy TEST only from `test` after backup and identity verification with `vicartech-oracle-test`. Deploy Production only after a manual `workflow_dispatch` with `deploy_production=yes`, explicit user authorization, backup, and identity verification with `vicartech-oracle`; pushes and merges never deploy automatically.
 - Never deploy a dirty worktree, expose secrets, or modify a server prohibited by the current request.
 
 Bootstrap status recorded 2026-12-02: frontend `develop` was initialized from CI-validated `main`, but that GitHub `main` does not match the Production frontend snapshot and TEST has no frontend source commit in its manifest. Do not promote frontend releases until both deployed builds can be reproduced from committed sources. See `docs/development/git-workflow.md` and `docs/deployment/environments.md`.
