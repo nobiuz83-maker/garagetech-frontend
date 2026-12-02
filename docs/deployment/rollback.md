@@ -1,20 +1,17 @@
-# Deployment rollback
+# Frontend release safety and rollback
 
-## Before deployment
+## Before a frontend change is promoted
 
-1. Verify the target alias and host identity (`vicartech-test` or `vicartech-amd-vnic`) and confirm the expected environment.
-2. Verify the release manifest, source commit, artifact digest, CI, TEST acceptance, and explicit Production approval where applicable.
-3. Create and verify an encrypted backup of databases and required configuration. Record its path and checksum. Preserve current releases and the current symlink target.
-4. Review migrations. Prefer additive, forward-compatible changes. Never run destructive schema/data commands as rollback.
+- Record the active backend SHA and frontend artifact identity independently.
+- Confirm the frontend source, build flags and runtime configuration reproduce the current environment artifact.
+- Run Vitest, lint, TypeScript/build, build-output checks, and available isolated Playwright scenarios.
+- Verify the backend API contract and cookie/origin configuration remain compatible.
+- Confirm the existing backend and frontend releases and their rollback targets remain intact.
 
-## Application rollback
+## After deployment
 
-For native deployments, retain versioned release directories and switch the `current` symlink atomically to the last verified release. Restore the matching frontend/backend artifact pair and private environment links, validate Nginx/PHP-FPM configuration, reload only after syntax checks, then run health and authenticated API checks. The PRODUCTION-LITE `switch-release.sh` is an operator tool; review the target and manifest before use.
+Verify HTTPS, the true React `index.html`, every referenced JavaScript/CSS asset, SPA navigation and refresh, and the applicable authenticated workflows. Detect uncaught browser errors where a real Playwright/browser run is available. Report unavailable browser coverage explicitly.
 
-For Docker Production, use the existing `infrastructure/production/rollback.sh` only with verified immutable image digests and its documented backup/health checks. Do not remove volumes or run `docker compose down -v`.
+If a critical frontend check fails, restore the prior immutable frontend artifact pointer. Do not alter backend service links, environment files, databases, or volumes as part of a frontend rollback. If compatibility requires a coordinated backend/frontend change, roll back both application artifacts to the last verified compatible pair and preserve all data.
 
-## Database rollback
-
-Do not restore over a populated database blindly. Prefer a forward fix for additive migrations. A data restore requires a verified backup, an isolated target or explicit operator-approved recovery plan, and preservation of the pre-restore state. Never use `migrate:fresh`, `db:wipe`, `TRUNCATE`, or broad deletes on existing customer data.
-
-After rollback, verify login, `/api/user`, `/api/v1/clients`, all required modules, tenant isolation, security checks, and logs. Record the deployed digest, rollback reason, backup checksum, and results in the release manifest.
+Never replace a failing route with a fabricated HTML success response. Keep the failing logs and artifact identities for diagnosis. If a safe compatible pair cannot be verified, stop promotion and ask for human intervention.

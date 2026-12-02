@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run --maxWorkers=1 --testTimeout=15000",
+    "test:e2e:build": "playwright test --config playwright.config.mjs",
     "preview": "vite preview",
     "test:e2e": "node tests/e2e/clients-vehicles.e2e.mjs"
   },
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
     "@types/node": "^24.19.2",
