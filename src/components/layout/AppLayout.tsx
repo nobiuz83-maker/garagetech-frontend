@@ -64,6 +64,7 @@ const navigation = [
   { label: "navigation:appointments", path: "/appointments", icon: <Event /> },
   { label: "navigation:dashboard", path: "/", icon: <Dashboard /> },
   { label: "navigation:companies", path: "/companies", icon: <Business /> },
+  { label: "navigation:profile", path: "/profile", icon: <People /> },
   { label: "navigation:clients", path: "/clients", icon: <People /> },
   { label: "navigation:vehicles", path: "/vehicles", icon: <DirectionsCar /> },
   {
@@ -191,7 +192,7 @@ export default function AppLayout() {
         <ClientApiToolbar />
         {usesLocalBrowserData(location.pathname) && (!isClientApiEnabled || companyContext.activeCompany !== null)
           && <Alert severity="warning" sx={{ mb: 2 }}>{t("common:localDataNotice")}</Alert>}
-        {isClientApiEnabled && companyContext.activeCompany === null && location.pathname !== "/" && location.pathname !== "/companies"
+        {isClientApiEnabled && companyContext.activeCompany === null && location.pathname !== "/" && location.pathname !== "/companies" && location.pathname !== "/profile"
           ? <Alert
               severity="info"
               action={<Button component={NavLink} to="/companies" color="inherit">{t("company:manageCompanies")}</Button>}

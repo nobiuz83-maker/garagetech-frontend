@@ -8,6 +8,7 @@ import '../../app/i18n';
 import AppLayout from '../../components/layout/AppLayout';
 import DashboardPage from '../dashboard/DashboardPage';
 import CompanyWorkspace from './CompanyWorkspace';
+import ProfilePage from '../profile/ProfilePage';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const repositoryMocks = vi.hoisted(() => ({
@@ -15,8 +16,15 @@ const repositoryMocks = vi.hoisted(() => ({
   listAccessibleCompanies: vi.fn(),
   loadCompanyPermissions: vi.fn(),
 }));
+const authenticationMocks = vi.hoisted(() => ({
+  loadCurrentUser: vi.fn(),
+}));
 
 vi.mock('./company.repository', () => repositoryMocks);
+vi.mock('../../app/api/httpClient', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../app/api/httpClient')>(),
+  loadCurrentUser: authenticationMocks.loadCurrentUser,
+}));
 vi.mock('../../app/api/clientVehicleSnapshot', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../app/api/clientVehicleSnapshot')>(),
   isClientApiEnabled: true,
@@ -69,6 +77,7 @@ describe('Company context', () => {
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />
               <Route path="companies" element={<CompanyWorkspace />} />
+              <Route path="profile" element={<ProfilePage />} />
               <Route path="clients" element={<div>Clients module</div>} />
             </Route>
           </Routes>
@@ -95,6 +104,26 @@ describe('Company context', () => {
     expect((await screen.findByTestId('company-state')).textContent).toBe('ready');
     expect(screen.getByTestId('active-company').textContent).toBe('none');
     expect(repositoryMocks.loadCompanyPermissions).not.toHaveBeenCalled();
+  });
+
+  it('keeps the authenticated profile available without a company', async () => {
+    authenticationMocks.loadCurrentUser.mockResolvedValue({ id: '17', name: 'Example User', email: 'owner@example.test' });
+
+    render(
+      <CompanyProvider>
+        <MemoryRouter initialEntries={['/profile']}>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </CompanyProvider>,
+    );
+
+    expect(await screen.findByText('Nom : Example User')).toBeTruthy();
+    expect(screen.getByText('Courriel : owner@example.test')).toBeTruthy();
+    expect(screen.queryByText('Sélectionnez ou créez une entreprise avant d\'ouvrir ce module métier.')).toBeNull();
   });
 
   it('creates the first company and selects it after permission verification', async () => {
