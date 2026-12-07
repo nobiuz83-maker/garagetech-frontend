@@ -4,6 +4,7 @@ import { isAppointmentApiEnabled } from "../../features/appointments/appointment
 import { isClientApiEnabled } from "../../app/api/clientVehicleSnapshot";
 import { inventoryAlerts } from "../../features/inventory/inventory.reports";
 import { useCommerceData } from "../../features/inventory/commerce.hooks";
+import { useCompanyContext } from "../../features/companies/useCompanyContext";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../LanguageSwitcher";
 import { useState } from "react";
@@ -13,18 +14,22 @@ import {
   AppBar,
   Badge,
   Box,
+  Button,
   Drawer,
+  MenuItem,
   IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Toolbar,
+  TextField,
   Typography,
 } from "@mui/material";
 import {
   Settings,
   Dashboard,
+  Business,
   Event,
   DirectionsCar,
   Engineering,
@@ -58,6 +63,7 @@ const navigation = [
   { label: "navigation:settings", path: "/settings", icon: <Settings /> },
   { label: "navigation:appointments", path: "/appointments", icon: <Event /> },
   { label: "navigation:dashboard", path: "/", icon: <Dashboard /> },
+  { label: "navigation:companies", path: "/companies", icon: <Business /> },
   { label: "navigation:clients", path: "/clients", icon: <People /> },
   { label: "navigation:vehicles", path: "/vehicles", icon: <DirectionsCar /> },
   {
@@ -69,6 +75,7 @@ const navigation = [
 
 export default function AppLayout() {
   const { t } = useTranslation();
+  const companyContext = useCompanyContext();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const alerts = useCommerceData(inventoryAlerts);
@@ -125,6 +132,21 @@ export default function AppLayout() {
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" sx={{ flexGrow: 1, minWidth: 0, fontSize: { xs: "1rem", sm: "1.25rem" } }}>{t(currentPage)}</Typography>
+          {isClientApiEnabled && companyContext.companies.length > 1 && (
+            <TextField
+              select
+              size="small"
+              label={t('company:selectCompany')}
+              value={companyContext.activeCompany?.id ?? ''}
+              onChange={(event) => void companyContext.selectCompany(event.target.value)}
+              sx={{ minWidth: { xs: 150, sm: 220 }, bgcolor: 'background.paper', borderRadius: 1 }}
+            >
+              <MenuItem value="" disabled>{t('company:selectCompany')}</MenuItem>
+              {companyContext.companies.map((company) => (
+                <MenuItem key={company.id} value={company.id}>{company.displayName}</MenuItem>
+              ))}
+            </TextField>
+          )}
           <LanguageSwitcher />
         </Toolbar>
       </AppBar>
@@ -167,8 +189,16 @@ export default function AppLayout() {
         }}
       >
         <ClientApiToolbar />
-        {usesLocalBrowserData(location.pathname) && <Alert severity="warning" sx={{ mb: 2 }}>{t("common:localDataNotice")}</Alert>}
-        <Outlet />
+        {usesLocalBrowserData(location.pathname) && (!isClientApiEnabled || companyContext.activeCompany !== null)
+          && <Alert severity="warning" sx={{ mb: 2 }}>{t("common:localDataNotice")}</Alert>}
+        {isClientApiEnabled && companyContext.activeCompany === null && location.pathname !== "/" && location.pathname !== "/companies"
+          ? <Alert
+              severity="info"
+              action={<Button component={NavLink} to="/companies" color="inherit">{t("company:manageCompanies")}</Button>}
+            >
+              {t("company:companyRequiredForModule")}
+            </Alert>
+          : <Outlet key={companyContext.activeCompany?.id ?? 'local'} />}
       </Box>
     </Box>
   );

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import ServerBillingPage from './ServerBillingPage';
+import { setCompanySelection } from '../companies/companySelection';
 
 const fixtures = vi.hoisted(() => ({
   invoice: {
@@ -38,7 +39,7 @@ vi.mock('./billing.repository', () => ({ listServerInvoices: vi.fn().mockResolve
   issueServerInvoice: fixtures.issueInvoice, previewServerInvoice: fixtures.previewInvoice, recordServerPayment: fixtures.recordPayment }));
 vi.mock('./commercial.pdf', () => ({ downloadServerInvoicePdf: fixtures.downloadPdf, buildServerInvoicePdf: fixtures.buildPdf }));
 
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); setCompanySelection(null, null); vi.clearAllMocks(); });
 
 function renderBillingPage(kind: 'invoice' | 'payments') {
   return render(<MemoryRouter><ServerBillingPage kind={kind} /></MemoryRouter>);
@@ -110,6 +111,7 @@ it('reads the issued invoice from the server before downloading its PDF', async 
 });
 
 it('previews without issuing, then requires confirmation before creating an invoice', async () => {
+  setCompanySelection('synthetic-user', '6222aa0e-3923-43ac-942d-d87eea76a2d7');
   fixtures.issueInvoice.mockResolvedValue(undefined);
   fixtures.getInvoice.mockResolvedValue(fixtures.invoice);
   fixtures.previewInvoice.mockResolvedValue({ ...fixtures.invoice, previewHash: 'a'.repeat(64) });
@@ -174,6 +176,7 @@ it('requires a new review when the server preview changes before confirmation', 
 });
 
 it('submits a partial payment in integer cents for the selected invoice', async () => {
+  setCompanySelection('synthetic-user', '6222aa0e-3923-43ac-942d-d87eea76a2d7');
   fixtures.getInvoice.mockResolvedValue(fixtures.invoice);
   fixtures.recordPayment.mockResolvedValue(undefined);
   const user = userEvent.setup();

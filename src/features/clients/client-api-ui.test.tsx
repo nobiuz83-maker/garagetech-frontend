@@ -6,9 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import ClientApiBoundary from "../../app/api/ClientApiBoundary";
 import { replaceClientVehicleSnapshot } from "../../app/api/clientVehicleSnapshot";
-import { ApiError, requestApi, verifySession, subscribeToSessionExpiration } from "../../app/api/httpClient";
+import { ApiError, requestApi, verifySession, subscribeToSessionExpiration, loadCurrentUser } from "../../app/api/httpClient";
 import { createTestStorage } from "../../test/storage";
 import ClientsPage from "./ClientsPage";
+import { setCompanySelection } from "../companies/companySelection";
+
+const companyContextMocks = vi.hoisted(() => ({
+  loadAccessibleCompanies: vi.fn(),
+  clear: vi.fn(),
+}));
 
 vi.mock("@mui/icons-material", () => ({ Add: () => null, Delete: () => null, DirectionsCar: () => null, Edit: () => null }));
 vi.mock("../../app/api/clientVehicleSnapshot", async (importOriginal) => ({
@@ -19,10 +25,18 @@ vi.mock("../../app/api/httpClient", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../app/api/httpClient")>(),
   requestApi: vi.fn(),
   verifySession: vi.fn(),
+  loadCurrentUser: vi.fn(),
   subscribeToSessionExpiration: vi.fn(),
 }));
 
 vi.mock("../appointments/appointment.repository", () => ({ refreshAppointmentSnapshot: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("../companies/useCompanyContext", () => ({
+  useCompanyContext: () => ({
+    activeCompany: { id: "eabbb423-cfb5-4b79-a186-9fa4c60a1cb1" },
+    loadAccessibleCompanies: companyContextMocks.loadAccessibleCompanies,
+    clear: companyContextMocks.clear,
+  }),
+}));
 
 const clientId = "b0f13a88-8631-4ef2-a7b4-e48c97719101";
 const vehicleId = "b0f13a88-8631-4ef2-a7b4-e48c97719102";
@@ -37,11 +51,14 @@ let expireSession: (() => void) | undefined;
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(verifySession).mockResolvedValue(undefined);
+  vi.mocked(loadCurrentUser).mockResolvedValue({ id: "17", name: "Example User", email: "owner@example.test" });
+  companyContextMocks.loadAccessibleCompanies.mockResolvedValue(undefined);
   vi.mocked(subscribeToSessionExpiration).mockImplementation((listener) => { expireSession = listener; return vi.fn(); });
   vi.stubGlobal("localStorage", createTestStorage());
+  setCompanySelection("17", "eabbb423-cfb5-4b79-a186-9fa4c60a1cb1");
   replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); setCompanySelection(null, null); vi.unstubAllGlobals(); });
 
 describe("Client forms connected to the API", () => {
   it("shows all client field errors and focuses the first invalid field", async () => {

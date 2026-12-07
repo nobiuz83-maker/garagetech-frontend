@@ -27,5 +27,6 @@ dist-ssr
 .env.*
 !.env.example
 !.env.test
+!config/local-test/.env.local-test
 playwright-report/
 test-results/

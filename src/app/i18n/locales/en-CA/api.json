@@ -19,6 +19,8 @@
   "invalidLocalData": "Local data is invalid. It has been preserved without changes.",
   "backupFailed": "Unable to create the local backup. Free up storage in this browser before retrying.",
   "timeout": "The server is taking too long to respond. Check your connection and try again.",
+  "requestCancelled": "The request was cancelled while switching companies.",
+  "companyRequired": "Select a company to access this module.",
   "forbidden": "You do not have permission to perform this action.",
   "notFound": "The requested record could not be found or is no longer available.",
   "historyReferenced": "This record is used by a local appointment, intervention or document. Keep it to preserve that history.",

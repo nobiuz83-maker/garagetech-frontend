@@ -30,13 +30,18 @@ const record = {
 describe('Server intervention repository', () => {
   beforeEach(() => {
     vi.resetModules();
-    vi.stubEnv('VITE_WORKFLOW_COMPANY_ID', companyId);
     vi.stubEnv('VITE_CLIENT_DATA_SOURCE', 'api');
     requestApi.mockReset();
   });
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection(null, null);
+    vi.unstubAllEnvs();
+  });
 
   it('loads a complete server collection and preserves the version and labor price', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
     requestApi.mockResolvedValue({ data: [record], meta: { current_page: 1, last_page: 1, total: 1 } });
     const { loadApiInterventions } = await import('./intervention.repository');
     await expect(loadApiInterventions()).resolves.toMatchObject([{ id: interventionId, appointmentId, address: addressDetails.formatted, version: 1, hourlyRate: 125 }]);
@@ -44,6 +49,8 @@ describe('Server intervention repository', () => {
   });
 
   it('sends cents, company and the caller-supplied idempotency key', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
     requestApi.mockResolvedValue({ data: record });
     const { saveApiIntervention } = await import('./intervention.repository');
     await saveApiIntervention(input, interventionId, 'synthetic-request-001');
@@ -53,6 +60,8 @@ describe('Server intervention repository', () => {
   });
 
   it('loads the exact intervention by UUID within the active company', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
     requestApi.mockResolvedValue({ data: record });
     const { getApiIntervention } = await import('./intervention.repository');
     await expect(getApiIntervention(interventionId)).resolves.toMatchObject({ id: interventionId, description: 'Inspection', appointmentId, address: addressDetails.formatted });
@@ -60,12 +69,16 @@ describe('Server intervention repository', () => {
   });
 
   it('rejects an intervention response with a different identifier', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
     requestApi.mockResolvedValue({ data: { ...record, id: vehicleId } });
     const { getApiIntervention } = await import('./intervention.repository');
     await expect(getApiIntervention(interventionId)).rejects.toMatchObject({ translationKey: 'api:invalidResponse' });
   });
 
   it('refuses unsupported parts instead of dropping them', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
     const { saveApiIntervention } = await import('./intervention.repository');
     await expect(saveApiIntervention({ ...input, parts: [{ id: 'part', name: 'Filter', quantity: 1, unitPrice: 10 }] }, interventionId, 'synthetic-request-001')).rejects.toThrow('unsupportedApiFields');
     expect(requestApi).not.toHaveBeenCalled();

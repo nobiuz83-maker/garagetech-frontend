@@ -6,7 +6,6 @@ import { companyHeaders } from '../../app/api/companyHeaders';
 import { addressSchema } from '../addresses/address.utils';
 
 export const isInterventionApiEnabled = import.meta.env.VITE_WORKFLOW_API === 'true';
-const companyId = import.meta.env.VITE_WORKFLOW_COMPANY_ID as string | undefined;
 const interventionSchema = z.object({
   id: z.uuid(), clientId: z.uuid(), vehicleId: z.uuid(), appointmentId: z.uuid().nullable(),
   address: z.string(), addressDetails: addressSchema.nullable(),
@@ -22,7 +21,7 @@ type ServerIntervention = z.infer<typeof interventionSchema>;
 export interface ApiIntervention extends Intervention { version: number }
 
 export function workflowHeaders(idempotencyKey?: string) {
-  if (import.meta.env.VITE_CLIENT_DATA_SOURCE !== 'api' || !companyId || !z.uuid().safeParse(companyId).success) throw new ApiError(0, 'api:unavailable');
+  if (import.meta.env.VITE_CLIENT_DATA_SOURCE !== 'api') throw new ApiError(0, 'api:unavailable');
   return { ...companyHeaders(), ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) };
 }
 

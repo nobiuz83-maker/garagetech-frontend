@@ -1,11 +1,10 @@
-import { z } from 'zod';
 import { ApiError } from './httpClient';
-
-const companyId = import.meta.env.VITE_WORKFLOW_COMPANY_ID as string | undefined;
+import { getActiveCompanyId } from '../../features/companies/companySelection';
 
 export function companyHeaders(): { 'X-Company-ID': string } {
-  if (!companyId || !z.uuid().safeParse(companyId).success) {
-    throw new ApiError(0, 'api:unavailable');
+  const companyId = getActiveCompanyId();
+  if (!companyId) {
+    throw new ApiError(0, 'api:companyRequired');
   }
 
   return { 'X-Company-ID': companyId };

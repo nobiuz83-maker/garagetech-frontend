@@ -1,6 +1,7 @@
 import { refreshAppointmentSnapshot } from '../../features/appointments/appointment.repository';
 import { clearAppointmentSnapshot, isAppointmentApiEnabled } from '../../features/appointments/appointment.snapshot';
 import { ClientApiToolbarContext } from "./clientApiToolbarContext";
+import ClientApiToolbar from "./ClientApiToolbar";
 import { getErrorKey } from "../i18n/errors";
 import { saveAndDownloadLocalBackup } from "./localClientVehicleBackup";
 import { focusFirstInvalidField, mapApiValidationErrors } from "../forms/fieldValidation";
@@ -9,9 +10,10 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Alert, Box, Button, CircularProgress, Stack, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { ApiError, login, logout, subscribeToSessionExpiration, verifySession } from "./httpClient";
+import { ApiError, loadCurrentUser, login, logout, subscribeToSessionExpiration, verifySession } from "./httpClient";
 import { isClientApiEnabled, replaceClientVehicleSnapshot } from "./clientVehicleSnapshot";
 import { importLocalClientsAndVehicles, refreshClientVehicleSnapshot } from "../../features/clients/client.repository";
+import { useCompanyContext } from "../../features/companies/useCompanyContext";
 
 export default function ClientApiBoundary({ children }: { children: ReactNode }) {
   if (!isClientApiEnabled) return children;
@@ -20,6 +22,7 @@ export default function ClientApiBoundary({ children }: { children: ReactNode })
 
 function ConnectedClientApp({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const { activeCompany, loadAccessibleCompanies, clear: clearCompanyContext } = useCompanyContext();
   const authenticatedSession = useRef(false);
   const [status, setStatus] = useState<"loading" | "login" | "ready" | "error" | "authenticated-error">("loading");
   const [errorKey, setErrorKey] = useState("");
@@ -28,6 +31,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [loadedCompanyId, setLoadedCompanyId] = useState<string | null>(null);
   const [importReport, setImportReport] = useState<ClientVehicleImportReport | null>(null);
   const [loginSubmitted, setLoginSubmitted] = useState(false);
   const [loginFieldErrors, setLoginFieldErrors] = useState<Record<string, string>>({});
@@ -41,6 +45,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
     const unsubscribe = subscribeToSessionExpiration(() => {
       if (!authenticatedSession.current) return;
       authenticatedSession.current = false;
+      clearCompanyContext();
       clearAppointmentSnapshot();
       replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
       setPassword("");
@@ -51,8 +56,9 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
     verifySession().then(async () => {
       if (!active) return;
       authenticatedSession.current = true;
-      await refreshClientVehicleSnapshot();
-      if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
+      const currentUser = await loadCurrentUser();
+      if (!active) return;
+      await loadAccessibleCompanies(currentUser.id);
     }).then(() => {
       if (active) setStatus("ready");
     }).catch((error: unknown) => {
@@ -64,7 +70,33 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
         : getErrorKey(error, "api:requestFailed"));
     });
     return () => { active = false; unsubscribe(); };
-  }, []);
+  }, [clearCompanyContext, loadAccessibleCompanies]);
+
+  const activeCompanyId = activeCompany?.id ?? null;
+
+  useEffect(() => {
+    if (status !== "ready" || activeCompanyId === null) {
+      replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
+      clearAppointmentSnapshot();
+      return;
+    }
+
+    let active = true;
+    void (async () => {
+      try {
+        await refreshClientVehicleSnapshot();
+        if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
+        if (active) {
+          setLoadedCompanyId(activeCompanyId);
+          setRevision((previousRevision) => previousRevision + 1);
+        }
+      } catch (error) {
+        if (active) setErrorKey(getErrorKey(error, "api:requestFailed"));
+      }
+    })();
+
+    return () => { active = false; };
+  }, [activeCompanyId, status]);
 
   async function runOperation(operation: () => Promise<void>) {
     setBusy(true);
@@ -78,6 +110,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
       setErrorKey(Object.keys(mappedLoginErrors).length ? "" : getErrorKey(error, "api:requestFailed"));
       if (error instanceof ApiError && error.status === 401) {
         authenticatedSession.current = false;
+        clearCompanyContext();
         clearAppointmentSnapshot();
         replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
         setStatus("login");
@@ -105,8 +138,8 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
       await login(email, password);
       authenticatedSession.current = true;
       setPassword("");
-      await refreshClientVehicleSnapshot();
-      if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
+      const currentUser = await loadCurrentUser();
+      await loadAccessibleCompanies(currentUser.id);
       setStatus("ready");
     });
   }
@@ -125,13 +158,13 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
           <Button type="submit" variant="contained" disabled={busy}>{t("api:login")}</Button>
         </Stack>
       </Box> : <Stack direction={{ xs: "column", sm: "row" }} spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
-        <Button disabled={busy} onClick={() => void runOperation(async () => {
+        {activeCompany !== null && <Button disabled={busy} onClick={() => void runOperation(async () => {
           await refreshClientVehicleSnapshot();
           if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
-          setStatus("ready");
+          setLoadedCompanyId(activeCompany.id);
           setRevision((previousRevision) => previousRevision + 1);
-        })}>{t("api:reload")}</Button>
-        {status === "ready" && <>
+        })}>{t("api:reload")}</Button>}
+        {status === "ready" && activeCompany !== null && <>
           <Button disabled={busy} onClick={() => void runOperation(async () => {
             setImportReport(await importLocalClientsAndVehicles());
             setRevision((previousRevision) => previousRevision + 1);
@@ -146,6 +179,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
           <Button disabled={busy} onClick={() => void runOperation(async () => {
             await logout();
             authenticatedSession.current = false;
+            clearCompanyContext();
             setErrorKey("");
             setNoticeKey("");
             setPassword("");
@@ -159,6 +193,15 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
     </Stack>;
 
   if (status !== "ready") return controlPanel;
+
+  if (activeCompany !== null && loadedCompanyId !== activeCompany.id) {
+    return <ClientApiToolbarContext.Provider value={controlPanel}>
+      <Stack spacing={2}>
+        <ClientApiToolbar />
+        {!errorKey && <Box sx={{ p: 4 }}><CircularProgress aria-label={t("api:loading")} /></Box>}
+      </Stack>
+    </ClientApiToolbarContext.Provider>;
+  }
 
   return <ClientApiToolbarContext.Provider value={controlPanel}>
     <Box key={revision} sx={{ pointerEvents: busy ? "none" : "auto", opacity: busy ? 0.6 : 1 }} inert={busy}>{children}</Box>

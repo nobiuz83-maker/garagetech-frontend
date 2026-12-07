@@ -13,6 +13,7 @@ import ClientsPage from "../features/clients/ClientsPage";
 import VehiclesPage from "../features/vehicles/VehiclesPage";
 import InterventionsPage from "../features/interventions/InterventionsPage";
 import PublicAppointmentCancellationPage from "../features/appointments/PublicAppointmentCancellationPage";
+import CompanyWorkspace from "../features/companies/CompanyWorkspace";
 
 export const router = createBrowserRouter([
   { path: "/cancel-appointment/:token", element: <PublicAppointmentCancellationPage /> },
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
       { path: "vehicles", element: <VehiclesPage /> },
       { path: "appointments", element: <AppointmentsPage /> },
       { path: "settings", element: <SettingsPage /> },
+      { path: "companies", element: <CompanyWorkspace /> },
       { path: "interventions", element: <InterventionsPage /> },
       { path: "interventions/:interventionId/edit", element: <InterventionsPage /> },
     ],

@@ -446,3 +446,45 @@ Le compte rendu doit distinguer développé, tests locaux, CI, fusion, déploiem
 Avant toute modification d’un serveur, consulter le registre privé persistant de l’opérateur, situé hors des dépôts Git à `~/.ssh/garagetech-oracle-test-identity`, puis vérifier par une connexion SSH avec contrôle strict de l’hôte que le nom d’hôte et l’empreinte SHA-256 de `/etc/machine-id` correspondent au registre. Pour Oracle TEST, vérifier aussi l’adresse et l’OCID de l’instance. Ne jamais afficher ni enregistrer la valeur brute de `machine-id` dans les journaux ou les dépôts.
 
 Arrêter avant toute écriture si le registre manque, si une valeur diffère, si l’hôte SSH n’est pas épinglé ou si la cible ne correspond pas à l’environnement demandé. Un registre TEST ne donne aucune autorisation pour modifier HOME, OFFICE, RELEASE ou PRODUCTION. Après toute modification du registre privé, préserver son accès restreint à l’opérateur et ne jamais le copier dans un dépôt, un artefact CI ou un journal.
+
+## 22. PRÉVENTION OBLIGATOIRE DES RÉGRESSIONS ET VALIDATION LOCAL-TEST
+
+Cette procédure s'applique à tout incident et toute correction ViCarTech, dans le backend comme dans le frontend. Pour LOCAL-TEST, elle prévaut sur les étapes antérieures qui imposeraient une publication Git avant la validation locale. Les protections des branches et les contrôles CI restent applicables après l'autorisation de publier.
+
+Suivre cet ordre et consigner le résultat de chaque étape :
+
+1. Analyser le problème et son état fonctionnel initial.
+2. Identifier la cause racine à partir de preuves.
+3. Reproduire localement le problème, avec un test automatisé lorsque le contexte le permet.
+4. Appliquer une correction minimale et ciblée.
+5. Exécuter les tests unitaires pertinents.
+6. Exécuter les tests d'intégration pertinents.
+7. Déployer la correction dans LOCAL-TEST.
+8. Exécuter les tests fonctionnels dans l'application locale.
+9. Exécuter les tests de non-régression touchant les parcours concernés.
+10. Présenter un rapport indiquant les contrôles réussis, échoués ou non exécutés, avec leurs preuves et limites.
+11. Attendre l'autorisation humaine explicite avant tout commit ou toute publication.
+
+Limiter à deux tentatives de correction locale pour un même incident. Si la deuxième tentative ne résout pas le problème, arrêter les modifications et présenter les preuves, les causes encore possibles et les solutions proposées. Ne pas enchaîner automatiquement commit, push, Pull Request, fusion ou déploiement pour tenter de résoudre l'incident. Une autorisation de publier n'autorise pas à fusionner ou déployer sur Oracle TEST ou PRODUCTION; ces opérations exigent leurs autorisations et contrôles distincts.
+
+Ne jamais déclarer l'application fonctionnelle sur la seule base d'une CI verte, d'un endpoint de santé ou d'un statut de processus. Valider les parcours utilisateurs concernés dans l'application déployée, notamment les assets frontend, les routes directes, l'authentification, les cookies/CSRF et les interactions entre services selon la portée du changement.
+
+LOCAL-TEST doit rester natif, isolé d'OFFICE/DEV, et utiliser exclusivement ses propres données synthétiques, bases, comptes, secrets, clés, certificats, configurations, journaux et sauvegardes. La racine prévue est `/srv/garagetech-local-test/` et l'adresse retenue est `https://vicartech-local.localhost:8444`. OFFICE conserve le port 8443 et le tunnel Oracle TEST utilise le port 9444. Ne pas copier les secrets ou données d'Oracle TEST/PRODUCTION. Ne pas désactiver les contrôles d'identité, utiliser `chmod 777`, supprimer des données, ni modifier ou arrêter OFFICE/DEV pour libérer un port. Avant toute installation de paquet, simuler et examiner les changements APT; si l'opération exige la suppression ou la mise à niveau d'un composant existant utilisé par DEV, arrêter et demander une autorisation.
+
+La commande Playwright LOCAL-TEST est `npm run test:e2e:local`; elle cible exclusivement `https://vicartech-local.localhost:8444`, exige la validation TLS et ne démarre pas de serveur web local simulé. L'autorité de certification locale doit être approuvée par le système/navigateur utilisé avant l'exécution.
+
+## 23. TESTS E2E PLAYWRIGHT OBLIGATOIRES
+
+Réutiliser et faire évoluer l'infrastructure Playwright existante, sans créer de deuxième infrastructure concurrente. Employer Playwright Test, TypeScript, Page Object Model, fixtures partagées et générateurs de données synthétiques. Préférer les rôles accessibles, labels et `data-testid`, les attentes automatiques et les assertions fonctionnelles/métier. Éviter les temporisations fixes et sélecteurs CSS fragiles.
+
+Les tests E2E de validation de livraison utilisent le vrai build React, Nginx, Gateway, les sept microservices Laravel et MariaDB. Ne pas simuler les réponses API. LOCAL-TEST est obligatoire avant toute promotion vers la branche `test`. Oracle TEST exige un sélecteur explicite, les contrôles d'identité et une autorisation propres à cet environnement. Aucun E2E ne cible PRODUCTION.
+
+Toute nouvelle fonctionnalité doit avoir des tests adaptés. Toute correction doit inclure un test de non-régression lorsque cela est techniquement possible. Un test obligatoire qui échoue, est instable ou est ignoré bloque la promotion. Ne jamais désactiver ou contourner un test pour obtenir artificiellement une réussite. Toute modification après validation impose de refaire les validations concernées sur la nouvelle version.
+
+Construire progressivement la couverture à partir des fonctionnalités réellement présentes dans l'interface. Prioriser React et ses assets, les routes directes, CSRF, authentification, persistance de session, clients, véhicules, rendez-vous, déconnexion et refus des accès non autorisés; étendre ensuite aux interventions, inventaire/pièces, fournisseurs, soumissions, facturation, TPS/TVQ, PDF, paiements, comptabilité, permissions, isolation des entreprises, français/anglais et responsive. Les parcours interagissent avec l'interface comme un utilisateur et vérifient les résultats affichés ainsi que la persistance serveur lorsque nécessaire.
+
+Utiliser uniquement des comptes et données synthétiques dédiés. Ne jamais supprimer ni modifier des données préexistantes; limiter le nettoyage aux données créées par l'exécution. Sur Oracle TEST, utiliser uniquement l'entreprise de test dédiée et des scénarios non destructifs. Les rapports HTML/JUnit, captures, vidéos, traces, erreurs JavaScript et réponses HTTP inattendues identifient les commits et artefacts testés, sans secret, mot de passe ni donnée personnelle.
+
+Fournir des commandes distinctes pour les tests E2E généraux, LOCAL-TEST, smoke, régression, rapports et Oracle TEST. La commande Oracle doit exiger un sélecteur de cible explicite, refuser toute configuration Production et vérifier l'identité serveur. Une CI verte, un endpoint de santé ou un statut de processus ne remplace pas les parcours E2E réels.
+
+Limiter à deux tentatives de correction par incident avant arrêt et rapport des preuves, causes possibles et solutions proposées. Ne pas créer de PR en boucle ni promouvoir ou publier sans autorisation humaine explicite.

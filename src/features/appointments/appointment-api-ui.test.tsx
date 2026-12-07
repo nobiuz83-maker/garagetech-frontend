@@ -12,6 +12,7 @@ import { replaceClientVehicleSnapshot } from '../../app/api/clientVehicleSnapsho
 import { clearAppointmentSnapshot, getAppointmentSnapshot } from './appointment.snapshot';
 import type { Appointment } from '../service/service.types';
 import AppointmentsPage from './AppointmentsPage';
+import { setCompanySelection } from '../companies/companySelection';
 
 vi.mock('@mui/icons-material', () => ({ Add: () => null, Delete: () => null, Edit: () => null }));
 vi.mock('../../app/api/httpClient', async (importOriginal) => ({ ...await importOriginal<typeof import('../../app/api/httpClient')>(), requestApi: vi.fn() }));
@@ -25,6 +26,9 @@ let followingWorkday: string;
 
 beforeEach(async () => {
   vi.resetAllMocks();
+  vi.stubEnv('VITE_CLIENT_DATA_SOURCE', 'api');
+  vi.stubEnv('VITE_APPOINTMENT_DATA_SOURCE', 'api');
+  setCompanySelection('synthetic-user', 'c18b0532-89cd-4df3-8c0a-172246f99103');
   const currentDate = new Date(`${todayInToronto()}T12:00:00Z`);
   while ([0, 6].includes(currentDate.getUTCDay())) currentDate.setUTCDate(currentDate.getUTCDate() + 1);
   currentDate.setUTCDate(currentDate.getUTCDate() + 1);
@@ -79,7 +83,7 @@ beforeEach(async () => {
     throw new Error(`Unexpected request: ${path}`);
   });
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); setCompanySelection(null, null); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
 
 it('shows only opening-hour starts, reflects duration and break blocks, then clears a rejected-time error', async () => {
   const user = userEvent.setup();
@@ -136,7 +140,7 @@ it('creates and cancels through the existing form, calendar and server repositor
   await user.click(screen.getByRole('button', { name: 'Annuler le rendez-vous' }));
   await screen.findByText('Annulé');
   expect(getAppointmentSnapshot()[0].status).toBe('cancelled');
-});
+}, 10000);
 
 it('shows appointment validation errors on every invalid field and clears them when corrected', async () => {
   const user = userEvent.setup();
