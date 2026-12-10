@@ -89,7 +89,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
     void (async () => {
       try {
         const catalogOverrides = await loadApiCatalogOverrides();
-        replaceServerCatalogOverrides(catalogOverrides);
+        replaceServerCatalogOverrides(activeCompanyId, catalogOverrides);
         await refreshClientVehicleSnapshot();
         if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
         if (active) {
@@ -168,7 +168,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
         {activeCompany !== null && <Button disabled={busy} onClick={() => void runOperation(async () => {
           await refreshClientVehicleSnapshot();
           if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
-          replaceServerCatalogOverrides(await loadApiCatalogOverrides());
+          replaceServerCatalogOverrides(activeCompany.id, await loadApiCatalogOverrides());
           setLoadedCompanyId(activeCompany.id);
           setRevision((previousRevision) => previousRevision + 1);
         })}>{t("api:reload")}</Button>}

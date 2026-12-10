@@ -71,4 +71,15 @@ describe('Server service catalog repository', () => {
     await expect(loadApiCatalogOverrides()).rejects.toMatchObject({ translationKey: 'api:invalidResponse' });
     expect(requestApi).toHaveBeenCalledOnce();
   });
+
+  it('does not expose one company catalog after another company is selected', async () => {
+    const { replaceServerCatalogOverrides, getServiceById } = await import('./catalog.storage');
+    replaceServerCatalogOverrides(companyId, [service]);
+    expect(getServiceById(serviceId)?.nameEn).toBe(service.nameEn);
+
+    const otherCompanyId = '006c606c-79ba-4386-9c2b-71b490b064c9';
+    const { setCompanySelection } = await import('../companies/companySelection');
+    setCompanySelection('17', otherCompanyId);
+    expect(() => getServiceById(serviceId)).toThrow('catalogLoading');
+  });
 });

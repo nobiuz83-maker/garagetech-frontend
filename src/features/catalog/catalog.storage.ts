@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { getActiveCompanyId } from '../companies/companySelection';
 import seed from './catalog.seed.json';
 import type { CustomServiceInput, GarageService, ServiceCategory } from './catalog.types';
 export const CATALOG_STORAGE_KEY = 'garagetech.serviceCatalog.v1';
 export const serviceCategories: ServiceCategory[] = seed.categories;
 const predefined: GarageService[] = seed.services;
 export const isServerCatalogEnabled = import.meta.env.VITE_WORKFLOW_API === 'true';
-let serverOverrides: GarageService[] | null = null;
+let serverOverrides: { companyId: string; services: GarageService[] } | null = null;
 const categoryIds = new Set(serviceCategories.map(category => category.id));
 const storedSchema = z.array(z.object({
   id: z.string().min(1), code: z.string().min(1), categoryId: z.string(),
@@ -42,21 +43,25 @@ function writeOverrides(services: GarageService[]) {
 }
 
 export function getAllServices(): GarageService[] {
+  const activeCompanyId = getActiveCompanyId();
   const overrides = isServerCatalogEnabled
-    ? serverOverrides
+    ? serverOverrides?.companyId === activeCompanyId ? serverOverrides.services : null
     : readOverrides();
   if (overrides === null) throw new Error('catalogLoading');
   const merged = predefined.map(service => ({ ...service, ...overrides.find(s => s.id === service.id), id: service.id, code: service.code, custom: false }));
   return [...merged, ...overrides.filter(s => s.custom && !predefined.some(p => p.id === s.id))];
 }
 
-export function replaceServerCatalogOverrides(services: GarageService[]): void {
-  serverOverrides = services;
+export function replaceServerCatalogOverrides(companyId: string, services: GarageService[]): void {
+  serverOverrides = { companyId, services };
 }
 
 export function upsertServerCatalogOverride(service: GarageService): void {
-  if (serverOverrides === null) throw new Error('catalogLoading');
-  serverOverrides = [...serverOverrides.filter((existingService) => existingService.id !== service.id), service];
+  if (serverOverrides === null || serverOverrides.companyId !== getActiveCompanyId()) throw new Error('catalogLoading');
+  serverOverrides = {
+    ...serverOverrides,
+    services: [...serverOverrides.services.filter((existingService) => existingService.id !== service.id), service],
+  };
 }
 
 export function clearServerCatalogOverrides(): void {
