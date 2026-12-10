@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./firefox-fixtures";
 import { LocalTestApplication } from "./LocalTestApplication";
 
 test("serves the React app, its assets, SPA routes, and secure CSRF bootstrap", async ({ page }) => {

@@ -43,7 +43,7 @@ function usesLocalBrowserData(pathname: string): boolean {
   if (pathname === "/clients" || pathname === "/vehicles") return !isClientApiEnabled;
   if (pathname === "/appointments") return !isAppointmentApiEnabled;
   if (pathname === "/interventions" || pathname === "/products" || pathname === "/invoices" || pathname === "/payments") return !isInterventionApiEnabled;
-  return ["/accounting", "/estimates", "/work-orders", "/suppliers", "/purchases", "/inventory", "/settings", "/"].some(
+  return ["/accounting", "/estimates", "/work-orders", "/purchases", "/inventory", "/settings", "/"].some(
     (localPath) => pathname === localPath || localPath !== "/" && pathname.startsWith(`${localPath}/`),
   );
 }

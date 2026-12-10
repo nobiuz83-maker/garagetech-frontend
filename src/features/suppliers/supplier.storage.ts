@@ -5,9 +5,9 @@ export const SUPPLIERS_KEY = 'garagetech.suppliers';
 export const supplierSchema = z.object({
   id: z.uuid(), tradeName: z.string().trim().min(1), legalName: z.string(), accountNumber: z.string(), contact: z.string(),
   phone: z.string(), email: z.string().refine(v => !v || z.email().safeParse(v).success), website: z.string().refine(v => !v || /^https?:\/\//i.test(v) && URL.canParse(v)),
-  address: addressSchema.optional(), paymentTerms: z.string(), currency: z.string().regex(/^[A-Z]{3}$/), notes: z.string(), active: z.boolean(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
+  address: addressSchema.optional(), paymentTerms: z.string(), currency: z.string().regex(/^[A-Z]{3}$/), notes: z.string(), active: z.boolean(), version: z.number().int().positive().optional(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
 });
-export const supplierInputSchema = supplierSchema.omit({ id: true, createdAt: true, updatedAt: true });
+export const supplierInputSchema = supplierSchema.omit({ id: true, version: true, createdAt: true, updatedAt: true });
 export function getSuppliers(): Supplier[] {
   try {
     const raw = localStorage.getItem(SUPPLIERS_KEY);

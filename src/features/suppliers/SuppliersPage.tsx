@@ -1,23 +1,28 @@
 import { useCommerceData } from '../inventory/commerce.hooks';
 import { useEffect, useState } from 'react';
-import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import AddressFields from '../addresses/AddressFields';
 import { emptyAddress } from '../addresses/address.utils';
 import { validateAddress } from '../addresses/address.utils';
-import { getSuppliers, saveSupplier, supplierInputSchema } from './supplier.storage';
+import { supplierInputSchema } from './supplier.storage';
+import { loadApiSuppliers, saveApiSupplier } from './supplier.repository';
 import type { Supplier, SupplierInput } from './supplier.types';
 import { getProducts } from '../products/product.storage';
 import { getInventory } from '../inventory/inventory.storage';
 import { CommerceTable, CommerceNotice, ConfirmAction } from '../inventory/CommerceUI';
+import { commerceMessage } from '../inventory/commerce.hooks';
 import { purchaseTotals } from '../purchases/purchase.service';
 import { formatCurrency } from '../../app/i18n/formatters';
 import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
-const read = () => ({ suppliers: getSuppliers(), products: getProducts(), inventory: getInventory() });
+const read = () => ({ products: getProducts(), inventory: getInventory() });
 const blank = (): SupplierInput => ({ tradeName: '', legalName: '', accountNumber: '', contact: '', phone: '', email: '', website: '', paymentTerms: '', currency: 'CAD', notes: '', active: true });
 export default function SuppliersPage() {
   const { t } = useTranslation();
   const store = useCommerceData(read);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [supplierMessage, setSupplierMessage] = useState('');
+  const [supplierBusy, setSupplierBusy] = useState(false);
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState<SupplierInput | null>(null);
   const [editing, setEditing] = useState<string>();
@@ -26,6 +31,15 @@ export default function SuppliersPage() {
   const [submitted, setSubmitted] = useState(false);
   const [validationAttempt, setValidationAttempt] = useState(0);
   const [addressError, setAddressError] = useState('');
+  useEffect(() => {
+    let active = true;
+    loadApiSuppliers().then(loadedSuppliers => {
+      if (active) setSuppliers(loadedSuppliers);
+    }).catch(error => {
+      if (active) setSupplierMessage(commerceMessage(error));
+    });
+    return () => { active = false; };
+  }, []);
   const validation = draft ? supplierInputSchema.safeParse(draft) : null;
   const fieldError = (fieldName: string) => submitted && validation && !validation.success && validation.error.issues.some(issue => issue.path.join('.') === fieldName);
   const fieldHelperText = (fieldName: string) => fieldError(fieldName) ? t('validation:serverField') : undefined;
@@ -41,10 +55,29 @@ export default function SuppliersPage() {
         : submitted && addressIssues.some(issue => issue.path.at(-1) === fieldName) ? t('validation:serverField') : undefined,
     onBlur: () => undefined,
   };
-  useEffect(() => { if (validationAttempt > 0 && validation && !validation.success) focusFirstInvalidField(); }, [validationAttempt]);
-  const filtered = (store.data?.suppliers ?? []).filter(s => [s.tradeName, s.legalName, s.phone, s.email, s.accountNumber].join(' ').toLowerCase().includes(search.toLowerCase()));
+  useEffect(() => { if (validationAttempt > 0 && validation && !validation.success) focusFirstInvalidField(); }, [validation, validationAttempt]);
+  const filtered = suppliers.filter(s => [s.tradeName, s.legalName, s.phone, s.email, s.accountNumber].join(' ').toLowerCase().includes(search.toLowerCase()));
+  async function persistSupplier(input: SupplierInput, supplierId?: string, version?: number): Promise<void> {
+    if (supplierBusy) return;
+    setSupplierBusy(true);
+    setSupplierMessage('');
+    try {
+      const savedSupplier = await saveApiSupplier(input, supplierId, version);
+      setSuppliers(currentSuppliers => supplierId
+        ? currentSuppliers.map(supplier => supplier.id === supplierId ? savedSupplier : supplier)
+        : [...currentSuppliers, savedSupplier]);
+      setSupplierMessage('commerce:saved');
+      setDraft(null);
+      setDisable(null);
+    } catch (error) {
+      setSupplierMessage(commerceMessage(error));
+    } finally {
+      setSupplierBusy(false);
+    }
+  }
   return <Stack spacing={2}>
     <Typography variant="h5">{t('commerce:suppliers')}</Typography>
+    {supplierMessage && <Alert severity={supplierMessage === 'commerce:saved' ? 'success' : 'error'} onClose={() => setSupplierMessage('')}>{t(supplierMessage)}</Alert>}
     <CommerceNotice {...store} onClose={store.clear} />
     <Button variant="contained" onClick={() => {
       setDraft(blank());
@@ -67,8 +100,8 @@ export default function SuppliersPage() {
         <FormControlLabel label={t('commerce:active')} control={<Checkbox checked={draft.active} onChange={(_, active) => setDraft({ ...draft, active })} />} />
       </Stack>}</DialogContent>
       <DialogActions>
-        <Button onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
-        <Button onClick={() => {
+        <Button onClick={() => setDraft(null)} disabled={supplierBusy}>{t('common:cancel')}</Button>
+        <Button disabled={supplierBusy} onClick={() => {
           if (!draft) return;
           setSubmitted(true);
           setValidationAttempt(attempt => attempt + 1);
@@ -85,10 +118,7 @@ export default function SuppliersPage() {
             }
             throw cause;
           }
-          store.run(() => {
-          saveSupplier(draft, editing);
-          setDraft(null);
-          });
+          void persistSupplier(draft, editing, editing ? suppliers.find(supplier => supplier.id === editing)?.version : undefined);
         }}>{t('common:save')}</Button>
       </DialogActions>
     </Dialog>
@@ -107,9 +137,6 @@ export default function SuppliersPage() {
         <Button onClick={() => setDetail(null)}>{t('common:close')}</Button>
       </DialogActions>
     </Dialog>
-    <ConfirmAction error={store.message} open={!!disable} onClose={() => setDisable(null)} onConfirm={() => disable && store.run(() => {
-      saveSupplier({ ...disable, active: !disable.active }, disable.id);
-      setDisable(null);
-    })} />
+    <ConfirmAction error={supplierMessage} open={!!disable} onClose={() => setDisable(null)} onConfirm={() => disable && void persistSupplier({ ...disable, active: !disable.active }, disable.id, disable.version)} />
   </Stack>;
 }
