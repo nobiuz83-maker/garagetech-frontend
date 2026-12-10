@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
 import { addCustomService, getActiveServices, getCustomServiceIssues, getServiceById, normalizeSearch, searchServices, serviceCategories, serviceName } from './catalog.storage';
 import type { CustomServiceInput, GarageService } from './catalog.types';
+import { saveApiCatalogOverride } from './catalog.repository';
+import { isServerCatalogEnabled, upsertServerCatalogOverride } from './catalog.storage';
 
 interface Props {
   serviceId?: string;
@@ -113,17 +115,34 @@ export default function ServiceAutocomplete({ serviceId, legacyName = '', onChan
             setDialogError('');
             return;
           }
-          try {
-            const service = addCustomService(custom);
-            setRevision(value => value + 1);
-            setStorageError(false);
-            onChange(service);
-            setCustom(null);
-          } catch (e) {
-            const message = e instanceof Error ? e.message : 'catalogStorage';
-            setDialogError(['duplicate', 'nameRequired', 'categoryRequired'].includes(message) ? message : 'catalogStorage');
-            setStorageError(message === 'catalogStorage');
-          }
+          void (async () => {
+            try {
+              let service: GarageService;
+              if (isServerCatalogEnabled) {
+                const serviceId = crypto.randomUUID();
+                service = await saveApiCatalogOverride({
+                  ...custom,
+                  id: serviceId,
+                  code: `CUSTOM_${serviceId}`,
+                  categoryIds: [custom.categoryId],
+                  keywords: custom.keywords ?? [],
+                  active: true,
+                  custom: true,
+                });
+                upsertServerCatalogOverride(service);
+              } else {
+                service = addCustomService(custom);
+              }
+              setRevision(value => value + 1);
+              setStorageError(false);
+              onChange(service);
+              setCustom(null);
+            } catch (error) {
+              const message = error instanceof Error ? error.message : 'catalogStorage';
+              setDialogError(['duplicate', 'nameRequired', 'categoryRequired'].includes(message) ? message : 'catalogStorage');
+              setStorageError(message === 'catalogStorage');
+            }
+          })();
         }}>{t('common:save')}</Button>
       </DialogActions>
     </Dialog>

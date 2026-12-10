@@ -13,6 +13,8 @@ import { useTranslation } from "react-i18next";
 import { ApiError, loadCurrentUser, login, logout, subscribeToSessionExpiration, verifySession } from "./httpClient";
 import { isClientApiEnabled, replaceClientVehicleSnapshot } from "./clientVehicleSnapshot";
 import { importLocalClientsAndVehicles, refreshClientVehicleSnapshot } from "../../features/clients/client.repository";
+import { loadApiCatalogOverrides } from '../../features/catalog/catalog.repository';
+import { clearServerCatalogOverrides, replaceServerCatalogOverrides } from '../../features/catalog/catalog.storage';
 import { useCompanyContext } from "../../features/companies/useCompanyContext";
 
 export default function ClientApiBoundary({ children }: { children: ReactNode }) {
@@ -47,6 +49,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
       authenticatedSession.current = false;
       clearCompanyContext();
       clearAppointmentSnapshot();
+      clearServerCatalogOverrides();
       replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
       setPassword("");
       setImportReport(null);
@@ -78,12 +81,15 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
     if (status !== "ready" || activeCompanyId === null) {
       replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
       clearAppointmentSnapshot();
+      clearServerCatalogOverrides();
       return;
     }
 
     let active = true;
     void (async () => {
       try {
+        const catalogOverrides = await loadApiCatalogOverrides();
+        replaceServerCatalogOverrides(catalogOverrides);
         await refreshClientVehicleSnapshot();
         if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
         if (active) {
@@ -112,6 +118,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
         authenticatedSession.current = false;
         clearCompanyContext();
         clearAppointmentSnapshot();
+        clearServerCatalogOverrides();
         replaceClientVehicleSnapshot({ clients: [], vehicles: [] });
         setStatus("login");
       } else if (authenticatedSession.current && status !== "ready") {
@@ -161,6 +168,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
         {activeCompany !== null && <Button disabled={busy} onClick={() => void runOperation(async () => {
           await refreshClientVehicleSnapshot();
           if (isAppointmentApiEnabled) await refreshAppointmentSnapshot();
+          replaceServerCatalogOverrides(await loadApiCatalogOverrides());
           setLoadedCompanyId(activeCompany.id);
           setRevision((previousRevision) => previousRevision + 1);
         })}>{t("api:reload")}</Button>}
@@ -180,6 +188,7 @@ function ConnectedClientApp({ children }: { children: ReactNode }) {
             await logout();
             authenticatedSession.current = false;
             clearCompanyContext();
+            clearServerCatalogOverrides();
             setErrorKey("");
             setNoticeKey("");
             setPassword("");

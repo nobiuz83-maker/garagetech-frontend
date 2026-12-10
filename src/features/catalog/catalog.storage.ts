@@ -4,6 +4,8 @@ import type { CustomServiceInput, GarageService, ServiceCategory } from './catal
 export const CATALOG_STORAGE_KEY = 'garagetech.serviceCatalog.v1';
 export const serviceCategories: ServiceCategory[] = seed.categories;
 const predefined: GarageService[] = seed.services;
+export const isServerCatalogEnabled = import.meta.env.VITE_WORKFLOW_API === 'true';
+let serverOverrides: GarageService[] | null = null;
 const categoryIds = new Set(serviceCategories.map(category => category.id));
 const storedSchema = z.array(z.object({
   id: z.string().min(1), code: z.string().min(1), categoryId: z.string(),
@@ -40,9 +42,25 @@ function writeOverrides(services: GarageService[]) {
 }
 
 export function getAllServices(): GarageService[] {
-  const overrides = readOverrides();
+  const overrides = isServerCatalogEnabled
+    ? serverOverrides
+    : readOverrides();
+  if (overrides === null) throw new Error('catalogLoading');
   const merged = predefined.map(service => ({ ...service, ...overrides.find(s => s.id === service.id), id: service.id, code: service.code, custom: false }));
   return [...merged, ...overrides.filter(s => s.custom && !predefined.some(p => p.id === s.id))];
+}
+
+export function replaceServerCatalogOverrides(services: GarageService[]): void {
+  serverOverrides = services;
+}
+
+export function upsertServerCatalogOverride(service: GarageService): void {
+  if (serverOverrides === null) throw new Error('catalogLoading');
+  serverOverrides = [...serverOverrides.filter((existingService) => existingService.id !== service.id), service];
+}
+
+export function clearServerCatalogOverrides(): void {
+  serverOverrides = null;
 }
 
 export const getActiveServices = () => getAllServices().filter(service => service.active);
