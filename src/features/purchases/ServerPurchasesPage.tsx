@@ -25,6 +25,7 @@ interface PurchaseDraft {
   taxesCents: number;
   notes: string;
   acquisitionAllocation: 'value' | 'quantity';
+  status: 'draft' | 'ordered';
 }
 
 interface ReceiptDraft {
@@ -47,6 +48,7 @@ function emptyPurchaseDraft(): PurchaseDraft {
     taxesCents: 0,
     notes: '',
     acquisitionAllocation: 'value',
+    status: 'draft',
   };
 }
 
@@ -59,6 +61,7 @@ export default function ServerPurchasesPage() {
   const [supplierReturns, setSupplierReturns] = useState<SupplierReturn[]>([]);
   const [activeTab, setActiveTab] = useState(0);
   const [draft, setDraft] = useState<PurchaseDraft | null>(null);
+  const [editingPurchase, setEditingPurchase] = useState<ApiPurchaseOrder | null>(null);
   const [receiptDraft, setReceiptDraft] = useState<ReceiptDraft | null>(null);
   const [returnDraft, setReturnDraft] = useState<SupplierReturnDraft | null>(null);
   const [purchaseToCancel, setPurchaseToCancel] = useState<ApiPurchaseOrder | null>(null);
@@ -106,22 +109,24 @@ export default function ServerPurchasesPage() {
       ...draft,
       expectedDate: draft.expectedDate || null,
       lines: draft.lines.filter((line) => line.productId),
-      status: 'ordered' as const,
+      status: draft.status,
     };
     try {
       purchaseTotals(operationPayload);
       if (!operationPayload.supplierId || operationPayload.lines.length === 0 || operationPayload.lines.some((line) => !Number.isSafeInteger(line.quantityUnits) || line.quantityUnits <= 0)) {
         throw new Error('purchaseInvalid');
       }
-      const pending = await prepareWorkflowOperation('inventory.purchase.order', JSON.stringify(operationPayload));
+      const operationName = editingPurchase ? `inventory.purchase.order:${editingPurchase.id}` : 'inventory.purchase.order:create';
+      const pending = await prepareWorkflowOperation(operationName, JSON.stringify(operationPayload), editingPurchase?.id);
       const body = { id: pending.id, ...operationPayload };
-      await saveApiPurchase(body, pending.key);
-      completeWorkflowOperation('inventory.purchase.order');
+      await saveApiPurchase(body, pending.key, editingPurchase?.version);
+      completeWorkflowOperation(operationName);
       setDraft(null);
+      setEditingPurchase(null);
       await refresh();
     } catch (cause) {
       if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500 && cause.status !== 409) {
-        completeWorkflowOperation('inventory.purchase.order');
+        completeWorkflowOperation(editingPurchase ? `inventory.purchase.order:${editingPurchase.id}` : 'inventory.purchase.order:create');
       }
       setError(getErrorKey(cause, cause instanceof Error ? cause.message : 'api:requestFailed'));
     } finally {
@@ -272,7 +277,7 @@ export default function ServerPurchasesPage() {
       <Tab label={t('commerce:supplierReturns')} />
     </Tabs>
     {activeTab === 0 && <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-      <Button variant="contained" disabled={busy || suppliers.length === 0 || products.length === 0} onClick={() => setDraft(emptyPurchaseDraft())}>
+      <Button variant="contained" disabled={busy || suppliers.length === 0 || products.length === 0} onClick={() => { setEditingPurchase(null); setDraft(emptyPurchaseDraft()); }}>
         {t('commerce:addOrder')}
       </Button>
       <TextField size="small" label={t('commerce:location')} value={newLocationName} onChange={(event) => setNewLocationName(event.target.value)} />
@@ -285,6 +290,20 @@ export default function ServerPurchasesPage() {
         <Stack spacing={1}>
           <Typography variant="h6">{purchase.number} · {supplier?.tradeName ?? purchase.supplierId}</Typography>
           <Typography>{purchase.date} · {t(`commerce:${purchase.status}`)} · {formatCurrency(purchaseTotals(purchase).totalCents / 100)}</Typography>
+          {purchase.status === 'draft' && <Button disabled={busy} onClick={() => {
+            setEditingPurchase(purchase);
+            setDraft({
+              supplierId: purchase.supplierId,
+              date: purchase.date,
+              expectedDate: purchase.expectedDate,
+              lines: purchase.lines,
+              shippingCents: purchase.shippingCents,
+              taxesCents: purchase.taxesCents,
+              notes: purchase.notes,
+              acquisitionAllocation: purchase.acquisitionAllocation,
+              status: 'draft',
+            });
+          }}>{t('service:edit')}</Button>}
           {purchase.lines.map((line) => {
             const product = products.find((record) => record.id === line.productId);
             const receivedUnits = purchase.receipts.flatMap((receipt) => receipt.lines)
@@ -376,6 +395,9 @@ export default function ServerPurchasesPage() {
         </TextField>
         <TextField required type="date" label={t('commerce:date')} value={draft.date} onChange={(event) => setDraft({ ...draft, date: event.target.value })} />
         <TextField type="date" label={t('commerce:expectedDate')} value={draft.expectedDate} onChange={(event) => setDraft({ ...draft, expectedDate: event.target.value })} />
+        <TextField select label={t('commerce:status')} value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as PurchaseDraft['status'] })}>
+          <MenuItem value="draft">{t('commerce:draft')}</MenuItem><MenuItem value="ordered">{t('commerce:ordered')}</MenuItem>
+        </TextField>
         {draft.lines.map((line) => <Stack key={line.id} spacing={1}>
           <TextField required select label={t('commerce:product')} value={line.productId} onChange={(event) => {
             const selectedProduct = products.find((product) => product.id === event.target.value);
@@ -398,7 +420,7 @@ export default function ServerPurchasesPage() {
         <TextField label={t('commerce:notes')} multiline value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} />
       </Stack>}</DialogContent>
       <DialogActions>
-        <Button disabled={busy} onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
+        <Button disabled={busy} onClick={() => { setDraft(null); setEditingPurchase(null); }}>{t('common:cancel')}</Button>
         <Button disabled={busy} onClick={() => void savePurchaseDraft()}>{t('common:save')}</Button>
       </DialogActions>
     </Dialog>
