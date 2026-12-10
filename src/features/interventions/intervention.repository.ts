@@ -9,7 +9,7 @@ export const isInterventionApiEnabled = import.meta.env.VITE_WORKFLOW_API === 't
 const interventionSchema = z.object({
   id: z.uuid(), clientId: z.uuid(), vehicleId: z.uuid(), appointmentId: z.uuid().nullable(),
   address: z.string(), addressDetails: addressSchema.nullable(),
-  startDate: z.string(), endDate: z.null(), status: z.literal('planned'),
+  startDate: z.string(), endDate: z.string().nullable(), status: z.enum(['planned', 'inProgress', 'completed', 'cancelled']),
   description: z.string(), diagnosis: z.string(), notes: z.string(),
   laborRateCents: z.number().int().nonnegative().safe(), laborHours: z.string().regex(/^\d+\.\d{4}$/),
   version: z.number().int().positive(), createdAt: z.string(), updatedAt: z.string(),
@@ -29,7 +29,7 @@ function toIntervention(record: ServerIntervention): ApiIntervention {
   return {
     id: record.id, clientId: record.clientId, vehicleId: record.vehicleId, appointmentId: record.appointmentId ?? '',
     address: record.address, addressDetails: record.addressDetails ?? undefined,
-    startDate: record.startDate, endDate: '', description: record.description, diagnosis: record.diagnosis,
+    startDate: record.startDate, endDate: record.endDate ?? '', description: record.description, diagnosis: record.diagnosis,
     notes: record.notes, status: record.status, parts: [], laborHours: Number(record.laborHours),
     hourlyRate: record.laborRateCents / 100, version: record.version, createdAt: record.createdAt, updatedAt: record.updatedAt,
   };
@@ -73,4 +73,22 @@ export async function saveApiIntervention(input: InterventionInput, id: string, 
     laborRateCents: toCents(input.hourlyRate), laborHours: input.laborHours, ...(version ? { version } : {}),
   }, 'protected', workflowHeaders(idempotencyKey)));
   if (!response.success || response.data.data.id !== id) throw new ApiError(200, 'api:invalidResponse');
+}
+
+export async function changeApiInterventionStatus(
+  interventionId: string,
+  status: Intervention['status'],
+  version: number,
+  idempotencyKey: string,
+): Promise<ApiIntervention> {
+  const response = z.object({ data: interventionSchema }).safeParse(await requestApi(
+    `/api/v1/interventions/${interventionId}/status`,
+    'POST',
+    { status, version },
+    'protected',
+    workflowHeaders(idempotencyKey),
+  ));
+  if (!response.success || response.data.data.id !== interventionId) throw new ApiError(200, 'api:invalidResponse');
+
+  return toIntervention(response.data.data);
 }

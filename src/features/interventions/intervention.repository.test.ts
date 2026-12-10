@@ -76,6 +76,23 @@ describe('Server intervention repository', () => {
     await expect(getApiIntervention(interventionId)).rejects.toMatchObject({ translationKey: 'api:invalidResponse' });
   });
 
+  it('changes workflow status through an idempotent company-scoped API request', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
+    requestApi.mockResolvedValue({ data: { ...record, status: 'inProgress', version: 2 } });
+    const { changeApiInterventionStatus } = await import('./intervention.repository');
+
+    await expect(changeApiInterventionStatus(interventionId, 'inProgress', 1, 'synthetic-status-001'))
+      .resolves.toMatchObject({ id: interventionId, status: 'inProgress', version: 2 });
+    expect(requestApi).toHaveBeenCalledWith(
+      `/api/v1/interventions/${interventionId}/status`,
+      'POST',
+      { status: 'inProgress', version: 1 },
+      'protected',
+      { 'X-Company-ID': companyId, 'Idempotency-Key': 'synthetic-status-001' },
+    );
+  });
+
   it('refuses unsupported parts instead of dropping them', async () => {
     const { setCompanySelection } = await import('../../features/companies/companySelection');
     setCompanySelection('17', companyId);
