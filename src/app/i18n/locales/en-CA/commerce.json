@@ -238,5 +238,8 @@
   "serverReversed": "Consumption reversed",
   "serverInvoiced": "This intervention is invoiced or being invoiced; its stock can no longer be changed.",
   "serverAlreadyReversed": "This consumption has already been reversed.",
-  "serverInsufficientStock": "The available quantity is insufficient."
+  "serverInsufficientStock": "The available quantity is insufficient.",
+  "importLocalSuppliers": "Import suppliers from this browser",
+  "supplierImportConfirm": "A downloadable backup will be created first. Existing supplier records will be imported into the active company. This browser's data will remain unchanged.",
+  "supplierImportComplete": "Supplier import completed. The original browser data was preserved."
 }

@@ -1,12 +1,12 @@
 import { useCommerceData } from '../inventory/commerce.hooks';
 import { useEffect, useState } from 'react';
-import { Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import AddressFields from '../addresses/AddressFields';
 import { emptyAddress } from '../addresses/address.utils';
 import { validateAddress } from '../addresses/address.utils';
 import { supplierInputSchema } from './supplier.storage';
-import { loadApiSuppliers, saveApiSupplier } from './supplier.repository';
+import { importLocalSuppliers, loadApiSuppliers, saveApiSupplier } from './supplier.repository';
 import type { Supplier, SupplierInput } from './supplier.types';
 import { getProducts } from '../products/product.storage';
 import { getInventory } from '../inventory/inventory.storage';
@@ -28,6 +28,7 @@ export default function SuppliersPage() {
   const [editing, setEditing] = useState<string>();
   const [detail, setDetail] = useState<Supplier | null>(null);
   const [disable, setDisable] = useState<Supplier | null>(null);
+  const [confirmLocalImport, setConfirmLocalImport] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [validationAttempt, setValidationAttempt] = useState(0);
   const [addressError, setAddressError] = useState('');
@@ -75,16 +76,34 @@ export default function SuppliersPage() {
       setSupplierBusy(false);
     }
   }
+  async function importSuppliers(): Promise<void> {
+    if (supplierBusy) return;
+    setSupplierBusy(true);
+    setSupplierMessage('');
+    try {
+      await importLocalSuppliers();
+      setSuppliers(await loadApiSuppliers());
+      setSupplierMessage('commerce:supplierImportComplete');
+    } catch (error) {
+      setSupplierMessage(commerceMessage(error));
+    } finally {
+      setSupplierBusy(false);
+      setConfirmLocalImport(false);
+    }
+  }
   return <Stack spacing={2}>
     <Typography variant="h5">{t('commerce:suppliers')}</Typography>
     {supplierMessage && <Alert severity={supplierMessage === 'commerce:saved' ? 'success' : 'error'} onClose={() => setSupplierMessage('')}>{t(supplierMessage)}</Alert>}
     <CommerceNotice {...store} onClose={store.clear} />
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
     <Button variant="contained" onClick={() => {
       setDraft(blank());
       setEditing(undefined);
       setSubmitted(false);
       setAddressError('');
     }}>{t('commerce:addSupplier')}</Button>
+    <Button variant="outlined" disabled={supplierBusy} onClick={() => setConfirmLocalImport(true)}>{t('commerce:importLocalSuppliers')}</Button>
+    </Stack>
     <TextField label={t('commerce:search')} value={search} onChange={e => setSearch(e.target.value)} />
     <CommerceTable rows={filtered} columns={(['tradeName', 'contact', 'phone', 'email', 'currency', 'paymentTerms'] as const).map(key => ({ key: String(key), label: `commerce:${key}`, value: (s: Supplier) => s[key] })).concat([{ key: 'status', label: 'commerce:status', value: (s: Supplier) => t(`commerce:${s.active ? 'active' : 'inactive'}`) }])} actions={s => <><Button onClick={() => setDetail(s)}>{t('service:details')}</Button><Button onClick={() => {
       setDraft(s);
@@ -138,5 +157,13 @@ export default function SuppliersPage() {
       </DialogActions>
     </Dialog>
     <ConfirmAction error={supplierMessage} open={!!disable} onClose={() => setDisable(null)} onConfirm={() => disable && void persistSupplier({ ...disable, active: !disable.active }, disable.id, disable.version)} />
+    <Dialog open={confirmLocalImport} onClose={() => setConfirmLocalImport(false)}>
+      <DialogTitle>{t('commerce:importLocalSuppliers')}</DialogTitle>
+      <DialogContent><DialogContentText>{t('commerce:supplierImportConfirm')}</DialogContentText></DialogContent>
+      <DialogActions>
+        <Button disabled={supplierBusy} onClick={() => setConfirmLocalImport(false)}>{t('common:cancel')}</Button>
+        <Button disabled={supplierBusy} onClick={() => void importSuppliers()}>{t('commerce:importLocalSuppliers')}</Button>
+      </DialogActions>
+    </Dialog>
   </Stack>;
 }

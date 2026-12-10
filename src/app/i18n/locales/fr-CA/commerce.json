@@ -238,5 +238,8 @@
   "serverReversed": "Consommation annulée",
   "serverInvoiced": "Cette intervention est déjà facturée ou en cours de facturation ; son stock ne peut plus être modifié.",
   "serverAlreadyReversed": "Cette consommation a déjà été annulée.",
-  "serverInsufficientStock": "La quantité disponible est insuffisante."
+  "serverInsufficientStock": "La quantité disponible est insuffisante.",
+  "importLocalSuppliers": "Importer les fournisseurs de ce navigateur",
+  "supplierImportConfirm": "Une sauvegarde téléchargeable sera créée d’abord. Les fournisseurs existants seront importés dans l’entreprise active. Les données de ce navigateur resteront intactes.",
+  "supplierImportComplete": "Importation des fournisseurs terminée. Les données d’origine du navigateur ont été conservées."
 }
