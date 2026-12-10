@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ApiError, requestApi } from '../../app/api/httpClient';
 import { workflowHeaders } from '../interventions/intervention.repository';
-import type { PurchaseOrder, PurchaseReceipt, StockLocation } from '../inventory/inventory.types';
+import type { PurchaseOrder, PurchaseReceipt, StockLocation, SupplierReturn } from '../inventory/inventory.types';
 
 const paginationSchema = z.object({
   current_page: z.number().int().positive(),
@@ -52,6 +52,13 @@ const locationsResponseSchema = z.object({ data: z.array(locationSchema) }).stri
 const purchaseResponseSchema = z.object({ data: purchaseSchema }).strict();
 const receiptResponseSchema = z.object({ data: receiptSchema }).strict();
 const locationResponseSchema = z.object({ data: locationSchema }).strict();
+const supplierReturnSchema = z.object({
+  id: z.uuid(), number: z.string(), receiptId: z.uuid(), productId: z.uuid(), quantityUnits: z.number().int().positive().safe(),
+  reason: z.string(), status: z.enum(['draft', 'sent', 'credited']), creditCents: z.number().int().nonnegative().safe(), locationId: z.uuid().nullable(),
+}).strict();
+const supplierReturnsResponseSchema = z.object({ data: z.array(supplierReturnSchema) }).strict();
+const supplierReturnResponseSchema = z.object({ data: supplierReturnSchema }).strict();
+const cancellationResponseSchema = z.object({ data: z.object({ id: z.uuid(), status: z.literal('cancelled'), version: z.number().int().positive() }).strict() }).strict();
 
 export type ApiPurchaseOrder = Omit<PurchaseOrder, 'expectedDate'> & {
   expectedDate: string;
@@ -108,6 +115,42 @@ export async function loadApiLocations(): Promise<StockLocation[]> {
   if (!response.success) throw new ApiError(200, 'api:invalidResponse');
 
   return response.data.data;
+}
+
+export async function loadApiSupplierReturns(): Promise<SupplierReturn[]> {
+  const response = supplierReturnsResponseSchema.safeParse(await requestApi(
+    '/api/v1/inventory/supplier-returns', 'GET', undefined, 'protected', workflowHeaders(),
+  ));
+  if (!response.success) throw new ApiError(200, 'api:invalidResponse');
+
+  return response.data.data.map((supplierReturn) => ({ ...supplierReturn, locationId: supplierReturn.locationId ?? '' }));
+}
+
+export async function saveApiSupplierReturn(
+  supplierReturn: SupplierReturn,
+  idempotencyKey: string,
+): Promise<SupplierReturn> {
+  const response = supplierReturnResponseSchema.safeParse(await requestApi(
+    '/api/v1/inventory/supplier-returns',
+    'POST',
+    { ...supplierReturn, locationId: supplierReturn.locationId || null },
+    'protected',
+    workflowHeaders(idempotencyKey),
+  ));
+  if (!response.success || response.data.data.id !== supplierReturn.id) throw new ApiError(200, 'api:invalidResponse');
+
+  return { ...response.data.data, locationId: response.data.data.locationId ?? '' };
+}
+
+export async function cancelApiPurchase(purchaseId: string, idempotencyKey: string): Promise<void> {
+  const response = cancellationResponseSchema.safeParse(await requestApi(
+    `/api/v1/inventory/purchases/${purchaseId}/cancel`,
+    'POST',
+    {},
+    'protected',
+    workflowHeaders(idempotencyKey),
+  ));
+  if (!response.success || response.data.data.id !== purchaseId) throw new ApiError(200, 'api:invalidResponse');
 }
 
 export async function saveApiPurchase(
