@@ -241,5 +241,7 @@
   "serverInsufficientStock": "La quantité disponible est insuffisante.",
   "importLocalSuppliers": "Importer les fournisseurs de ce navigateur",
   "supplierImportConfirm": "Une sauvegarde téléchargeable sera créée d’abord. Les fournisseurs existants seront importés dans l’entreprise active. Les données de ce navigateur resteront intactes.",
-  "supplierImportComplete": "Importation des fournisseurs terminée. Les données d’origine du navigateur ont été conservées."
+  "supplierImportComplete": "Importation des fournisseurs terminée. Les données d’origine du navigateur ont été conservées.",
+  "byQuantity": "Selon la quantité commandée",
+  "serverPurchaseSource": "Les bons de commande, les réceptions et les quantités en stock sont conservés par InventoryService. Les anciennes données du navigateur restent intactes."
 }
