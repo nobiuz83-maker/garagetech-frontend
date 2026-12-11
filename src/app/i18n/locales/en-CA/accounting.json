@@ -2,6 +2,7 @@
   "title": "Accounting",
   "scope": "Local financial management with double-entry journal. Synchronize commercial operations to update accounting.",
   "local": "Local browser storage: export and back up your browser data. This module is not certified accounting or tax software.",
+  "serverJournalSource": "Journal, chart of accounts and periods are persisted by the company API. Expenses and other financial functions are still being centralized.",
   "error": "Operation refused. Check dates, references, balanced amounts, closed periods and browser storage. Existing data is preserved.",
   "journal": "Journal",
   "ledger": "Ledger / trial balance",

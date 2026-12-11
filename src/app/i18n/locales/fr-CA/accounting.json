@@ -2,6 +2,7 @@
   "title": "Comptabilité",
   "scope": "Gestion financière locale avec journal à double entrée. Synchronisez les opérations commerciales pour actualiser la comptabilité.",
   "local": "Stockage local du navigateur : sauvegardez les données de votre navigateur. Ce module ne constitue pas un logiciel comptable ou fiscal certifié.",
+  "serverJournalSource": "Journal, plan comptable et périodes persistés par l’API de l’entreprise. Les dépenses et autres fonctions financières sont en cours de centralisation.",
   "error": "Opération refusée. Vérifiez les dates, références, montants équilibrés, périodes fermées et stockage du navigateur. Les données existantes sont conservées.",
   "journal": "Journal",
   "ledger": "Grand livre / balance",
