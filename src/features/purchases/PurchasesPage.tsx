@@ -13,10 +13,16 @@ import QuantityField from '../inventory/QuantityField';
 import { dateKey } from '../appointments/calendar.utils';
 import { formatCurrency } from '../../app/i18n/formatters';
 import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
+import { isInterventionApiEnabled } from '../interventions/intervention.repository';
+import ServerPurchasesPage from './ServerPurchasesPage';
 const read = () => ({ state: getInventory(), products: getProducts(), suppliers: getSuppliers() });
 type OrderDraft = Omit<PurchaseOrder, 'id' | 'number' | 'createdAt' | 'updatedAt'>;
 type ReceiptDraft = Omit<PurchaseReceipt, 'id' | 'lines'> & { lines: Omit<PurchaseReceipt['lines'][number], 'allocatedShippingCents'>[] };
 export default function PurchasesPage() {
+  return isInterventionApiEnabled ? <ServerPurchasesPage /> : <LocalPurchasesPage />;
+}
+
+function LocalPurchasesPage() {
   const { t } = useTranslation();
   const store = useCommerceData(read);
   const data = store.data;

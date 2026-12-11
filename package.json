@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:local-test": "bash scripts/build-local-test-frontend.sh",
     "lint": "eslint .",
     "test": "vitest run --maxWorkers=1 --testTimeout=15000",
     "test:e2e:build": "playwright test --config playwright.config.mjs",
+    "test:e2e:local": "node scripts/run-local-test-e2e.mjs",
     "preview": "vite preview",
     "test:e2e": "node tests/e2e/clients-vehicles.e2e.mjs"
   },

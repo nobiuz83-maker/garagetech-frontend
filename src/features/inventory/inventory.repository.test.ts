@@ -13,11 +13,17 @@ const line = { id: lineId, interventionId, productId, sku: 'FILTER', nameFr: 'Fi
 describe('Server inventory repository', () => {
   beforeEach(() => {
     vi.resetModules(); requestApi.mockReset();
-    vi.stubEnv('VITE_WORKFLOW_COMPANY_ID', companyId); vi.stubEnv('VITE_CLIENT_DATA_SOURCE', 'api');
+    vi.stubEnv('VITE_CLIENT_DATA_SOURCE', 'api');
   });
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection(null, null);
+    vi.unstubAllEnvs();
+  });
 
   it('sends an explicit consumption with a stable idempotency key and integer units', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
     requestApi.mockResolvedValue({ data: line });
     const { consumeServerPart } = await import('./inventory.repository');
     await expect(consumeServerPart(interventionId, lineId, lineId, productId, 1500, 'synthetic-request-001')).resolves.toEqual(line);
@@ -27,6 +33,8 @@ describe('Server inventory repository', () => {
   });
 
   it('rejects an incomplete movement collection', async () => {
+    const { setCompanySelection } = await import('../../features/companies/companySelection');
+    setCompanySelection('17', companyId);
     requestApi.mockResolvedValue({ data: [], meta: { current_page: 1, last_page: 1, total: 1 } });
     const { loadServerMovements } = await import('./inventory.repository');
     await expect(loadServerMovements(productId)).rejects.toMatchObject({ translationKey: 'api:invalidResponse' });

@@ -24,7 +24,7 @@ import { getErrorKey } from '../../app/i18n/errors';
 import { mapApiValidationErrors, type FieldErrorMap, focusFirstInvalidField } from '../../app/forms/fieldValidation';
 import { ApiError } from '../../app/api/httpClient';
 import { completeWorkflowOperation, prepareWorkflowOperation } from '../../app/api/pendingWorkflowOperation';
-import { getApiIntervention, isInterventionApiEnabled, loadApiInterventions, saveApiIntervention } from './intervention.repository';
+import { changeApiInterventionStatus, getApiIntervention, isInterventionApiEnabled, loadApiInterventions, saveApiIntervention } from './intervention.repository';
 import ServerInterventionParts from './ServerInterventionParts';
 import { dollarLineCents } from '../settings/money';
 import type { Appointment } from '../service/service.types';
@@ -91,6 +91,33 @@ export default function InterventionsPage() {
   function closeEditor(): void {
     setDraft(null);
     if (routedInterventionId) navigate('/interventions');
+  }
+  async function changeInterventionStatus(status: Intervention['status']): Promise<void> {
+    if (!detail || busy) return;
+    const currentRecord = records.find(record => record.id === detail.id);
+    const version = currentRecord && 'version' in currentRecord && typeof currentRecord.version === 'number' ? currentRecord.version : undefined;
+    if (version === undefined) {
+      setError('api:invalidResponse');
+      return;
+    }
+    setBusy(true);
+    const operationName = `intervention.status:${detail.id}`;
+    const operationPayload = JSON.stringify({ interventionId: detail.id, status, version });
+    try {
+      const pending = await prepareWorkflowOperation(operationName, operationPayload);
+      const updatedIntervention = await changeApiInterventionStatus(detail.id, status, version, pending.key);
+      completeWorkflowOperation(operationName);
+      setRecords(current => current.map(record => record.id === updatedIntervention.id ? updatedIntervention : record));
+      setDetail(updatedIntervention);
+      setError('');
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500 && cause.status !== 409) {
+        completeWorkflowOperation(operationName);
+      }
+      setError(getErrorKey(cause, 'api:requestFailed'));
+    } finally {
+      setBusy(false);
+    }
   }
   function selectAppointment(appointmentId: string): void {
     if (!draft) return;
@@ -219,9 +246,9 @@ export default function InterventionsPage() {
         <Button onClick={() => setDetail(i)}>
           {t('service:details')}
         </Button>
-        <Button onClick={() => { setDraft(i); setEditing(i.id); setError(''); }}>
+        {(!isInterventionApiEnabled || i.status === 'planned') && <Button onClick={() => { setDraft(i); setEditing(i.id); setError(''); }}>
           {t('service:edit')}
-        </Button>
+        </Button>}
       </CardContent>
     </Card>)}
 
@@ -301,6 +328,7 @@ export default function InterventionsPage() {
       </DialogTitle>
       <DialogContent dividers>
         {detail && <Stack spacing={1}>
+          {error && <Alert severity="error">{t(error.includes(':') ? error : `service:${error}`)}</Alert>}
           <Typography>
             {owner(detail)}
           </Typography>
@@ -337,6 +365,11 @@ export default function InterventionsPage() {
         </Stack>}
       </DialogContent>
       <DialogActions>
+        {isInterventionApiEnabled && detail && (detail.status === 'planned' ? ['inProgress', 'cancelled'] as const : detail.status === 'inProgress' ? ['completed', 'cancelled'] as const : []).map(status => (
+          <Button key={status} color={status === 'cancelled' ? 'warning' : 'primary'} disabled={busy} onClick={() => void changeInterventionStatus(status)}>
+            {t(`service:${status}`)}
+          </Button>
+        ))}
         <Button onClick={() => setDetail(null)}>
           {t('common:close')}
         </Button>

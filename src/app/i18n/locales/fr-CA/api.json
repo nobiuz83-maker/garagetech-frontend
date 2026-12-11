@@ -19,6 +19,8 @@
   "invalidLocalData": "Les données locales sont invalides. Elles ont été conservées sans modification.",
   "backupFailed": "Impossible de créer la sauvegarde locale. Libérez de l’espace dans ce navigateur avant de réessayer.",
   "timeout": "Le serveur met trop de temps à répondre. Réessayez après avoir vérifié votre connexion.",
+  "requestCancelled": "La requête a été annulée lors du changement d'entreprise.",
+  "companyRequired": "Sélectionnez une entreprise pour accéder à ce module.",
   "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette opération.",
   "notFound": "La fiche demandée est introuvable ou n’est plus disponible.",
   "historyReferenced": "Cette fiche est utilisée par un rendez-vous, une intervention ou un document local. Conservez-la pour préserver cet historique.",

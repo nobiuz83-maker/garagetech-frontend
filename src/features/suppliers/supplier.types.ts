@@ -5,4 +5,4 @@ export interface SupplierInput {
   paymentTerms: string; currency: string; notes: string; active: boolean;
 }
 
-export interface Supplier extends SupplierInput { id: string; createdAt: string; updatedAt: string }
+export interface Supplier extends SupplierInput { id: string; version?: number; createdAt: string; updatedAt: string }

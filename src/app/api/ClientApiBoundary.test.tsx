@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../i18n";
 import ClientApiBoundary from "./ClientApiBoundary";
 import ClientApiToolbar from "./ClientApiToolbar";
+import { CompanyProvider } from "../../features/companies/CompanyContext";
 
 vi.mock("./clientVehicleSnapshot", async (importOriginal) => ({
   ...await importOriginal<typeof import("./clientVehicleSnapshot")>(),
@@ -23,7 +24,7 @@ beforeEach(async () => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 function renderApplication() {
-  return render(<ClientApiBoundary><ClientApiToolbar /><div>Protected clients</div></ClientApiBoundary>);
+  return render(<CompanyProvider><ClientApiBoundary><ClientApiToolbar /><div>Protected clients</div></ClientApiBoundary></CompanyProvider>);
 }
 
 async function submitLogin() {
@@ -36,9 +37,15 @@ async function submitLogin() {
 function mockAuthenticatedRequests() {
   vi.mocked(fetch).mockImplementation(async (input) => {
     const path = String(input);
+    if (path.includes("/api/v1/companies/6a49d420-5441-4cad-a8f3-292f8233cae8/permissions")) {
+      return new Response(JSON.stringify({ data: { companyId: "6a49d420-5441-4cad-a8f3-292f8233cae8", authorizationVersion: 1, permissions: ["clients.read"] } }));
+    }
+    if (path.includes("/api/v1/companies")) {
+      return new Response(JSON.stringify({ data: [{ id: "6a49d420-5441-4cad-a8f3-292f8233cae8", displayName: "Garage synthétique", status: "active", authorizationVersion: 1, data: null, createdAt: "2026-12-07T00:00:00Z", updatedAt: "2026-12-07T00:00:00Z" }] }));
+    }
     if (path.includes("/api/v1/appointments")) return new Response(JSON.stringify({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } }));
     if (path.includes("/api/v1/appointment-schedule")) return new Response(JSON.stringify({ data: null }));
-    if (path.endsWith("/api/user")) return new Response(JSON.stringify({ id: 1 }));
+    if (path.endsWith("/api/user")) return new Response(JSON.stringify({ id: 1, name: "Example User", email: "owner@example.test" }));
     if (path.includes("/api/v1/clients")) return new Response(JSON.stringify({ data: [] }));
     return new Response(null, { status: 204 });
   });
@@ -74,6 +81,19 @@ describe("Authentication interface", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("does not request client data for a user who has no company", async () => {
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const path = String(input);
+      if (path.endsWith("/api/user")) return new Response(JSON.stringify({ id: 1, name: "Example User", email: "owner@example.test" }));
+      if (path.includes("/api/v1/companies")) return new Response(JSON.stringify({ data: [] }));
+      if (path.includes("/api/v1/appointments")) return new Response(JSON.stringify({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } }));
+      return new Response(null, { status: 204 });
+    });
+    renderApplication();
+    await screen.findByText("Protected clients");
+    expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/api/v1/clients"))).toBe(false);
+  });
+
   it("keeps an authenticated interface open and reports CSRF failures accurately", async () => {
     mockAuthenticatedRequests();
     renderApplication();
@@ -88,6 +108,7 @@ describe("Authentication interface", () => {
     mockAuthenticatedRequests();
     renderApplication();
     await screen.findByText("Protected clients");
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/api/v1/clients"))).toBe(true));
     vi.mocked(fetch).mockResolvedValue(new Response("{}", { status: 401 }));
     await userEvent.setup().click(screen.getByRole("button", { name: "Actualiser les données" }));
     await screen.findByRole("button", { name: "Se connecter" });
@@ -98,6 +119,8 @@ describe("Authentication interface", () => {
   it("signs out voluntarily without an error", async () => {
     mockAuthenticatedRequests();
     renderApplication();
+    await screen.findByText("Protected clients");
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/api/v1/clients"))).toBe(true));
     await userEvent.setup().click(await screen.findByRole("button", { name: "Se déconnecter" }));
     await screen.findByRole("button", { name: "Se connecter" });
     expect(screen.queryByRole("alert")).toBeNull();
@@ -113,7 +136,7 @@ describe("Authentication interface", () => {
     await screen.findByText("Protected clients");
     expect(screen.queryByRole("alert")).toBeNull();
   });
-  it("keeps logout available when an authenticated dependency fails during startup", async () => {
+  it("keeps logout and the authenticated workspace available when a business dependency fails", async () => {
     mockAuthenticatedRequests();
     const authenticatedFetch = vi.mocked(fetch).getMockImplementation();
     vi.mocked(fetch).mockImplementation(async (...argumentsList) => {
@@ -124,7 +147,7 @@ describe("Authentication interface", () => {
     renderApplication();
     await screen.findByRole('button', { name: 'Se déconnecter' });
     expect(screen.queryByText('Protected clients')).toBeNull();
-    expect(screen.getByRole('alert').textContent).toBe(i18n.t('api:unavailable'));
+    expect((await screen.findByRole('alert')).textContent).toBe(i18n.t('api:unavailable'));
     await userEvent.setup().click(screen.getByRole('button', { name: 'Se déconnecter' }));
     await screen.findByRole('button', { name: 'Se connecter' });
   });

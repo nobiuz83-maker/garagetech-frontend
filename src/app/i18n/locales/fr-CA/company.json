@@ -1,0 +1,17 @@
+{
+  "welcomeTitle": "Bienvenue dans ViCarTech",
+  "welcomeDescription": "Créez une entreprise ou sélectionnez-en une pour accéder aux modules de gestion.",
+  "manageCompanies": "Gérer les entreprises",
+  "companyRequiredForModule": "Sélectionnez ou créez une entreprise avant d'ouvrir ce module métier.",
+  "noCompanies": "Aucune entreprise n'est associée à votre compte pour le moment.",
+  "selectCompany": "Sélectionner une entreprise",
+  "companyName": "Nom de l'entreprise",
+  "companyDetails": "Renseignements sur l'entreprise",
+  "saveChanges": "Enregistrer les modifications",
+  "archiveCompany": "Archiver l'entreprise",
+  "restoreCompany": "Restaurer l'entreprise",
+  "archived": "Archivée",
+  "createCompany": "Créer une entreprise",
+  "serviceUnavailable": "Le service des entreprises est temporairement indisponible. Votre session reste active. Réessayez dans quelques instants.",
+  "operationFailed": "Impossible de terminer cette opération. Vérifiez les renseignements et réessayez."
+}

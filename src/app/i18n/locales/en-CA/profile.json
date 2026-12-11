@@ -1,0 +1,6 @@
+{
+  "title": "My profile",
+  "name": "Name: {{name}}",
+  "email": "Email: {{email}}",
+  "loadFailed": "We could not load your profile. Refresh the page and try again."
+}

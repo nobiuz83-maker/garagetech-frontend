@@ -15,6 +15,7 @@ export interface GarageService {
   active: boolean;
   custom: boolean;
   createdAt?: string;
+  version?: number;
 }
 
 export interface CustomServiceInput {

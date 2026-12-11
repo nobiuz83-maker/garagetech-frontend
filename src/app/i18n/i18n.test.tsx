@@ -13,6 +13,7 @@ import ClientsPage from "../../features/clients/ClientsPage";
 import VehiclesPage from "../../features/vehicles/VehiclesPage";
 import { addClient } from "../../features/clients/client.storage";
 import InterventionsPage from "../../features/interventions/InterventionsPage";
+import { CompanyProvider } from "../../features/companies/CompanyContext";
 
 beforeEach(async () => {
   await i18nReady;
@@ -46,7 +47,7 @@ describe("Canadian bilingual interface", () => {
   for (const language of ["fr-CA", "en-CA"]) {
     it(`renders all pages and navigation in ${language}`, async () => {
       await i18n.changeLanguage(language);
-      render(<MemoryRouter><AppLayout /><DashboardPage /><ClientsPage /><VehiclesPage /><InterventionsPage /></MemoryRouter>);
+      render(<CompanyProvider><MemoryRouter><AppLayout /><DashboardPage /><ClientsPage /><VehiclesPage /><InterventionsPage /></MemoryRouter></CompanyProvider>);
       for (const key of ["dashboard:title", "clients:title", "vehicles:title", "interventions:title"]) {
         expect(screen.getByText(i18n.t(key))).toBeTruthy();
       }

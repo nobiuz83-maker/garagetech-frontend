@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { ApiError } from '../../app/api/httpClient';
 export function commerceMessage(error: unknown) {
+  if (error instanceof ApiError) return error.translationKey;
   const code = error instanceof Error ? error.message : 'commerceStorage';
   return ['addressInvalid', 'addressConfirmation', 'postalInvalid'].includes(code) ? `addresses:${code}` : `commerce:${code}`;
 }

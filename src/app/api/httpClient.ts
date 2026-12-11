@@ -4,7 +4,14 @@ import { z } from "zod";
 const backendUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 const errorSchema = z.object({ message: z.string().optional(), errors: z.record(z.string(), z.array(z.string())).optional(), error: z.object({ code: z.string().optional() }).optional() });
 const sessionExpirationListeners = new Set<() => void>();
+const pendingApiRequestControllers = new Set<AbortController>();
 export const API_REQUEST_TIMEOUT_MS = 20_000;
+
+export function abortPendingApiRequests(): void {
+  for (const requestController of pendingApiRequestControllers) {
+    requestController.abort();
+  }
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -50,6 +57,7 @@ async function responseError(response: Response, authenticationContext: Authenti
     : response.status === 419 ? "api:csrfFailed"
     : response.status === 401 ? authenticationContext === "protected" ? "api:sessionExpired" : "api:requestFailed"
     : response.status === 403 ? "api:forbidden"
+    : response.status === 400 ? "api:companyRequired"
     : response.status === 404 ? "api:notFound"
     : response.status === 409 ? "api:importConflict"
     : response.status === 422 ? "api:validation"
@@ -64,7 +72,12 @@ async function responseError(response: Response, authenticationContext: Authenti
 
 export async function requestApi(path: string, method = "GET", body?: unknown, authenticationContext: AuthenticationContext = "protected", additionalHeaders: { "X-Company-ID"?: string; "Idempotency-Key"?: string } = {}): Promise<unknown> {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
+  pendingApiRequestControllers.add(controller);
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, API_REQUEST_TIMEOUT_MS);
   try {
     const requestId = globalThis.crypto.randomUUID();
     const csrfCookie = document.cookie.split("; ").find((cookie) => cookie.startsWith("XSRF-TOKEN="));
@@ -88,19 +101,33 @@ export async function requestApi(path: string, method = "GET", body?: unknown, a
     try {
       return await response.json();
     } catch {
-      if (controller.signal.aborted) throw new ApiError(0, "api:timeout");
+      if (controller.signal.aborted) throw new ApiError(0, timedOut ? "api:timeout" : "api:requestCancelled");
       throw new ApiError(response.status, "api:invalidResponse");
     }
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw new ApiError(0, controller.signal.aborted ? "api:timeout" : "api:unavailable");
+    throw new ApiError(0, controller.signal.aborted ? timedOut ? "api:timeout" : "api:requestCancelled" : "api:unavailable");
   } finally {
     clearTimeout(timeoutId);
+    pendingApiRequestControllers.delete(controller);
   }
 }
 
 export async function verifySession(): Promise<void> {
   await requestApi("/api/user", "GET", undefined, "session-check");
+}
+
+export async function loadCurrentUser(): Promise<{ id: string; name: string; email: string }> {
+  const profile = z.object({
+    id: z.union([z.string(), z.number().int().positive()]),
+    name: z.string(),
+    email: z.string().email(),
+  }).safeParse(await requestApi('/api/user', 'GET', undefined, 'session-check'));
+  if (!profile.success) {
+    throw new ApiError(200, 'api:invalidResponse');
+  }
+
+  return { ...profile.data, id: String(profile.data.id) };
 }
 
 export async function login(email: string, password: string): Promise<void> {

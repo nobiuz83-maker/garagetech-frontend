@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestStorage } from "../../test/storage";
 import { importLocalClientsAndVehicles } from "./client.repository";
 import { requestApi } from "../../app/api/httpClient";
+import { setCompanySelection } from "../companies/companySelection";
 
 vi.mock("../../app/api/httpClient", () => ({
   requestApi: vi.fn(),
@@ -13,12 +14,13 @@ vi.mock("../../app/api/httpClient", () => ({
 
 beforeEach(() => {
   vi.stubGlobal("localStorage", createTestStorage());
+  setCompanySelection("synthetic-user", "b0f13a88-8631-4ef2-a7b4-e48c97719104");
   vi.resetAllMocks();
   vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:backup"), revokeObjectURL: vi.fn() });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
 });
 
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { setCompanySelection(null, null); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("Controlled local client import", () => {
   it("backs up original properties and sends them without removing the original collection", async () => {

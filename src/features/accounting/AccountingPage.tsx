@@ -7,8 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { accountingRepository, closePeriod, postEntry, reverseEntry, trialBalance } from './accounting';
 import type { AccountingState } from './accounting';
 import { focusFirstInvalidField } from '../../app/forms/fieldValidation';
+import ServerAccountingJournalPage from './ServerAccountingJournalPage';
 
 export default function AccountingPage() {
+  if (import.meta.env.VITE_WORKFLOW_API === 'true') return <ServerAccountingJournalPage />;
+  return <LocalAccountingPage />;
+}
+
+function LocalAccountingPage() {
   const { t, i18n } = useTranslation('accounting');
   const [state, setState] = useState<AccountingState | null>(null);
   const [error, setError] = useState(false);

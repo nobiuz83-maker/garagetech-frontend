@@ -1,0 +1,17 @@
+{
+  "welcomeTitle": "Welcome to ViCarTech",
+  "welcomeDescription": "Create or select a company to access its management modules.",
+  "manageCompanies": "Manage companies",
+  "companyRequiredForModule": "Select or create a company before opening this business module.",
+  "noCompanies": "There are no companies linked to your account yet.",
+  "selectCompany": "Select a company",
+  "companyName": "Company name",
+  "companyDetails": "Company details",
+  "saveChanges": "Save changes",
+  "archiveCompany": "Archive company",
+  "restoreCompany": "Restore company",
+  "archived": "Archived",
+  "createCompany": "Create company",
+  "serviceUnavailable": "The company service is temporarily unavailable. Your session is still active. Try again shortly.",
+  "operationFailed": "We could not complete this action. Check the information and try again."
+}

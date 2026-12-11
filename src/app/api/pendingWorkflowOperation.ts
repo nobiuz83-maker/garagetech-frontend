@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { getCompanyDataScope } from '../../features/companies/companySelection';
 
 const operationSchema = z.object({ fingerprint: z.string().regex(/^[a-f0-9]{64}$/), id: z.uuid(), key: z.uuid() });
 type PendingOperation = z.infer<typeof operationSchema>;
 
 function storageKey(operation: string): string {
-  return `vicartech.workflow.pending.${import.meta.env.VITE_WORKFLOW_COMPANY_ID}.${operation}`;
+  return `vicartech.workflow.pending.${getCompanyDataScope()}.${operation}`;
 }
 
 async function fingerprint(payload: string): Promise<string> {

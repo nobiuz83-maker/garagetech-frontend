@@ -8,6 +8,8 @@ import { getServicePricing, saveServicePricing } from './settings.storage';
 import type { ServicePricing } from './settings.types';
 import PricingEditor from './PricingEditor';
 import { formatCurrency } from '../../app/i18n/formatters';
+import { saveApiCatalogOverride } from '../catalog/catalog.repository';
+import { isServerCatalogEnabled, upsertServerCatalogOverride } from '../catalog/catalog.storage';
 export default function CatalogSettings() {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'fr-CA';
@@ -30,9 +32,9 @@ export default function CatalogSettings() {
   } catch {
     loadError = true;
   }
-  function run(action: () => void) {
+  async function run(action: () => void | Promise<void>) {
     try {
-      action();
+      await action();
       refresh(v => v + 1);
       setError('');
       setNotice(true);
@@ -74,7 +76,13 @@ export default function CatalogSettings() {
         <Typography variant="h6">{serviceName(service, language)}</Typography>
         <Typography variant="body2">{service.code}</Typography>
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', my: 1 }}>{service.categoryIds.map(id => <Chip key={id} label={serviceName(serviceCategories.find(c => c.id === id)!, language)} />)}</Stack>
-        <FormControlLabel label={t('settings:active')} control={<Switch checked={service.active} onChange={(_, active) => run(() => setServiceActive(service.id, active))} />} />
+        <FormControlLabel label={t('settings:active')} control={<Switch checked={service.active} onChange={(_, active) => void run(async () => {
+          if (isServerCatalogEnabled) {
+            upsertServerCatalogOverride(await saveApiCatalogOverride({ ...service, active }));
+          } else {
+            setServiceActive(service.id, active);
+          }
+        })} />} />
         <Button onClick={() => {
           setCustomSubmitted(false);
           setCustomTouched([]);
@@ -104,11 +112,33 @@ export default function CatalogSettings() {
       </Stack>}</DialogContent>
       <DialogActions>
         <Button onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
-        <Button onClick={() => draft && run(() => {
+        <Button onClick={() => draft && void run(async () => {
           setCustomSubmitted(true);
           const first = customIssues[0];
           if (first) setTimeout(() => document.getElementById(`catalog-${first.field}`)?.focus(), 0);
-          if (editing) updateService(editing, draft); else addCustomService(draft);
+          if (isServerCatalogEnabled) {
+            const existingService = editing ? services.find((candidate) => candidate.id === editing) : undefined;
+            const serviceId = existingService?.id ?? crypto.randomUUID();
+            const service: GarageService = {
+              ...(existingService ?? {
+                id: serviceId,
+                code: `CUSTOM_${serviceId}`,
+                active: true,
+                custom: true,
+                categoryIds: [draft.categoryId],
+              }),
+              categoryId: draft.categoryId,
+              categoryIds: [...new Set([draft.categoryId, ...(existingService?.categoryIds.filter((categoryId) => categoryId !== existingService.categoryId) ?? [])])],
+              nameFr: draft.nameFr.trim(),
+              nameEn: draft.nameEn.trim(),
+              keywords: draft.keywords ?? [],
+            };
+            upsertServerCatalogOverride(await saveApiCatalogOverride(service));
+          } else if (editing) {
+            updateService(editing, draft);
+          } else {
+            addCustomService(draft);
+          }
           setDraft(null);
         })}>{t('common:save')}</Button>
       </DialogActions>
@@ -118,7 +148,7 @@ export default function CatalogSettings() {
       <DialogContent dividers>{error && <Alert severity="error">{t(error)}</Alert>}{price && <><Typography sx={{ mb: 2 }}>{serviceName(services.find(s => s.id === price.serviceId)!, language)}</Typography><PricingEditor submitted={pricingSubmitted} key={price.serviceId} value={price} onChange={setPrice} />{price.method === 'fixed' && <Typography sx={{ mt: 2 }}>{t('settings:priceSummary', { amount: formatCurrency(price.fixedPriceCents / 100) })}</Typography>}</>}</DialogContent>
       <DialogActions>
         <Button onClick={() => setPrice(null)}>{t('common:cancel')}</Button>
-        <Button onClick={() => price && run(() => {
+        <Button onClick={() => price && void run(() => {
           setPricingSubmitted(true);
           const first = validateServicePrice(price)[0];
           if (first) setTimeout(() => document.getElementById(`price-${price.serviceId}-${first.path}`)?.focus(), 0);

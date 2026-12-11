@@ -1,5 +1,7 @@
 {
   "dashboard": "Dashboard",
+  "companies": "Companies",
+  "profile": "Profile",
   "clients": "Clients",
   "vehicles": "Vehicles",
   "interventions": "Service jobs",
