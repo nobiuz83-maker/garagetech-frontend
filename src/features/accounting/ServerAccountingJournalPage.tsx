@@ -9,8 +9,9 @@ import { closeApiAccountingPeriod, loadApiAccountingJournal, postApiJournalEntry
 import type { ApiAccountingJournal } from './accounting.api.repository';
 import { safeSum } from './accounting';
 import type { Account, EntryInput } from './accounting';
+import ServerAccountingBillsPage from './ServerAccountingBillsPage';
 
-type AccountingTab = 'journal' | 'periods' | 'reports';
+type AccountingTab = 'journal' | 'bills' | 'periods' | 'reports';
 
 export default function ServerAccountingJournalPage() {
   const { t } = useTranslation('accounting');
@@ -130,6 +131,7 @@ export default function ServerAccountingJournalPage() {
     {error && <Alert severity="error">{t(error, { defaultValue: t('error') })}</Alert>}
     <Tabs value={tab} onChange={(_, selectedTab: AccountingTab) => setTab(selectedTab)}>
       <Tab value="journal" label={t('journal')} />
+      <Tab value="bills" label={t('expenses')} />
       <Tab value="periods" label={t('periods')} />
       <Tab value="reports" label={t('ledger')} />
     </Tabs>
@@ -158,6 +160,8 @@ export default function ServerAccountingJournalPage() {
         </TableRow>))}</TableBody>
       </Table>
     </>}
+
+    {tab === 'bills' && <ServerAccountingBillsPage onChanged={refreshJournal} />}
 
     {tab === 'periods' && <>
       <Alert severity="info">{t('periodHelp')}</Alert>
